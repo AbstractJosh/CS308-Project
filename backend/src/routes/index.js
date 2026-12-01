@@ -40,6 +40,13 @@ import { checkoutSchema } from '../utils/validators.js';
 // block and requireRole from the ADMIN block.
 import * as wishlistController from '../controllers/wishlist.controller.js';
 
+// ----- imports: REVIEWS (Luis) -----
+// Uses requireAuth and validate from the AUTH block, idParamSchema from the CATALOG block
+// and requireRole from the ADMIN block.
+import * as reviewsController from '../controllers/reviews.controller.js';
+import { optionalAuth } from '../middleware/auth.js';
+import { commentDecisionSchema, commentListQuerySchema, reviewCreateSchema } from '../utils/validators.js';
+
 // ----- imports: INVOICES (Murat) -----
 // Uses requireAuth and validate from the AUTH block and idParamSchema from the CATALOG block.
 import * as invoicesController from '../controllers/invoices.controller.js';
@@ -126,6 +133,36 @@ router.delete(
   requireRole('CUSTOMER'),
   validate(cartProductParamSchema, 'params'),
   wishlistController.remove,
+);
+
+// ===== REVIEWS (Luis) =====
+// Sprint 3, req 5 (handbook 7.7, 8.4). Contract in docs/API.md.
+// Anyone: approved comments, the average and the count; a logged-in customer also gets myReview.
+router.get('/products/:id/reviews', optionalAuth, validate(idParamSchema, 'params'), reviewsController.list);
+// Customers with the product in a DELIVERED order: 201; 403 not delivered, 409 already reviewed.
+router.post(
+  '/products/:id/reviews',
+  requireAuth,
+  requireRole('CUSTOMER'),
+  validate(idParamSchema, 'params'),
+  validate(reviewCreateSchema),
+  reviewsController.create,
+);
+// Comment approval for the product manager.
+router.get(
+  '/admin/comments',
+  requireAuth,
+  requireRole('PRODUCT_MANAGER'),
+  validate(commentListQuerySchema, 'query'),
+  reviewsController.adminList,
+);
+router.patch(
+  '/admin/comments/:id',
+  requireAuth,
+  requireRole('PRODUCT_MANAGER'),
+  validate(idParamSchema, 'params'),
+  validate(commentDecisionSchema),
+  reviewsController.adminDecide,
 );
 
 // ===== INVOICES (Murat) =====

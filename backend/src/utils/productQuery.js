@@ -23,6 +23,17 @@ export const PRODUCT_COLUMNS = [
   'c.slug as category_slug',
 ];
 
+// Ratings (req 5, handbook 7.7): every rating counts at once, approved comment or not.
+// Two subquery columns for any query on "products as p"; pass the knex instance (db) so this
+// file still runs no query itself. averageRating is rounded to 1 decimal, 0 with no ratings.
+// Add them next to PRODUCT_COLUMNS: .select([...PRODUCT_COLUMNS, ...ratingColumns(db)])
+export function ratingColumns(knex) {
+  return [
+    knex.raw('(select coalesce(round(avg(r.rating), 1), 0) from reviews r where r.product_id = p.id) as average_rating'),
+    knex.raw('(select count(*) from reviews r where r.product_id = p.id)::int as rating_count'),
+  ];
+}
+
 // Adds the list filters to a knex query on "products as p" joined with "categories as c".
 // filters = req.validatedQuery, for example { category: 'coffee' }.
 export function applyProductFilters(query, filters = {}) {
@@ -89,6 +100,9 @@ export function toProduct(row) {
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     inStock: quantityInStock > 0,
+    // From ratingColumns(); pg returns ROUND() as a string.
+    averageRating: Number(row.averageRating ?? 0),
+    ratingCount: Number(row.ratingCount ?? 0),
     category: { id: row.categoryId, name: row.categoryName, slug: row.categorySlug },
   };
 }

@@ -19,6 +19,22 @@ export function requireAuth(req, res, next) {
   return next();
 }
 
+// For public routes that answer a bit more to a logged-in user (Luis, Sprint 3: the
+// customer's own review on GET /products/:id/reviews). Never answers 401: a missing,
+// forged or expired token simply means a guest, and req.user stays undefined.
+export function optionalAuth(req, res, next) {
+  const [scheme, token] = (req.headers.authorization || '').split(' ');
+  if (scheme === 'Bearer' && token) {
+    try {
+      const payload = verifyToken(token);
+      req.user = { id: payload.sub, role: payload.role };
+    } catch {
+      // Treated as a guest.
+    }
+  }
+  return next();
+}
+
 // Use after requireAuth: router.get('/admin/x', requireAuth, requireRole('PRODUCT_MANAGER'), ...)
 export function requireRole(...roles) {
   return (req, res, next) => {
