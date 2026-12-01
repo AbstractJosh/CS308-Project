@@ -31,7 +31,13 @@ export async function api(path, { method = 'GET', body, auth = true } = {}) {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.error || `Request failed (${res.status})`);
+    // Our API always sends { error }. No error text means the request never reached our
+    // backend (it is down, or the dev proxy failed), so say that instead of a bare status code.
+    const fallback =
+      res.status >= 500
+        ? 'Cannot reach the server right now. Please try again in a moment.'
+        : `Something went wrong (${res.status}). Please try again.`;
+    const err = new Error(data.error || fallback);
     err.status = res.status;
     err.details = data.details;
     throw err;
