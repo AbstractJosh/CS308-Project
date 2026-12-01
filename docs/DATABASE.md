@@ -148,6 +148,9 @@ erDiagram
     order_items ||--o| deliveries : "shipped as"
     orders ||--o| payments : "paid by"
     orders ||--o| invoices : "billed by"
+    users ||--o{ reviews : "writes"
+    products ||--o{ reviews : "rated in"
+    order_items ||--o{ reviews : "proves purchase"
 ```
 
 | Migration | Owner | Tables |
@@ -157,6 +160,7 @@ erDiagram
 | `20261110_003_payments.js` | Ulukan | payments |
 | `20261110_004_invoices.js` | Murat | invoices |
 | `20261124_005_wishlist.js` | Ulukan (SCRUM-80) | wishlist_items: PK (user_id, product_id), cascade on user delete |
+| `20261129_006_reviews.js` | Luis | reviews: rating 1 to 5 (`CHECK`), comment up to 1000, `comment_status` enum PENDING / APPROVED / REJECTED (null without a comment), `order_item_id` of the delivered item, unique (user_id, product_id), cascade on user delete |
 | Sprint 3 to 5 | set at sprint planning | reviews, wishlist_items, notifications, refund_requests, chat tables |
 
 Never edit a migration that is already on `develop`; add a new one instead (handbook 1.1).

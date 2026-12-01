@@ -42,6 +42,7 @@ section, never rewrite or delete other people's lines.
 
 `category` is `{ id, name, slug, description, productCount }` (productCount counts active products only).
 `product` is `{ id, name, model, serialNumber, description, quantityInStock, price, warrantyStatus, distributor, imageCount, popularity, categoryId, createdAt, updatedAt, inStock, category: { id, name, slug } }`, never `cost` or `isActive`.
+Sprint 3 (Luis): every Product object (catalog, cart, wishlist, admin) also has `averageRating` (every rating of the product, rounded to 1 decimal, `0` with no ratings) and `ratingCount`. Ratings count at once; comments do not change them.
 Only active products are returned; out-of-stock products are still listed with `inStock: false`. An unknown category slug gives `{ "products": [] }`. Products come in id order.
 Search (`q`) matches the name or the description, without caring about upper or lower case. `%`, `_` and `\` in the term are searched as plain characters. A blank `q` is ignored. Out-of-stock products are found too, with `inStock: false`.
 Turkish letters are folded on both sides (ı and İ to i, ş to s, ğ to g, ç to c, ö to o, ü to u), so `fabrikasi`, `FABRİKASI` and `Fabrikası` all find "Kahve Fabrikası" (SCRUM-114).
@@ -143,6 +144,26 @@ Only the last 4 digits and a salted hash of the number are saved, never the full
 
 - One row per user and product: adding a product that is already there is not an error.
 - POST with a missing or removed product: 404. DELETE of a product that is not there is not an error.
+
+## Reviews (Luis)
+
+Ratings and comments, Sprint 3 (req 5, handbook 7.7, 8.4).
+
+| Method and path | Auth | Request | Success | Errors |
+|---|---|---|---|---|
+| GET /products/:id/reviews | - (token optional) | - | 200 `{ reviews, averageRating, ratingCount, myReview }` | 400 (bad id), 404 `Product not found` |
+| POST /products/:id/reviews | customer | `{ rating, comment? }` | 201 `{ review }` | 400, 401, 403, 404 `Product not found`, 409 `You have already reviewed this product` |
+| GET /admin/comments | product manager | query `status=PENDING\|APPROVED\|REJECTED` (optional) | 200 `{ comments: [review] }` | 400 (bad status), 401, 403 |
+| PATCH /admin/comments/:id | product manager | `{ status: "APPROVED" \| "REJECTED" }` | 200 `{ comment: review }` | 400, 401, 403, 404 `Comment not found` |
+
+`review` is `{ id, productId, productName, customerName, rating, comment, status, createdAt }`, the same object on the product page (Sezin, SCRUM-85) and the comment approval page (Sidar, SCRUM-90).
+`status` is the comment's state: `PENDING`, `APPROVED` or `REJECTED`. A rating without a comment has `comment: null` and `status: null`.
+
+- **Who can review**: only a customer who has the product in an order with status `DELIVERED`. Anyone else gets 403 `You can only review products from a delivered order`; staff get 403 from the role check. One review per customer and product (409 for a second one).
+- **Body**: `rating` is a whole number 1 to 5 (a number, not `"5"`). `comment` is optional, trimmed, at most 1000 characters; a blank comment is the same as none.
+- **Rating at once, comment after approval**: the rating counts in `averageRating` and `ratingCount` (here and on every Product) as soon as it is posted. A comment starts `PENDING`; `reviews` on the product page lists only `APPROVED` comments, newest first.
+- **`myReview`**: the logged-in viewer's own review with any status, so the page can say "waiting for approval" or "not approved". `null` for guests and for users without a review. A missing or expired token is treated as a guest, never 401.
+- **Approval**: the product manager lists comments (newest first, every status without `status`) and sets `APPROVED` or `REJECTED`. A decision can be changed later. A rating without a comment is not a comment: 404.
 
 ## Invoices (Murat)
 

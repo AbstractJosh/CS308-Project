@@ -122,6 +122,7 @@ describe('seed()', () => {
     const { knex, calls } = fakeKnex();
     await seed(knex);
     expect(calls.map((c) => `${c.op} ${c.table}`)).toEqual([
+      'del reviews',
       'del invoices',
       'del payments',
       'del deliveries',

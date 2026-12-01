@@ -2,7 +2,7 @@
 // Every function returns the whole wishlist as Product objects (handbook 8.1).
 import db from '../db/knex.js';
 import { notFound } from '../utils/httpError.js';
-import { PRODUCT_COLUMNS, toProduct } from '../utils/productQuery.js';
+import { PRODUCT_COLUMNS, ratingColumns, toProduct } from '../utils/productQuery.js';
 
 // GET /wishlist. Removed products (is_active = false) are not shown. Oldest first, like the cart.
 export async function getWishlist(userId) {
@@ -11,7 +11,7 @@ export async function getWishlist(userId) {
     .join('categories as c', 'c.id', 'p.category_id')
     .where('w.user_id', userId)
     .andWhere('p.is_active', true)
-    .select(PRODUCT_COLUMNS)
+    .select([...PRODUCT_COLUMNS, ...ratingColumns(db)]) // ratings: Luis, Sprint 3
     .orderBy([{ column: 'w.created_at' }, { column: 'p.id' }]);
   return rows.map(toProduct);
 }

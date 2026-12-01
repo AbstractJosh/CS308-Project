@@ -194,6 +194,44 @@ export const checkoutSchema = z.object({
   card: cardSchema,
 });
 
+// ===== REVIEWS (Luis) =====
+// Sprint 3: ratings and comments (req 5, handbook 7.7). The limits and messages match the
+// review form on the product page (Sezin, frontend components/ProductReviews.jsx).
+const REVIEW_COMMENT_MAX = 1000;
+
+// POST /products/:id/reviews { rating, comment? }. rating: a whole number 1 to 5, not coerced.
+// comment: optional; trimmed, and a blank one is the same as none (a rating alone).
+export const reviewCreateSchema = z.object({
+  rating: z
+    .number({ required_error: 'Choose a rating from 1 to 5 stars', invalid_type_error: 'Choose a rating from 1 to 5 stars' })
+    .int({ message: 'Choose a rating from 1 to 5 stars' })
+    .min(1, { message: 'Choose a rating from 1 to 5 stars' })
+    .max(5, { message: 'Choose a rating from 1 to 5 stars' }),
+  comment: z
+    .string({ invalid_type_error: 'Comment must be text' })
+    .trim()
+    .max(REVIEW_COMMENT_MAX, { message: `Comments can be at most ${REVIEW_COMMENT_MAX} characters` })
+    .nullable()
+    .optional()
+    .transform((value) => value || null),
+});
+
+// GET /admin/comments?status=PENDING|APPROVED|REJECTED. Without status, every comment.
+export const commentListQuerySchema = z.object({
+  status: z
+    .enum(['PENDING', 'APPROVED', 'REJECTED'], {
+      errorMap: () => ({ message: 'Status must be PENDING, APPROVED or REJECTED' }),
+    })
+    .optional(),
+});
+
+// PATCH /admin/comments/:id { status }: the product manager's decision.
+export const commentDecisionSchema = z.object({
+  status: z.enum(['APPROVED', 'REJECTED'], {
+    errorMap: () => ({ message: 'Status must be APPROVED or REJECTED' }),
+  }),
+});
+
 // ===== ADMIN (Neslihan, Murat, Sidar) =====
 
 // Delivery list (Neslihan, SCRUM-57)

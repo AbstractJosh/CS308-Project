@@ -3,7 +3,7 @@
 // The routes already checked the role and the body, so this file only talks to the database.
 import db from '../db/knex.js';
 import { badRequest, conflict, notFound } from '../utils/httpError.js';
-import { PRODUCT_COLUMNS, foldTurkish, toCategory, toProduct } from '../utils/productQuery.js';
+import { PRODUCT_COLUMNS, foldTurkish, ratingColumns, toCategory, toProduct } from '../utils/productQuery.js';
 
 // PostgreSQL error codes we turn into friendly answers.
 const UNIQUE_VIOLATION = '23505';
@@ -54,7 +54,8 @@ export function slugify(name) {
 function activeProducts() {
   return db('products as p')
     .join('categories as c', 'c.id', 'p.category_id')
-    .select(ADMIN_PRODUCT_COLUMNS)
+    // ratingColumns: the same averageRating and ratingCount as every Product (Luis, Sprint 3).
+    .select([...ADMIN_PRODUCT_COLUMNS, ...ratingColumns(db)])
     .where('p.is_active', true);
 }
 
