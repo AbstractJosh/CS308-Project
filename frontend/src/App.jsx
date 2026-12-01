@@ -37,6 +37,9 @@ import ProductsPage from './pages/admin/ProductsPage.jsx';
 import StockPage from './pages/admin/StockPage.jsx';
 import CommentsPage from './pages/admin/CommentsPage.jsx';
 
+// ----- imports: DESIGN LAB (Neslihan, SCRUM-136) -----
+import LabPage, { LabNotFoundPage, LabSpinPage } from './pages/LabPage.jsx';
+
 export default function App() {
   return (
     <>
@@ -113,6 +116,11 @@ export default function App() {
             <Route path="comments" element={<CommentsPage />} />
             <Route path="*" element={<AdminComingSoon />} />
           </Route>
+
+          {/* ===== DESIGN LAB (SCRUM-136): not linked from the menu ===== */}
+          <Route path="/lab" element={<LabPage />} />
+          <Route path="/lab/404" element={<LabNotFoundPage />} />
+          <Route path="/lab/spin" element={<LabSpinPage />} />
 
           {/* Keep this one last */}
           <Route path="*" element={<NotFoundPage />} />

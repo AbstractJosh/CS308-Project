@@ -1,0 +1,47 @@
+.crema {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 50%;
+  /* the cup sits on the table: one soft contact shadow, slightly offset like daylight */
+  filter: drop-shadow(18px 28px 34px rgba(42, 22, 8, 0.18)) drop-shadow(2px 4px 6px rgba(42, 22, 8, 0.12));
+}
+
+.crema-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.crema-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 36%, rgba(255, 255, 255, 0.14), transparent 22%),
+    radial-gradient(circle, #c99358 0%, #b9824a 48%, #6b3f1d 74%, #f6f4f1 76.5%, #ece9e4 98%, transparent 98.5%);
+}
+
+/* pool: the crema as a section background, no cup */
+.crema.crema-pool {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  aspect-ratio: auto;
+  border-radius: 0;
+  filter: none;
+}
+
+.crema-pool .crema-canvas {
+  cursor: default;
+}
+
+.crema-pool .crema-fallback {
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 30% 30%, #d19a5c 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 70%, #7a4a24 0%, transparent 60%),
+    #9e6435;
+}
