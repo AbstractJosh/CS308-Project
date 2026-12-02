@@ -3,11 +3,10 @@ import { Link } from 'react-router-dom';
 import { MessageSquare } from 'lucide-react';
 import FormField from './FormField.jsx';
 import { StarInput, StarRating } from './StarRating.jsx';
-import { ordersApi } from '../api/endpoints.js';
+import { ordersApi, reviewsApi } from '../api/endpoints.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { formatOrderDate } from '../utils/orderDates.js';
-import { fakeReviewsApi } from './ProductReviews.fakeData.js';
 import './ProductReviews.css';
 
 // Ratings and comments on the product page (req 5, handbook 7.7). Owner: Sezin (SCRUM-85).
@@ -15,10 +14,8 @@ import './ProductReviews.css';
 // - Only a customer who has this product in a DELIVERED order can review it, once.
 // - The rating counts at once; the comment waits until a product manager approves it.
 // The backend checks all of this again; the page only shows the right thing.
+// SCRUM-87: on Luis's reviews API (GET and POST /products/:id/reviews, docs/API.md).
 const COMMENT_MAX = 1000;
-
-// TODO(SCRUM-87): use the real reviews API (GET and POST /products/:id/reviews) instead.
-const reviewsApi = fakeReviewsApi;
 
 export default function ProductReviews({ product }) {
   const { user, loading: authLoading } = useAuth();
@@ -29,8 +26,10 @@ export default function ProductReviews({ product }) {
 
   useEffect(() => {
     let stale = false;
-    reviewsApi
-      .list(product.id)
+    // Started inside a promise, so any failure (even a missing API) shows the error below
+    // instead of breaking the whole product page.
+    Promise.resolve()
+      .then(() => reviewsApi.list(product.id))
       .then((answer) => !stale && setData(answer))
       .catch((err) => !stale && setFailed(err.message));
     return () => {
@@ -78,6 +77,11 @@ export default function ProductReviews({ product }) {
         myReview: review,
       };
     });
+    // Then take the server's numbers, so the average is exactly what everyone else sees.
+    reviewsApi
+      .list(product.id)
+      .then(setData)
+      .catch(() => {});
   }
 
   return (
@@ -111,7 +115,6 @@ export default function ProductReviews({ product }) {
                   product={product}
                   eligibility={eligibility}
                   myReview={data.myReview}
-                  customerName={user?.name}
                   onReviewed={handleReviewed}
                 />
               </div>
@@ -145,7 +148,7 @@ export default function ProductReviews({ product }) {
 }
 
 // What the box under the average shows: the form, the user's own review, or why they cannot review.
-function ReviewAction({ product, eligibility, myReview, customerName, onReviewed }) {
+function ReviewAction({ product, eligibility, myReview, onReviewed }) {
   if (myReview) return <MyReview review={myReview} />;
   if (eligibility === 'checking') return <p className="muted">Checking whether you can review…</p>;
   if (eligibility === 'guest') {
@@ -162,7 +165,7 @@ function ReviewAction({ product, eligibility, myReview, customerName, onReviewed
   if (eligibility === 'not-delivered') {
     return <p className="muted">You can rate this product once an order with it has been delivered to you.</p>;
   }
-  return <ReviewForm product={product} customerName={customerName} onReviewed={onReviewed} />;
+  return <ReviewForm product={product} onReviewed={onReviewed} />;
 }
 
 function MyReview({ review }) {
@@ -181,7 +184,7 @@ function MyReview({ review }) {
   );
 }
 
-function ReviewForm({ product, customerName, onReviewed }) {
+function ReviewForm({ product, onReviewed }) {
   const { notify } = useToast();
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
@@ -200,7 +203,7 @@ function ReviewForm({ product, customerName, onReviewed }) {
     setSending(true);
     setApiError('');
     try {
-      const { review } = await reviewsApi.create(product.id, { rating, comment }, customerName);
+      const { review } = await reviewsApi.create(product.id, { rating, comment });
       onReviewed(review);
       notify(review.comment ? 'Thanks! Your rating is live; your comment will appear after approval.' : 'Thanks! Your rating is live.');
     } catch (err) {
