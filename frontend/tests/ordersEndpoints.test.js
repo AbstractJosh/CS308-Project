@@ -40,4 +40,14 @@ describe('ordersApi', () => {
     fetchMock.mockResolvedValueOnce(reply(404, { error: 'Order not found' }));
     await expect(ordersApi.get(999)).rejects.toMatchObject({ status: 404, message: 'Order not found' });
   });
+
+  it('cancels an order with POST /orders/:id/cancel (SCRUM-82)', async () => {
+    fetchMock.mockResolvedValueOnce(reply(200, { order: { id: 21, status: 'CANCELLED' } }));
+    await expect(ordersApi.cancel(21)).resolves.toEqual({ order: { id: 21, status: 'CANCELLED' } });
+    expect(fetchMock).toHaveBeenCalledWith('/api/orders/21/cancel', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer saved-token' },
+      body: undefined,
+    });
+  });
 });

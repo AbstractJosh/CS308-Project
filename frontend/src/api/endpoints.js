@@ -48,6 +48,8 @@ export const cartApi = {
 export const ordersApi = {
   list: () => api('/orders'),
   get: (id) => api(`/orders/${encodeURIComponent(id)}`),
+  // SCRUM-82 (Ulukan): POST /orders/:id/cancel (SCRUM-81). Answers { order } with status CANCELLED.
+  cancel: (id) => api(`/orders/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
 };
 
 // SCRUM-54 (Sezin): Luis's POST /checkout (SCRUM-59, docs/API.md). body: { deliveryAddress, card }.
