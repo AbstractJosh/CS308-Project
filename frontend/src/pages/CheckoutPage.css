@@ -303,6 +303,81 @@
   font-size: 14px;
 }
 
+/* ---------- Invoice on the confirmation (SCRUM-147) ---------- */
+.checkout-invoice-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.checkout-invoice-number {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  margin: 4px 0 0;
+}
+
+.checkout-invoice-date {
+  margin: 0;
+}
+
+/* The details sit under the invoice head here, so no second line above them. */
+.checkout-invoice .checkout-receipt-details {
+  margin-top: 0;
+  padding: 20px 0;
+  border-top: 0;
+}
+
+.checkout-invoice-table-wrap {
+  overflow-x: auto;
+}
+
+.checkout-invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.checkout-invoice-table th,
+.checkout-invoice-table td {
+  padding: 10px 0 10px 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.checkout-invoice-table th:first-child,
+.checkout-invoice-table td:first-child {
+  padding-left: 0;
+  text-align: left;
+  white-space: normal;
+}
+
+.checkout-invoice-table thead th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+.checkout-invoice-model {
+  display: block;
+  font-size: 13px;
+}
+
+.checkout-invoice-table tfoot th,
+.checkout-invoice-table tfoot td {
+  border-bottom: 0;
+  padding-top: 16px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
 /* ---------- Mobile ---------- */
 @media (max-width: 768px) {
   .checkout-page {
