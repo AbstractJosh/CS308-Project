@@ -5,6 +5,7 @@ import FormField from '../components/FormField.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { safeRedirect, serverErrors, validateLogin } from '../utils/authForm.js';
+import { pageAfterLogin } from '../utils/roleHome.js';
 import './AuthPage.css';
 
 // Login page, route /login (handbook 9.8). Owner: Sezin (SCRUM-20).
@@ -21,8 +22,9 @@ export default function LoginPage() {
   const [apiErrors, setApiErrors] = useState({ fields: {}, form: '' });
   const [sending, setSending] = useState(false);
 
-  // Logged in (also right after a successful login): go where the user wanted to be.
-  if (user) return <Navigate to={redirect} replace />;
+  // Logged in (also right after a successful login): go where the user wanted to be,
+  // or to the home page of their role (SCRUM-150).
+  if (user) return <Navigate to={pageAfterLogin(user.role, redirect)} replace />;
 
   // Mistakes show only after the first try, then update while the user types.
   const errors = { ...(submitted ? validateLogin(form) : {}), ...apiErrors.fields };
