@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useToast } from '../../context/ToastContext.jsx';
 import { formatOrderDate } from '../../utils/orderDates.js';
-import { fakeAdminCommentsApi as commentsAdminApi } from './CommentsPage.fakeData.js';
+import { adminCommentsApi as commentsAdminApi } from '../../api/endpoints.js';
 import './CommentsPage.css';
 
 const FILTERS = [

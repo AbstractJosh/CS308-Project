@@ -6,14 +6,17 @@ import OrderHistoryPage from '../src/pages/OrderHistoryPage.jsx';
 import OrderDetailPage from '../src/pages/OrderDetailPage.jsx';
 import { fakeOrdersApi } from '../src/pages/OrderHistoryPage.fakeData.js';
 import { ordersApi } from '../src/api/endpoints.js';
+import { ToastProvider } from '../src/context/ToastContext.jsx';
 
 function renderAt(path) {
   return render(
     <MemoryRouter initialEntries={[path]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <Routes>
-        <Route path="/orders" element={<OrderHistoryPage />} />
-        <Route path="/orders/:id" element={<OrderDetailPage />} />
-      </Routes>
+      <ToastProvider>
+        <Routes>
+          <Route path="/orders" element={<OrderHistoryPage />} />
+          <Route path="/orders/:id" element={<OrderDetailPage />} />
+        </Routes>
+      </ToastProvider>
     </MemoryRouter>
   );
 }
@@ -64,5 +67,64 @@ describe('OrderHistoryPage', () => {
     expect(await screen.findByText('Cannot reach the server.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findAllByRole('link', { name: /Order #/ })).toHaveLength(4);
+  });
+});
+
+// SCRUM-82 (Ulukan): cancel a PROCESSING order from the history (POST /orders/:id/cancel, SCRUM-81).
+describe('OrderHistoryPage cancel button', () => {
+  beforeEach(() => {
+    vi.spyOn(ordersApi, 'list').mockImplementation(() => fakeOrdersApi.list());
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('shows Cancel order only on the PROCESSING order', async () => {
+    renderAt('/orders');
+    await screen.findAllByRole('link', { name: /Order #/ });
+    expect(screen.getAllByRole('button', { name: /Cancel order/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Cancel order #21' })).toBeInTheDocument();
+  });
+
+  it('asks first, then cancels and shows the order as cancelled', async () => {
+    const user = userEvent.setup();
+    const processing = (await fakeOrdersApi.get(21)).order;
+    const cancel = vi.spyOn(ordersApi, 'cancel').mockResolvedValue({ order: { ...processing, status: 'CANCELLED' } });
+    renderAt('/orders');
+
+    await user.click(await screen.findByRole('button', { name: 'Cancel order #21' }));
+    expect(screen.getByText('Cancel order #21?')).toBeInTheDocument();
+    expect(cancel).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Yes, cancel' }));
+    expect(cancel).toHaveBeenCalledWith(21);
+    const row = screen.getAllByRole('link', { name: /Order #/ })[0];
+    expect(await within(row).findByText('Cancelled')).toHaveClass('status-cancelled');
+    expect(screen.queryByRole('button', { name: /Cancel order/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Order #21 was cancelled');
+  });
+
+  it('Keep order closes the question without cancelling', async () => {
+    const user = userEvent.setup();
+    const cancel = vi.spyOn(ordersApi, 'cancel');
+    renderAt('/orders');
+
+    await user.click(await screen.findByRole('button', { name: 'Cancel order #21' }));
+    await user.click(screen.getByRole('button', { name: 'Keep order' }));
+    expect(cancel).not.toHaveBeenCalled();
+    expect(screen.queryByText('Cancel order #21?')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel order #21' })).toBeInTheDocument();
+  });
+
+  it('shows the server message and keeps the order when the cancel fails', async () => {
+    const user = userEvent.setup();
+    const message = 'This order is IN_TRANSIT, so it can no longer be cancelled';
+    vi.spyOn(ordersApi, 'cancel').mockRejectedValue(Object.assign(new Error(message), { status: 400 }));
+    renderAt('/orders');
+
+    await user.click(await screen.findByRole('button', { name: 'Cancel order #21' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, cancel' }));
+    expect(await screen.findByRole('status')).toHaveTextContent(message);
+    const row = screen.getAllByRole('link', { name: /Order #/ })[0];
+    expect(within(row).getByText('Processing')).toBeInTheDocument();
   });
 });
