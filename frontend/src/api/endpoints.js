@@ -68,6 +68,25 @@ export const adminApi = {
     api(`/admin/orders/${orderId}/status`, { method: 'PATCH', body: { status } }),
 };
 
+// SCRUM-83 (Ulukan): Murat's product manager routes (SCRUM-77, docs/API.md) for Sidar's products
+// and stock pages. Same calls as fakeAdminProductsApi in pages/admin/ProductsPage.fakeData.js.
+export const adminProductsApi = {
+  list: () => api('/admin/products'),
+  categories: () => categoriesApi.list(),
+  create: (body) => api('/admin/products', { method: 'POST', body }),
+  update: (id, body) => api(`/admin/products/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
+  remove: (id) => api(`/admin/products/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  setStock: (id, quantityInStock) =>
+    api(`/admin/products/${encodeURIComponent(id)}/stock`, { method: 'PATCH', body: { quantityInStock } }),
+};
+
+// SCRUM-83 (Ulukan): Luis's comment approval routes (SCRUM-73) for Sidar's comments page.
+// status: 'PENDING', 'APPROVED', 'REJECTED' or undefined (every comment).
+export const adminCommentsApi = {
+  list: (status) => api(status ? `/admin/comments?status=${status}` : '/admin/comments'),
+  decide: (id, status) => api(`/admin/comments/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status } }),
+};
+
 // ===== WISHLIST: wishlistApi (Ulukan's API, Sezin's pages) =====
 // SCRUM-86 (Sezin): Ulukan's wishlist routes (SCRUM-80, docs/API.md). Customers only (staff get 403).
 // Every call answers the whole wishlist: { products } (Product objects, oldest first).

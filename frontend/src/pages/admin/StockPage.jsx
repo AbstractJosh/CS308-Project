@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useToast } from '../../context/ToastContext.jsx';
 import { stockLabel } from '../../utils/format.js';
-import { fakeAdminProductsApi as productsAdminApi } from './ProductsPage.fakeData.js';
+import { adminProductsApi as productsAdminApi } from '../../api/endpoints.js';
 import './StockPage.css';
 
 const STOCK_ERROR = 'Stock must be a whole number, 0 or more';

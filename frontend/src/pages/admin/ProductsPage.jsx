@@ -3,7 +3,7 @@ import FormField from '../../components/FormField.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { formatPrice } from '../../utils/format.js';
 import { EMPTY_PRODUCT_FORM, toProductBody, toProductForm, validateProductForm } from './productForm.js';
-import { fakeAdminProductsApi as productsAdminApi } from './ProductsPage.fakeData.js';
+import { adminProductsApi as productsAdminApi } from '../../api/endpoints.js';
 import './ProductsPage.css';
 
 function countText(count) {
