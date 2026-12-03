@@ -90,6 +90,30 @@
   display: none;
 }
 
+.site-nav-wishlist {
+  display: none;
+}
+
+.site-wishlist-button {
+  position: relative;
+}
+
+.site-wishlist-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 18px;
+  text-align: center;
+}
+
 .site-search {
   padding: 16px 0;
   border-top: 1px solid var(--line);
@@ -122,6 +146,10 @@
     display: inline-flex;
   }
 
+  .site-wishlist-button {
+    display: none;
+  }
+
   .site-nav {
     display: none;
   }
@@ -141,6 +169,10 @@
 
   .site-nav-open .site-nav-link {
     padding: 12px 0;
+  }
+
+  .site-nav-open .site-nav-wishlist {
+    display: block;
   }
 }
 

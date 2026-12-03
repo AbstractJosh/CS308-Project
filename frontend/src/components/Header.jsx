@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Search, ShoppingCart, User, X } from 'lucide-react';
+import { Heart, Menu, Search, ShoppingCart, User, X } from 'lucide-react';
+import { wishlistApi } from '../api/endpoints.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import './Header.css';
@@ -22,6 +23,29 @@ export default function Header() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const inAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
+  const isCustomer = user?.role === 'CUSTOMER';
+  const [wishlistCount, setWishlistCount] = useState(0);
+
+  useEffect(() => {
+    if (!isCustomer) {
+      setWishlistCount(0);
+      return;
+    }
+    let stale = false;
+    wishlistApi
+      .list()
+      .then((data) => {
+        if (stale) return;
+        setWishlistCount(data.products.length);
+      })
+      .catch(() => {
+        if (stale) return;
+        setWishlistCount(0);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [isCustomer, pathname]);
 
   function handleSearch(event) {
     event.preventDefault();
@@ -56,6 +80,11 @@ export default function Header() {
               Orders
             </NavLink>
           )}
+          {isCustomer && (
+            <NavLink to="/wishlist" className="site-nav-link site-nav-wishlist" onClick={closeMenu}>
+              Wishlist
+            </NavLink>
+          )}
           {adminPath && (
             <NavLink
               to={adminPath}
@@ -80,6 +109,21 @@ export default function Header() {
           <Link to={user ? '/profile' : '/login'} className="site-icon-button" aria-label="Account" onClick={closeMenu}>
             <User {...ICON_PROPS} />
           </Link>
+          {isCustomer && (
+            <Link
+              to="/wishlist"
+              className="site-icon-button site-wishlist-button"
+              aria-label="Wishlist"
+              onClick={closeMenu}
+            >
+              <Heart {...ICON_PROPS} />
+              {wishlistCount > 0 && (
+                <span className="site-wishlist-count" aria-hidden="true" data-testid="wishlist-count">
+                  {wishlistCount > 99 ? '99+' : wishlistCount}
+                </span>
+              )}
+            </Link>
+          )}
           <Link to="/cart" className="site-icon-button site-cart-button" aria-label="Cart" onClick={closeMenu}>
             <ShoppingCart {...ICON_PROPS} />
             {/* SCRUM-71: number of units in the cart (handbook 9.6) */}
