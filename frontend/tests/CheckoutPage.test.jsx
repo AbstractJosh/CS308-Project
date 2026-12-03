@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 
 const HOME = 'Sabancı University, Orta Mahalle, Tuzla, İstanbul';
-const customer = { id: 1, name: 'Demo Customer', email: 'customer@crema.com', role: 'CUSTOMER', homeAddress: HOME };
+const customer = { id: 1, name: 'Demo Customer', email: 'customer@crema.com', role: 'CUSTOMER', homeAddress: HOME, taxId: '12345678901' };
 const machine = { id: 3, name: 'Sage The Barista Express Impress', model: 'SES876 BSS', serialNumber: 'CRM-EM-1003', price: 99999, imageCount: 8, quantityInStock: 9 };
 const grinder = { id: 40, name: 'Zassenhaus Manaos Hand Grinder', model: 'Manaos', serialNumber: 'CRM-GR-8004', price: 4199, imageCount: 4, quantityInStock: 14 };
 const fullCart = buildCart(addGuestItem(addGuestItem([], machine, 1), grinder, 2));
@@ -277,7 +277,7 @@ describe('checkout on the real API (SCRUM-54)', () => {
     expect(scroll).toHaveBeenCalledWith(0, 0); // opens at the top, not at the old Pay button
     expect(screen.getByText(/Order #1001/)).toBeInTheDocument();
     expect(screen.getByText('Processing')).toHaveClass('status-pill');
-    const items = screen.getByRole('list', { name: 'Items you bought' });
+    const items = screen.getByRole('table', { name: 'Items you bought' });
     expect(within(items).getByText(grinder.name)).toBeInTheDocument();
     expect(within(items).getByText('₺8,398.00')).toBeInTheDocument(); // 2 × 4,199 paid
     expect(screen.getByText('₺108,397.00')).toBeInTheDocument();
@@ -285,6 +285,31 @@ describe('checkout on the real API (SCRUM-54)', () => {
     expect(screen.getByText('INV-001001')).toBeInTheDocument();
     expect(screen.getByText(/We emailed the invoice to customer@crema.com/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View order' })).toHaveAttribute('href', '/orders/1001');
+  });
+
+  // SCRUM-147: the invoice itself is on the screen, with what the PDF shows (req 4).
+  it('shows the invoice on the screen: number, date, billed to, items with unit price and total', async () => {
+    create.mockResolvedValueOnce(placedAnswer());
+    const user = userEvent.setup();
+    await payWith(user);
+
+    const invoice = await screen.findByRole('region', { name: 'INV-001001' });
+    expect(within(invoice).getByText('19 Nov 2026')).toBeInTheDocument();
+    expect(within(invoice).getByText('Demo Customer')).toBeInTheDocument();
+    expect(within(invoice).getByText('customer@crema.com')).toBeInTheDocument();
+    expect(within(invoice).getByText('Tax ID 12345678901')).toBeInTheDocument();
+    expect(within(invoice).getByText(HOME)).toBeInTheDocument();
+    expect(within(invoice).getByText('Card ending 4242')).toBeInTheDocument();
+
+    const rows = within(invoice).getAllByRole('row');
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'ProductQtyUnit priceLine total',
+      `${machine.name}${machine.model}1₺99,999.00₺99,999.00`,
+      `${grinder.name}${grinder.model}2₺4,199.00₺8,398.00`,
+      'Total paid₺108,397.00',
+    ]);
+    // The PDF download stays.
+    expect(screen.getByRole('button', { name: 'Download invoice (PDF)' })).toBeEnabled();
   });
 
   it('still confirms the order when the invoice email failed (emailSent: false)', async () => {
