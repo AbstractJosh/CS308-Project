@@ -4,6 +4,7 @@ import { Trash2 } from 'lucide-react';
 import ProductCard from '../components/ProductCard.jsx';
 import { wishlistApi } from '../api/endpoints.js';
 import { useToast } from '../context/ToastContext.jsx';
+import { announceWishlist } from '../utils/wishlistEvents.js';
 import './WishlistPage.css';
 
 // Wishlist page, route /wishlist, only for logged-in users (handbook 9.8). Owner: Sezin (SCRUM-86).
@@ -44,6 +45,7 @@ export default function WishlistPage() {
       // The API answers the whole wishlist, so the page just shows that.
       const answer = await wishlistApi.remove(product.id);
       setProducts(answer.products);
+      announceWishlist(answer.products); // the header count changes at once
       notify(`${product.name} was removed from your wishlist`);
     } catch (err) {
       notify(err.message, 'error');

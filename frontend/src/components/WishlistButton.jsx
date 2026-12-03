@@ -4,6 +4,7 @@ import { Heart } from 'lucide-react';
 import { wishlistApi } from '../api/endpoints.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import { announceWishlist } from '../utils/wishlistEvents.js';
 import './WishlistButton.css';
 
 // Heart button on the product page: save or remove the product from the wishlist (SCRUM-86).
@@ -43,6 +44,7 @@ export default function WishlistButton({ product }) {
       const { products } = saved ? await wishlistApi.remove(product.id) : await wishlistApi.add(product.id);
       const nowSaved = products.some((p) => p.id === product.id);
       setSaved(nowSaved);
+      announceWishlist(products); // the header count changes at once
       notify(nowSaved ? 'Saved to your wishlist' : 'Removed from your wishlist');
     } catch (err) {
       notify(err.message, 'error');
