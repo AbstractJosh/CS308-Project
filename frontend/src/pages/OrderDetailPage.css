@@ -23,6 +23,70 @@
   margin-bottom: 24px;
 }
 
+.order-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.order-step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.order-step-done,
+.order-step-current {
+  border-top-color: var(--accent);
+}
+
+.order-step-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.order-step-done .order-step-label,
+.order-step-current .order-step-label {
+  color: var(--text);
+}
+
+.order-step-date {
+  font-size: 14px;
+  color: var(--champagne);
+}
+
+.order-cancel-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.order-cancel-question {
+  font-size: 14px;
+  color: var(--champagne);
+}
+
+.order-cancelled-note {
+  margin: 0 0 32px;
+  color: var(--champagne);
+}
+
+.order-item-review {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
 .order-detail-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
@@ -154,6 +218,14 @@
 
   .order-detail-head .status-pill {
     margin-bottom: 0;
+  }
+
+  .order-steps {
+    gap: 8px;
+  }
+
+  .order-step-label {
+    letter-spacing: 0.15em;
   }
 
   .order-item {
