@@ -59,6 +59,15 @@ export function CartView({ cart, loggedIn, onQuantityChange, onRemove }) {
   // A product can sell out while it waits in a cart. It cannot be bought (req 7),
   // so checkout waits until it is removed.
   const soldOut = cart.items.filter((item) => item.product.quantityInStock <= 0);
+  // SCRUM-145: the stock can also drop below what is in the cart. The cart still holds (and
+  // would charge) the old amount, so the row shows it, and checkout waits until it is lowered.
+  const tooMany = cart.items.filter((item) => isOverStock(item));
+  const blockedReason =
+    soldOut.length > 0
+      ? 'Remove the sold-out items to continue.'
+      : tooMany.length > 0
+        ? 'Lower the amounts marked in red to continue.'
+        : '';
 
   // SCRUM-113: wait for the answer before saying "removed". For a logged-in user the removal
   // goes to the server, which can be slow or fail. onRemove answers with the new cart when it
@@ -108,13 +117,13 @@ export function CartView({ cart, loggedIn, onQuantityChange, onRemove }) {
               Delivery address and card payment come in the next step.
             </p>
 
-            {soldOut.length > 0 ? (
+            {blockedReason ? (
               <>
                 <button type="button" className="btn btn-primary cart-checkout" disabled>
                   Go to checkout
                 </button>
                 <p className="field-error cart-summary-note" role="alert">
-                  Remove the sold-out items to continue.
+                  {blockedReason}
                 </p>
               </>
             ) : (
@@ -137,9 +146,16 @@ export function CartView({ cart, loggedIn, onQuantityChange, onRemove }) {
   );
 }
 
+// More of this product in the cart than is left in stock (but it is not sold out).
+function isOverStock(item) {
+  const stock = item.product.quantityInStock;
+  return stock > 0 && item.quantity > stock;
+}
+
 function CartItemRow({ item, onQuantityChange, onRemove }) {
   const { product, quantity } = item;
   const soldOut = product.quantityInStock <= 0;
+  const overStock = isOverStock(item);
 
   return (
     <li className="cart-item">
@@ -158,7 +174,7 @@ function CartItemRow({ item, onQuantityChange, onRemove }) {
           {soldOut ? (
             <span className="field-error">Sold out</span>
           ) : (
-            <QuantityStepper value={quantity} max={product.quantityInStock} onChange={onQuantityChange} />
+            <QuantityStepper value={quantity} max={product.quantityInStock} onChange={onQuantityChange} allowOver />
           )}
           <button
             type="button"
@@ -170,6 +186,11 @@ function CartItemRow({ item, onQuantityChange, onRemove }) {
             Remove
           </button>
         </div>
+        {overStock && (
+          <p className="field-error cart-item-note">
+            Only {product.quantityInStock} left. Lower the amount to check out.
+          </p>
+        )}
       </div>
 
       <p className="cart-item-total">{formatPrice(product.price * quantity)}</p>

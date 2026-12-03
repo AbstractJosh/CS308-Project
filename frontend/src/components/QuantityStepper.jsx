@@ -15,18 +15,22 @@ export function clampQuantity(value, max) {
 
 // "- 1 +" control. Owner: Sezin (handbook 5.3). Used on the product page, later in the cart.
 // Props: value (current quantity), max (usually the stock), onChange(newQuantity), disabled.
-export default function QuantityStepper({ value, max, onChange, disabled = false }) {
-  const current = clampQuantity(value, max);
+// allowOver (SCRUM-145, cart only): a value above max is shown as it is and marked, instead of
+// being shown as max. That happens when the stock drops below what is already in a cart;
+// "-" then brings it straight down to max.
+export default function QuantityStepper({ value, max, onChange, disabled = false, allowOver = false }) {
   const limit = clampQuantity(MAX_QUANTITY, max);
+  const over = allowOver && Math.floor(Number(value)) > limit;
+  const current = over ? Math.floor(Number(value)) : clampQuantity(value, max);
 
   return (
-    <div className={`qty-stepper${disabled ? ' qty-stepper-disabled' : ''}`}>
+    <div className={`qty-stepper${disabled ? ' qty-stepper-disabled' : ''}${over ? ' qty-stepper-over' : ''}`}>
       <button
         type="button"
         className="qty-stepper-btn"
         aria-label="Decrease quantity"
         disabled={disabled || current <= 1}
-        onClick={() => onChange(clampQuantity(current - 1, max))}
+        onClick={() => onChange(over ? limit : clampQuantity(current - 1, max))}
       >
         <Minus size={18} strokeWidth={1.5} />
       </button>
