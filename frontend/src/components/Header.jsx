@@ -4,6 +4,7 @@ import { Heart, Menu, Search, ShoppingCart, User, X } from 'lucide-react';
 import { wishlistApi } from '../api/endpoints.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
+import { onWishlistChanged } from '../utils/wishlistEvents.js';
 import './Header.css';
 
 const ICON_PROPS = { size: 20, strokeWidth: 1.5 };
@@ -46,6 +47,8 @@ export default function Header() {
       stale = true;
     };
   }, [isCustomer, pathname]);
+
+  useEffect(() => onWishlistChanged(setWishlistCount), []);
 
   function handleSearch(event) {
     event.preventDefault();
