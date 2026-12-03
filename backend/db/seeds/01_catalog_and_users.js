@@ -137,6 +137,8 @@ export async function seed(knex) {
   await knex('orders').del();
   await knex('cart_items').del();
   await knex('carts').del();
+  // SCRUM-115: wishlist rows point to products too (migration 005), so they go before the catalog.
+  await knex('wishlist_items').del();
   await knex('products').del();
   await knex('categories').del();
 
