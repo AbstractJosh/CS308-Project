@@ -5,7 +5,40 @@ import OrderStatusPill from '../components/OrderStatusPill.jsx';
 import { formatPrice } from '../utils/format.js';
 import { formatOrderDate } from '../utils/orderDates.js';
 import { ordersApi } from '../api/endpoints.js';
+import { useToast } from '../context/ToastContext.jsx';
 import './OrderDetailPage.css';
+
+const STEPS = [
+  { status: 'PROCESSING', label: 'Processing' },
+  { status: 'IN_TRANSIT', label: 'In transit' },
+  { status: 'DELIVERED', label: 'Delivered' },
+];
+
+function stepDate(order, step) {
+  if (step.status === 'PROCESSING') return order.createdAt;
+  if (step.status === 'DELIVERED') return order.deliveredAt;
+  return null;
+}
+
+function OrderSteps({ order }) {
+  const currentIndex = STEPS.findIndex((step) => step.status === order.status);
+  return (
+    <ol className="order-steps" aria-label="Order progress">
+      {STEPS.map((step, index) => {
+        const date = stepDate(order, step);
+        let className = 'order-step';
+        if (index < currentIndex) className += ' order-step-done';
+        if (index === currentIndex) className += ' order-step-current';
+        return (
+          <li key={step.status} className={className} aria-current={index === currentIndex ? 'step' : undefined}>
+            <span className="order-step-label">{step.label}</span>
+            {date && <span className="order-step-date">{formatOrderDate(date)}</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 function BackLink() {
   return (
@@ -33,10 +66,28 @@ export default function OrderDetailPage() {
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [requestedId, setRequestedId] = useState(id);
+  const [confirming, setConfirming] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const { notify } = useToast();
 
   if (id !== requestedId) {
     setRequestedId(id);
     setStatus('loading');
+    setConfirming(false);
+  }
+
+  async function cancelOrder() {
+    setCancelling(true);
+    try {
+      const answer = await ordersApi.cancel(order.id);
+      setOrder(answer.order);
+      setConfirming(false);
+      notify(`Order #${order.id} was cancelled`);
+    } catch (err) {
+      notify(err.message, 'error');
+    } finally {
+      setCancelling(false);
+    }
   }
 
   useEffect(() => {
@@ -100,6 +151,37 @@ export default function OrderDetailPage() {
           <OrderStatusPill status={order.status} />
         </div>
 
+        {order.status === 'CANCELLED' ? (
+          <p className="order-cancelled-note">This order was cancelled.</p>
+        ) : (
+          <OrderSteps order={order} />
+        )}
+
+        {order.status === 'PROCESSING' && (
+          <div className="order-cancel-box">
+            {confirming ? (
+              <>
+                <span className="order-cancel-question">Cancel order #{order.id}?</span>
+                <button type="button" className="btn btn-secondary" disabled={cancelling} onClick={cancelOrder}>
+                  {cancelling ? 'Cancelling…' : 'Yes, cancel'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={cancelling}
+                  onClick={() => setConfirming(false)}
+                >
+                  Keep order
+                </button>
+              </>
+            ) : (
+              <button type="button" className="btn btn-secondary" onClick={() => setConfirming(true)}>
+                Cancel order
+              </button>
+            )}
+          </div>
+        )}
+
         <div className="order-detail-layout">
           <div className="order-items">
             <h2 className="order-section-title">Items</h2>
@@ -111,6 +193,11 @@ export default function OrderDetailPage() {
                       {item.name}
                     </Link>
                     <p className="order-item-model">{item.model}</p>
+                    {order.status === 'DELIVERED' && (
+                      <Link to={`/products/${item.productId}`} className="text-link order-item-review">
+                        Rate and review
+                      </Link>
+                    )}
                   </div>
                   <p className="order-item-qty">
                     {item.quantity} × {formatPrice(item.unitPrice)}

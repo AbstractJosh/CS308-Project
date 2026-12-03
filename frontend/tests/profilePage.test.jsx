@@ -1,11 +1,11 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import App from '../src/App.jsx';
 import { AuthProvider } from '../src/context/AuthContext.jsx';
 import { ToastProvider } from '../src/context/ToastContext.jsx';
-import { authApi } from '../src/api/endpoints.js';
+import { authApi, wishlistApi } from '../src/api/endpoints.js';
 import { tokenStore } from '../src/api/client.js';
 
 const customer = {
@@ -40,6 +40,10 @@ function logInAs(user) {
   vi.spyOn(authApi, 'me').mockResolvedValue({ user });
 }
 
+beforeEach(() => {
+  vi.spyOn(wishlistApi, 'list').mockResolvedValue({ products: [] });
+});
+
 afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
@@ -70,5 +74,21 @@ describe('ProfilePage', () => {
     expect(tokenStore.get()).toBeNull();
     expect(screen.getByText('You are logged out')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/login');
+  });
+
+  it('links a customer to the wishlist', async () => {
+    logInAs(customer);
+    renderAt('/profile');
+    await screen.findByRole('heading', { level: 1, name: 'Hello, Demo' });
+    const main = within(screen.getByRole('main'));
+    expect(main.getByRole('link', { name: 'Your wishlist' })).toHaveAttribute('href', '/wishlist');
+  });
+
+  it('does not show the wishlist to a product manager', async () => {
+    logInAs({ ...customer, name: 'Demo Manager', role: 'PRODUCT_MANAGER' });
+    renderAt('/profile');
+    await screen.findByRole('heading', { level: 1, name: 'Hello, Demo' });
+    expect(screen.queryByRole('link', { name: 'Your wishlist' })).not.toBeInTheDocument();
+    expect(wishlistApi.list).not.toHaveBeenCalled();
   });
 });

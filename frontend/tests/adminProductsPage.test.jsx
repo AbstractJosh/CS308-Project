@@ -5,6 +5,13 @@ import ProductsPage from '../src/pages/admin/ProductsPage.jsx';
 import { ToastProvider } from '../src/context/ToastContext.jsx';
 import { fakeAdminProductsApi, resetFakeProducts } from '../src/pages/admin/ProductsPage.fakeData.js';
 
+// SCRUM-83: the page now calls adminProductsApi from endpoints.js; the tests swap in the fake data's
+// API object (the same object they spy on), so no server is needed.
+vi.mock('../src/api/endpoints.js', async (importOriginal) => {
+  const { fakeAdminProductsApi } = await import('../src/pages/admin/ProductsPage.fakeData.js');
+  return { ...(await importOriginal()), adminProductsApi: fakeAdminProductsApi };
+});
+
 function renderPage() {
   return render(
     <ToastProvider>
