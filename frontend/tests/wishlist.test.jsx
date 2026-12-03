@@ -10,6 +10,7 @@ import { AuthProvider, useAuth } from '../src/context/AuthContext.jsx';
 import { ToastProvider } from '../src/context/ToastContext.jsx';
 import { authApi, wishlistApi } from '../src/api/endpoints.js';
 import { tokenStore } from '../src/api/client.js';
+import { announceWishlist, onWishlistChanged } from '../src/utils/wishlistEvents.js';
 
 // SCRUM-86: the heart button on the product page and the wishlist page, on Ulukan's wishlist API.
 // The API calls are mocked (every call answers { products }); no backend is needed.
@@ -202,5 +203,60 @@ describe('WishlistPage', () => {
       </MemoryRouter>
     );
     expect(await screen.findByTestId('address')).toHaveTextContent('/login?redirect=%2Fwishlist');
+  });
+});
+
+// For Sidar's header count (SCRUM-151): every change tells the page the new count at once.
+describe('wishlist change signal', () => {
+  it('sends the new count when the heart saves a product', async () => {
+    logIn();
+    vi.spyOn(wishlistApi, 'list').mockResolvedValue({ products: [grinder] });
+    vi.spyOn(wishlistApi, 'add').mockResolvedValue({ products: [grinder, machine] });
+    const heard = vi.fn();
+    const stop = onWishlistChanged(heard);
+    const user = userEvent.setup();
+    renderButton();
+    await user.click(await screen.findByRole('button', { name: 'Save to wishlist' }));
+    await screen.findByRole('button', { name: 'Remove from wishlist' });
+    expect(heard).toHaveBeenCalledWith(2);
+    stop();
+  });
+
+  it('sends the new count when a product is removed on the wishlist page', async () => {
+    logIn();
+    vi.spyOn(wishlistApi, 'list').mockResolvedValue({ products: [machine, grinder] });
+    vi.spyOn(wishlistApi, 'remove').mockResolvedValue({ products: [grinder] });
+    const heard = vi.fn();
+    const stop = onWishlistChanged(heard);
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: `Remove ${machine.name} from wishlist` }));
+    await screen.findByText('1 product');
+    expect(heard).toHaveBeenCalledWith(1);
+    stop();
+  });
+
+  it('sends nothing when the API fails', async () => {
+    logIn();
+    vi.spyOn(wishlistApi, 'list').mockResolvedValue({ products: [] });
+    vi.spyOn(wishlistApi, 'add').mockRejectedValue(apiError(404, 'Product not found'));
+    const heard = vi.fn();
+    const stop = onWishlistChanged(heard);
+    const user = userEvent.setup();
+    renderButton();
+    await user.click(await screen.findByRole('button', { name: 'Save to wishlist' }));
+    await screen.findByRole('status');
+    expect(heard).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it('stops calling the listener after it stops listening', () => {
+    const heard = vi.fn();
+    const stop = onWishlistChanged(heard);
+    announceWishlist([machine]);
+    stop();
+    announceWishlist([machine, grinder]);
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(heard).toHaveBeenCalledWith(1);
   });
 });
