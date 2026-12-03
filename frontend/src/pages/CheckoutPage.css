@@ -378,6 +378,28 @@
   font-weight: 700;
 }
 
+/* Phones: tighter columns, so all four fit without scrolling sideways. */
+@media (max-width: 640px) {
+  .checkout-invoice-table {
+    font-size: 13px;
+  }
+
+  .checkout-invoice-table th,
+  .checkout-invoice-table td {
+    padding-left: 8px;
+  }
+
+  .checkout-invoice-table thead th {
+    letter-spacing: 0.08em;
+    white-space: normal;
+  }
+
+  .checkout-invoice-table tfoot th,
+  .checkout-invoice-table tfoot td {
+    font-size: 17px;
+  }
+}
+
 /* ---------- Mobile ---------- */
 @media (max-width: 768px) {
   .checkout-page {
