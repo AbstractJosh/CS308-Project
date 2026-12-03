@@ -44,7 +44,10 @@ describe('api client error messages', () => {
 
   it('says the server cannot be reached when fetch itself fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
-    await expect(api('/products')).rejects.toMatchObject({ status: 0 });
+    await expect(api('/products')).rejects.toMatchObject({
+      message: 'Cannot reach the server right now. Please try again in a moment.',
+      status: 0,
+    });
   });
 
   it('never shows a bare "Request failed" status code', async () => {
