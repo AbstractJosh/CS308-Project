@@ -95,3 +95,13 @@ export const wishlistApi = {
   add: (productId) => api('/wishlist', { method: 'POST', body: { productId } }),
   remove: (productId) => api(`/wishlist/${encodeURIComponent(productId)}`, { method: 'DELETE' }),
 };
+
+// ===== REVIEWS: reviewsApi (Luis's API, Sezin's product page) =====
+// SCRUM-87 (Sezin): Luis's review routes (SCRUM-72, 73, docs/API.md).
+// get: anyone; the token is sent when there is one, so myReview is filled for a logged-in viewer.
+// create: customers with the product in a DELIVERED order; body { rating, comment? }.
+export const reviewsApi = {
+  list: (productId) => api(`/products/${encodeURIComponent(productId)}/reviews`),
+  create: (productId, body) =>
+    api(`/products/${encodeURIComponent(productId)}/reviews`, { method: 'POST', body }),
+};
