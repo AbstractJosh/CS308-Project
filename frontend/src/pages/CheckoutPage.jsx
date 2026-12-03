@@ -46,7 +46,7 @@ export default function CheckoutPage() {
 
   if (!ready) return <PageMessage title="Loading your cart" text="One moment." />;
 
-  if (step === 'done') return <OrderConfirmation result={result} email={user?.email} />;
+  if (step === 'done') return <OrderConfirmation result={result} customer={user} />;
 
   if (cart.items.length === 0) {
     return (
@@ -359,8 +359,10 @@ function OrderSummary({ cart }) {
 
 // ---------- Confirmation state: the order is placed (req 3, 4) ----------
 // result = the POST /checkout answer: { order, invoice: { id, invoiceNumber }, emailSent }.
-function OrderConfirmation({ result, email }) {
+// customer = the logged-in user (name, email, taxId) for the "Billed to" part of the invoice.
+function OrderConfirmation({ result, customer }) {
   const { order, invoice, emailSent } = result;
+  const email = customer?.email;
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState('');
 
@@ -397,35 +399,7 @@ function OrderConfirmation({ result, email }) {
         </header>
 
         <div className="card checkout-panel checkout-receipt">
-          <ul className="checkout-summary-items" aria-label="Items you bought">
-            {order.items.map((item) => (
-              <li key={item.id}>
-                <span>
-                  {item.name} <span className="muted">× {item.quantity}</span>
-                </span>
-                <span>{formatPrice(item.unitPrice * item.quantity)}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="checkout-summary-total">
-            <span>Total paid</span>
-            <span>{formatPrice(order.total)}</span>
-          </div>
-
-          <dl className="checkout-receipt-details">
-            <div>
-              <dt className="checkout-label">Deliver to</dt>
-              <dd>{order.deliveryAddress}</dd>
-            </div>
-            <div>
-              <dt className="checkout-label">Paid with</dt>
-              <dd>Card ending {order.cardLast4}</dd>
-            </div>
-            <div>
-              <dt className="checkout-label">Invoice</dt>
-              <dd>{invoice.invoiceNumber}</dd>
-            </div>
-          </dl>
+          <Invoice order={order} invoice={invoice} customer={customer} />
 
           {/* A failed email never cancels the order (docs/API.md); the PDF is always here. */}
           <p className="muted checkout-email-note">
@@ -452,6 +426,81 @@ function OrderConfirmation({ result, email }) {
             Continue shopping
           </Link>
         </div>
+      </div>
+    </section>
+  );
+}
+
+// SCRUM-147: the invoice itself on the screen (req 4), with what the PDF shows (docs/API.md):
+// number and date, customer name, email and tax ID, delivery address, every item with quantity,
+// unit price and line total, and the total. Only the last 4 card digits are shown.
+// unitPrice is the price paid at checkout, so the invoice does not change if a price changes later.
+function Invoice({ order, invoice, customer }) {
+  return (
+    <section className="checkout-invoice" aria-labelledby="invoice-title">
+      <div className="checkout-invoice-head">
+        <div>
+          <p className="checkout-label">Invoice</p>
+          <h2 id="invoice-title" className="checkout-invoice-number">
+            {invoice.invoiceNumber}
+          </h2>
+        </div>
+        <p className="muted checkout-invoice-date">{formatOrderDate(order.createdAt)}</p>
+      </div>
+
+      <dl className="checkout-receipt-details">
+        <div>
+          <dt className="checkout-label">Billed to</dt>
+          <dd>
+            {customer?.name}
+            <br />
+            <span className="muted">{customer?.email}</span>
+            <br />
+            <span className="muted">Tax ID {customer?.taxId || '–'}</span>
+          </dd>
+        </div>
+        <div>
+          <dt className="checkout-label">Deliver to</dt>
+          <dd>{order.deliveryAddress}</dd>
+        </div>
+        <div>
+          <dt className="checkout-label">Paid with</dt>
+          <dd>Card ending {order.cardLast4}</dd>
+        </div>
+      </dl>
+
+      <div className="checkout-invoice-table-wrap">
+        <table className="checkout-invoice-table" aria-label="Items you bought">
+          <thead>
+            <tr>
+              <th scope="col">Product</th>
+              <th scope="col">Qty</th>
+              <th scope="col">Unit price</th>
+              <th scope="col">Line total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {order.items.map((item) => (
+              <tr key={item.id}>
+                <td>
+                  {item.name}
+                  <span className="muted checkout-invoice-model">{item.model}</span>
+                </td>
+                <td>{item.quantity}</td>
+                <td>{formatPrice(item.unitPrice)}</td>
+                <td>{formatPrice(item.unitPrice * item.quantity)}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colSpan={3}>
+                Total paid
+              </th>
+              <td>{formatPrice(order.total)}</td>
+            </tr>
+          </tfoot>
+        </table>
       </div>
     </section>
   );

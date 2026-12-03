@@ -103,7 +103,7 @@ describe('buying flow from product page to confirmation', () => {
     // 5. Confirmation (req 3): order placed and processing, invoice ready; the cart is empty.
     expect(await screen.findByRole('heading', { name: /thank you, your order is placed/i })).toBeInTheDocument();
     expect(screen.getByText('INV-000012')).toBeInTheDocument();
-    expect(within(screen.getByRole('list', { name: 'Items you bought' })).getByText(grinder.name)).toBeInTheDocument();
+    expect(within(screen.getByRole('table', { name: 'Items you bought' })).getByText(grinder.name)).toBeInTheDocument();
     expect(create).toHaveBeenCalledWith({
       deliveryAddress: HOME,
       card: { number: '4242424242424242', holderName: 'Demo Customer', expiryMonth: 11, expiryYear: 2029, cvv: '123' },
