@@ -44,3 +44,12 @@
 .qty-stepper-disabled .qty-stepper-value {
   color: var(--muted);
 }
+
+/* SCRUM-145: more in the cart than is left in stock; the number and the border turn --error. */
+.qty-stepper-over {
+  border-color: var(--error);
+}
+
+.qty-stepper-over .qty-stepper-value {
+  color: var(--error);
+}

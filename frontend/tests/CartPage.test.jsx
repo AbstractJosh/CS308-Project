@@ -136,6 +136,40 @@ describe('CartView', () => {
   });
 });
 
+// SCRUM-145: the stock dropped below what is in the cart (a product manager changed it).
+describe('CartView when the stock drops below the cart', () => {
+  const grinderInCart = fakeCartItems[1]; // 2 × Zassenhaus Manaos Hand Grinder
+  const onlyOneLeft = { ...grinderInCart, quantity: 4, product: { ...grinderInCart.product, quantityInStock: 1 } };
+
+  function renderOver(onQuantityChange = () => {}) {
+    render(
+      <MemoryRouter future={routerFlags}>
+        <ToastProvider>
+          <CartView cart={buildCart([fakeCartItems[0], onlyOneLeft])} loggedIn onQuantityChange={onQuantityChange} onRemove={() => {}} />
+        </ToastProvider>
+      </MemoryRouter>
+    );
+  }
+
+  it('shows the real amount with "Only 1 left" and blocks checkout', () => {
+    renderOver();
+    const grinder = row('Zassenhaus Manaos Hand Grinder');
+    expect(within(grinder).getByLabelText('Quantity')).toHaveTextContent('4');
+    expect(within(grinder).getByText('Only 1 left. Lower the amount to check out.')).toBeInTheDocument();
+    expect(within(grinder).getByText('₺16,796.00')).toBeInTheDocument(); // 4 × 4,199, what the cart holds
+    expect(screen.getByRole('button', { name: /go to checkout/i })).toBeDisabled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Lower the amounts marked in red to continue.');
+  });
+
+  it('lowers the amount to the stock with one press of "-"', async () => {
+    const onQuantityChange = vi.fn();
+    const user = userEvent.setup();
+    renderOver(onQuantityChange);
+    await user.click(within(row('Zassenhaus Manaos Hand Grinder')).getByRole('button', { name: 'Decrease quantity' }));
+    expect(onQuantityChange).toHaveBeenCalledWith(40, 1);
+  });
+});
+
 // SCRUM-55: what the cart page does when the cart API says no, and while it loads.
 describe('CartPage with the cart API (SCRUM-55)', () => {
   const customer = { id: 1, name: 'Demo Customer', role: 'CUSTOMER' };

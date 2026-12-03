@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import QuantityStepper, { clampQuantity } from '../src/components/QuantityStepper.jsx';
@@ -58,5 +58,25 @@ describe('QuantityStepper', () => {
     render(<Stepper max={0} disabled />);
     expect(minus()).toBeDisabled();
     expect(plus()).toBeDisabled();
+  });
+});
+
+// SCRUM-145: in the cart, more units than the stock are shown as they are, not as the stock.
+describe('QuantityStepper above the stock (allowOver)', () => {
+  it('shows the real amount, marks it and lets "-" bring it down to the stock', async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(<QuantityStepper value={4} max={1} onChange={onChange} allowOver />);
+    expect(quantity()).toHaveTextContent('4');
+    expect(container.firstChild).toHaveClass('qty-stepper-over');
+    expect(plus()).toBeDisabled();
+    await user.click(minus());
+    expect(onChange).toHaveBeenCalledWith(1);
+  });
+
+  it('still shows the stock without allowOver, as on the product page', () => {
+    const { container } = render(<QuantityStepper value={4} max={1} onChange={() => {}} />);
+    expect(quantity()).toHaveTextContent('1');
+    expect(container.firstChild).not.toHaveClass('qty-stepper-over');
   });
 });
