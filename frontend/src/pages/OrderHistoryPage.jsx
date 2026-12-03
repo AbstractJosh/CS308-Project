@@ -5,6 +5,7 @@ import OrderStatusPill from '../components/OrderStatusPill.jsx';
 import { formatPrice } from '../utils/format.js';
 import { formatOrderDate } from '../utils/orderDates.js';
 import { ordersApi } from '../api/endpoints.js';
+import { useToast } from '../context/ToastContext.jsx';
 import './OrderHistoryPage.css';
 
 function PageMessage({ title, text, children }) {
@@ -28,6 +29,24 @@ export default function OrderHistoryPage() {
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const { notify } = useToast();
+  // SCRUM-82 (Ulukan): the order asking "Cancel this order?" and whether that cancel is being sent.
+  const [confirmId, setConfirmId] = useState(null);
+  const [cancelling, setCancelling] = useState(false);
+
+  async function cancelOrder(order) {
+    setCancelling(true);
+    try {
+      const { order: cancelled } = await ordersApi.cancel(order.id);
+      setOrders((current) => current.map((item) => (item.id === cancelled.id ? cancelled : item)));
+      setConfirmId(null);
+      notify(`Order #${order.id} was cancelled`);
+    } catch (err) {
+      notify(err.message, 'error');
+    } finally {
+      setCancelling(false);
+    }
+  }
 
   useEffect(() => {
     let stale = false;
@@ -94,6 +113,41 @@ export default function OrderHistoryPage() {
                     <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" className="order-row-arrow" />
                   </div>
                 </Link>
+                {/* Only a PROCESSING order can be cancelled (req 14); the button sits outside the link. */}
+                {order.status === 'PROCESSING' && (
+                  <div className="order-cancel">
+                    {confirmId === order.id ? (
+                      <>
+                        <span className="order-cancel-question">Cancel order #{order.id}?</span>
+                        <button
+                          type="button"
+                          className="btn btn-secondary order-cancel-btn"
+                          disabled={cancelling}
+                          onClick={() => cancelOrder(order)}
+                        >
+                          {cancelling ? 'Cancelling…' : 'Yes, cancel'}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-secondary order-cancel-btn"
+                          disabled={cancelling}
+                          onClick={() => setConfirmId(null)}
+                        >
+                          Keep order
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-secondary order-cancel-btn"
+                        aria-label={`Cancel order #${order.id}`}
+                        onClick={() => setConfirmId(order.id)}
+                      >
+                        Cancel order
+                      </button>
+                    )}
+                  </div>
+                )}
               </li>
             ))}
           </ul>
