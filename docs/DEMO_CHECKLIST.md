@@ -1,9 +1,9 @@
 # Progress demo checklist (SCRUM-93)
 
 Progress demo: week 11 (11 Dec). Requirements checked: 1, 3, 4, 5, 7 and 9 of the course project.
-Checked against `develop` on 24 Nov 2026 (after #50, #55, #56). Sprint 3 must be merged and tagged by Thu 3 Dec.
+First checked against `develop` on 24 Nov 2026 (after #50, #55, #56). Updated on 3 Dec 2026 against `develop` 847d3a2 together with the open PRs #63 to #71, and the bugs found then.
 
-Legend: **Done** = works on develop now. **Sprint 3** = a planned Sprint 3 card covers it. **Gap** = nothing covers it yet, a new card is needed.
+Legend: **Done** = works on develop now. **Sprint 3** = a planned Sprint 3 card covers it. **Gap** = nothing covers it yet, a new card is needed. **Bug** = it exists but does not work right; the card fixes it.
 
 ## Req 1: categories, select a product, add to cart
 
@@ -12,6 +12,7 @@ Legend: **Done** = works on develop now. **Sprint 3** = a planned Sprint 3 card 
 | Products are shown in categories (`/shop`, category chips) | Done | CatalogPage, `GET /categories`, `GET /products?category=` |
 | A product page can be opened from the catalog | Done | ProductPage |
 | Add to cart from the card and from the product page | Done | `useAddToCart`, CartContext (SCRUM-71) |
+| The product page quantity counts what is already in the cart, and the toast says how many were really added | **Bug** | SCRUM-143 (Sezin), SCRUM-144 (Neslihan) |
 | Cart page: change quantity, remove | Done | CartPage, cart API (SCRUM-33) |
 
 ## Req 3: stock, delivery department, order status
@@ -20,6 +21,7 @@ Legend: **Done** = works on develop now. **Sprint 3** = a planned Sprint 3 card 
 |---|---|---|
 | Stock is shown when a product is selected | Done | ProductPage stock row and card stock label |
 | Quantity in the cart can never go above stock | Done | cart API (SCRUM-33) |
+| When stock drops below what is in a cart, the cart page shows the real amount and asks to lower it | **Bug** | SCRUM-145 (Sezin); payment already refuses with "has only N left" |
 | Buying lowers the stock and raises popularity | Done | `placeOrder` transaction (SCRUM-35) |
 | The order reaches the delivery department | Done | delivery rows, `/admin/deliveries` (SCRUM-57) |
 | Order history shows processing / in transit / delivered | Done | OrderHistoryPage (SCRUM-40), order status buttons (SCRUM-60) |
@@ -32,21 +34,21 @@ Legend: **Done** = works on develop now. **Sprint 3** = a planned Sprint 3 card 
 | Checkout asks a guest to log in, then comes back | Done | SCRUM-42 |
 | The guest cart is kept after login | Done | `POST /cart/merge` (SCRUM-34) |
 | The mock bank approves 4242 4242 4242 4242 and rejects 4000 0000 0000 0002 | Done | `bankService.charge`, `POST /checkout` (SCRUM-44, SCRUM-59) |
-| The invoice is shown on the screen after payment | Done | confirmation page: items, total, address, card last 4, invoice number |
-| A PDF of the invoice is emailed | Done | Ethereal test inbox, preview link in the backend log (SCRUM-50) |
+| The invoice is shown on the screen after payment | **Bug** | the confirmation shows the order and only the invoice number; SCRUM-147 (Sezin) shows the invoice itself |
+| A PDF of the invoice is emailed | Done | Ethereal test inbox, preview link in the backend log (SCRUM-50); a real inbox on the demo laptop: SCRUM-148 (Murat) |
 | The PDF can be downloaded | Done | `GET /invoices/:id/pdf` (SCRUM-49, SCRUM-54) |
 
 ## Req 5: ratings and comments
 
 | Check | Status | Where |
 |---|---|---|
-| Reviews table and API | Sprint 3 | SCRUM-72, SCRUM-73 (Luis) |
-| Only products in a delivered order can be rated and commented | Sprint 3 | SCRUM-73; delivered status exists already (SCRUM-60) |
-| Rating 1 to 5 is visible at once, comment waits for approval | Sprint 3 | SCRUM-73 |
-| Star rating and comment form on the product page | Sprint 3 | SCRUM-85, SCRUM-87 (Sezin) |
-| Product manager approves or rejects comments | Sprint 3 | SCRUM-90 (Sidar), SCRUM-83 / SCRUM-91 (Ulukan, Sidar) |
-| Whole flow tested end to end | Sprint 3 | SCRUM-74, SCRUM-96 (Luis, Neslihan) |
-| Demo data: the demo customer has a delivered order, and there is one approved and one pending comment, so req 5 can be shown without placing and delivering an order live | **Gap** | new card needed (seed or demo script) |
+| Reviews table and API | Done | SCRUM-72, SCRUM-73 (Luis), #65 |
+| Only products in a delivered order can be rated and commented | Done | SCRUM-73 (#65); delivered status from SCRUM-60 |
+| Rating 1 to 5 is visible at once, comment waits for approval | Done | SCRUM-73 (#65) |
+| Star rating and comment form on the product page | Sprint 3 | SCRUM-85 done on fake data; SCRUM-87 (Sezin) connects it to the API, priority Highest |
+| Product manager approves or rejects comments | Sprint 3 | SCRUM-90 (Sidar), SCRUM-83 / SCRUM-91 (Ulukan, Sidar), #68 |
+| Whole flow tested end to end | Sprint 3 | SCRUM-74, SCRUM-75 (Luis), SCRUM-88 (Sezin), SCRUM-96 (Neslihan) |
+| Demo data: the demo customer has a delivered order, and there is one approved and one pending comment, so req 5 can be shown without placing and delivering an order live | Sprint 3 | SCRUM-115 (Murat), #71 |
 
 ## Req 7: search and sort
 
@@ -75,6 +77,7 @@ Legend: **Done** = works on develop now. **Sprint 3** = a planned Sprint 3 card 
 
 ## Result
 
-- Requirements 1, 3, 4, 7 and 9 are done on develop.
-- Requirement 5 is fully planned in Sprint 3.
-- One gap: demo data for requirement 5. New card created for it.
+- Requirements 7 and 9 are done on develop.
+- Requirements 1, 3 and 4 work, with bugs to fix before the demo: SCRUM-143, 144, 145, 147 and 148.
+- Requirement 5: the backend is done (#65); the demo data is in #71; the product page still needs SCRUM-87, which is the most important card before 11 Dec.
+- The click order and who presents each part are planned in SCRUM-97.
