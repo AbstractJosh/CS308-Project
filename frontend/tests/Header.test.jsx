@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import Header from '../src/components/Header.jsx';
 import Footer from '../src/components/Footer.jsx';
 import { useAuth } from '../src/context/AuthContext.jsx';
 import { wishlistApi } from '../src/api/endpoints.js';
+import { announceWishlist } from '../src/utils/wishlistEvents.js';
 
 vi.mock('../src/context/AuthContext.jsx', () => ({
   useAuth: vi.fn(() => ({ user: null })),
@@ -168,6 +169,18 @@ describe('Header wishlist link', () => {
     await user.click(screen.getByRole('link', { name: 'Shop' }));
     await waitFor(() => expect(screen.getByTestId('wishlist-count')).toHaveTextContent('2'));
     expect(wishlistApi.list).toHaveBeenCalledTimes(2);
+  });
+
+  it('changes the number at once when the wishlist changes on the same page', async () => {
+    useAuth.mockReturnValue({ user: { role: 'CUSTOMER' } });
+    wishlistApi.list.mockResolvedValue({ products: [{ id: 1 }] });
+    renderLayout();
+    expect(await screen.findByTestId('wishlist-count')).toHaveTextContent('1');
+    act(() => announceWishlist([{ id: 1 }, { id: 2 }]));
+    expect(screen.getByTestId('wishlist-count')).toHaveTextContent('2');
+    act(() => announceWishlist([]));
+    expect(screen.queryByTestId('wishlist-count')).not.toBeInTheDocument();
+    expect(wishlistApi.list).toHaveBeenCalledTimes(1);
   });
 
   it('closes the mobile menu from the Wishlist link', async () => {

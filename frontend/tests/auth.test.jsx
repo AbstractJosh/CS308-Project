@@ -346,6 +346,50 @@ describe('ProtectedRoute', () => {
     expect(await screen.findByText('login page, back to /secret')).toBeInTheDocument();
   });
 
+  // SCRUM-141: a server that is down is not a logged-out user.
+  it.each([
+    ['answers 500 with no error text (dev proxy, backend stopped)', () => fetchMock.mockResolvedValueOnce(reply(500, {}))],
+    ['cannot be reached at all', () => fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))],
+  ])('says the server is down instead of sending a logged-in user to login when it %s', async (_label, answer) => {
+    const user = userEvent.setup();
+    tokenStore.set('saved');
+    answer();
+    renderAt(['/secret']);
+
+    expect(await screen.findByText('Cannot reach the server right now. Please try again in a moment.')).toBeInTheDocument();
+    expect(screen.queryByText(/login page/)).not.toBeInTheDocument();
+    expect(tokenStore.get()).toBe('saved');
+
+    fetchMock.mockResolvedValueOnce(reply(200, { user: demoUser }));
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('secret page')).toBeInTheDocument();
+  });
+
+  it('sends the user to login after logging out while the server was down', async () => {
+    tokenStore.set('saved');
+    fetchMock.mockResolvedValueOnce(reply(500, {}));
+    let auth;
+    function Grab() {
+      auth = useAuth();
+      return null;
+    }
+    render(
+      <MemoryRouter initialEntries={['/secret']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <AuthProvider>
+          <Grab />
+          <Routes>
+            <Route path="/login" element={<LoginStandIn />} />
+            <Route path="/secret" element={<ProtectedRoute><SecretPage /></ProtectedRoute>} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    );
+    await screen.findByRole('button', { name: 'Try again' });
+
+    act(() => auth.logout());
+    expect(screen.getByText('login page, back to /secret')).toBeInTheDocument();
+  });
+
   it('comes back to the page after login without bouncing to login again', async () => {
     const user = userEvent.setup();
     renderAt(['/secret']);
