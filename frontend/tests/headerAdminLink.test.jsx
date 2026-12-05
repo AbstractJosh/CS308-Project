@@ -43,6 +43,6 @@ describe('Header Admin link', () => {
 
   it('highlights the support agent link only on /support', () => {
     renderAt('/support', 'SUPPORT_AGENT');
-    expect(screen.getByRole('link', { name: 'Admin' })).toHaveClass('active');
+    expect(screen.getByRole('link', { name: 'Support' })).toHaveClass('active');
   });
 });
