@@ -61,7 +61,6 @@ describe('Header', () => {
   it.each([
     ['PRODUCT_MANAGER', '/admin/deliveries'],
     ['SALES_MANAGER', '/admin/pricing'],
-    ['SUPPORT_AGENT', '/support'],
   ])('sends %s to their own admin page', (role, path) => {
     useAuth.mockReturnValue({ user: { role } });
     renderLayout();

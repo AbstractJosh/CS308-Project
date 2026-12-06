@@ -4,20 +4,19 @@ import { Heart, Menu, Search, ShoppingCart, User, X } from 'lucide-react';
 import { wishlistApi } from '../api/endpoints.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
+import { homeFor } from '../utils/roleHome.js';
 import { onWishlistChanged } from '../utils/wishlistEvents.js';
 import './Header.css';
 
 const ICON_PROPS = { size: 20, strokeWidth: 1.5 };
-const ADMIN_PATHS = {
-  PRODUCT_MANAGER: '/admin/deliveries',
-  SALES_MANAGER: '/admin/pricing',
-  SUPPORT_AGENT: '/support',
-};
 
 export default function Header() {
   const { user } = useAuth();
   const { cart } = useCart();
-  const adminPath = user && ADMIN_PATHS[user.role];
+  // SCRUM-150: staff get one link to their own area (Admin for managers, Support for the agent)
+  // and no shopping links, because they cannot buy. Guests and customers keep the cart.
+  const isStaff = Boolean(user) && user.role !== 'CUSTOMER';
+  const staffLabel = user?.role === 'SUPPORT_AGENT' ? 'Support' : 'Admin';
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -78,7 +77,7 @@ export default function Header() {
           <NavLink to="/shop" className="site-nav-link" onClick={closeMenu}>
             Shop
           </NavLink>
-          {user && (
+          {isCustomer && (
             <NavLink to="/orders" className="site-nav-link" onClick={closeMenu}>
               Orders
             </NavLink>
@@ -88,13 +87,13 @@ export default function Header() {
               Wishlist
             </NavLink>
           )}
-          {adminPath && (
+          {isStaff && (
             <NavLink
-              to={adminPath}
+              to={homeFor(user.role)}
               className={({ isActive }) => `site-nav-link${isActive || inAdmin ? ' active' : ''}`}
               onClick={closeMenu}
             >
-              Admin
+              {staffLabel}
             </NavLink>
           )}
         </nav>
@@ -127,15 +126,17 @@ export default function Header() {
               )}
             </Link>
           )}
-          <Link to="/cart" className="site-icon-button site-cart-button" aria-label="Cart" onClick={closeMenu}>
-            <ShoppingCart {...ICON_PROPS} />
-            {/* SCRUM-71: number of units in the cart (handbook 9.6) */}
-            {cart.itemCount > 0 && (
-              <span className="site-cart-count" aria-hidden="true" data-testid="cart-count">
-                {cart.itemCount > 99 ? '99+' : cart.itemCount}
-              </span>
-            )}
-          </Link>
+          {!isStaff && (
+            <Link to="/cart" className="site-icon-button site-cart-button" aria-label="Cart" onClick={closeMenu}>
+              <ShoppingCart {...ICON_PROPS} />
+              {/* SCRUM-71: number of units in the cart (handbook 9.6) */}
+              {cart.itemCount > 0 && (
+                <span className="site-cart-count" aria-hidden="true" data-testid="cart-count">
+                  {cart.itemCount > 99 ? '99+' : cart.itemCount}
+                </span>
+              )}
+            </Link>
+          )}
           <button
             type="button"
             className="site-icon-button site-menu-button"
