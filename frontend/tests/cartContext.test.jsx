@@ -105,3 +105,120 @@ describe('CartContext', () => {
     expect(JSON.parse(localStorage.getItem('crema_guest_cart'))[0].quantity).toBe(2);
   });
 });
+
+// SCRUM-142: when the cart cannot be loaded, the page must be able to tell that apart from an
+// empty cart. This probe also shows loadError and has a button for reload().
+function LoadErrorProbe() {
+  const { cart, ready, loadError, reload, addItem } = useCart();
+  return (
+    <div>
+      <p data-testid="state">{ready ? `${cart.itemCount} items, ${cart.subtotal}` : 'loading'}</p>
+      <p data-testid="error">{loadError === null ? 'no error' : loadError}</p>
+      <button onClick={reload}>reload</button>
+      <button onClick={() => addItem(grinder, 2)}>add</button>
+    </div>
+  );
+}
+
+function renderLoadErrorProbe() {
+  return render(
+    <AuthProvider>
+      <CartProvider>
+        <LoadErrorProbe />
+      </CartProvider>
+    </AuthProvider>
+  );
+}
+
+const errorText = () => screen.getByTestId('error');
+const offline = 'Cannot reach the server. Is the backend running?';
+
+// A logged-in user from a saved token, so the cart is loaded from the API at the start.
+function logInWithSavedToken() {
+  tokenStore.set('saved-token');
+  vi.spyOn(authApi, 'me').mockResolvedValueOnce({ user: customer });
+}
+
+describe('CartContext load errors (SCRUM-142)', () => {
+  it('sets loadError when the saved cart cannot be loaded', async () => {
+    logInWithSavedToken();
+    vi.spyOn(cartApi, 'get').mockRejectedValueOnce(new Error(offline));
+    renderLoadErrorProbe();
+
+    await waitFor(() => expect(errorText()).toHaveTextContent(offline));
+    expect(state()).toHaveTextContent('0 items'); // ready is true, the cart is empty
+  });
+
+  it('uses the fallback text when the error has no message', async () => {
+    logInWithSavedToken();
+    vi.spyOn(cartApi, 'get').mockRejectedValueOnce(new Error());
+    renderLoadErrorProbe();
+
+    await waitFor(() =>
+      expect(errorText()).toHaveTextContent('We could not load your cart. Please try again.')
+    );
+  });
+
+  it('loads the cart again with reload() and clears loadError', async () => {
+    logInWithSavedToken();
+    const get = vi
+      .spyOn(cartApi, 'get')
+      .mockRejectedValueOnce(new Error(offline))
+      .mockResolvedValueOnce({ cart: serverCart });
+    const user = userEvent.setup();
+    renderLoadErrorProbe();
+    await waitFor(() => expect(errorText()).toHaveTextContent(offline));
+
+    await user.click(screen.getByRole('button', { name: 'reload' }));
+    expect(await screen.findByText('3 items, 12597')).toBeInTheDocument();
+    expect(errorText()).toHaveTextContent('no error');
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the guest items after a failed merge, and reload() merges them', async () => {
+    saveGuestItems(addGuestItem([], grinder, 2));
+    logInWithSavedToken();
+    const merge = vi
+      .spyOn(cartApi, 'merge')
+      .mockRejectedValueOnce(new Error(offline))
+      .mockResolvedValueOnce({ cart: serverCart });
+    const user = userEvent.setup();
+    renderLoadErrorProbe();
+
+    await waitFor(() => expect(errorText()).toHaveTextContent(offline));
+    expect(JSON.parse(localStorage.getItem('crema_guest_cart'))[0].quantity).toBe(2);
+
+    await user.click(screen.getByRole('button', { name: 'reload' }));
+    expect(await screen.findByText('3 items, 12597')).toBeInTheDocument();
+    expect(merge).toHaveBeenCalledTimes(2);
+    expect(merge).toHaveBeenLastCalledWith([{ productId: 40, quantity: 2 }]);
+    expect(localStorage.getItem('crema_guest_cart')).toBeNull();
+    expect(errorText()).toHaveTextContent('no error');
+  });
+
+  it('clears loadError when adding an item works again', async () => {
+    logInWithSavedToken();
+    vi.spyOn(cartApi, 'get').mockRejectedValueOnce(new Error(offline));
+    vi.spyOn(cartApi, 'addItem').mockResolvedValueOnce({ cart: serverCart });
+    const user = userEvent.setup();
+    renderLoadErrorProbe();
+    await waitFor(() => expect(errorText()).toHaveTextContent(offline));
+
+    await user.click(screen.getByRole('button', { name: 'add' }));
+    await waitFor(() => expect(errorText()).toHaveTextContent('no error'));
+    expect(state()).toHaveTextContent('3 items, 12597');
+  });
+
+  it('never sets loadError for a guest', async () => {
+    const get = vi.spyOn(cartApi, 'get');
+    const user = userEvent.setup();
+    renderLoadErrorProbe();
+    expect(state()).toHaveTextContent('0 items');
+
+    await user.click(screen.getByRole('button', { name: 'add' }));
+    await user.click(screen.getByRole('button', { name: 'reload' }));
+    expect(state()).toHaveTextContent('2 items, 8398');
+    expect(errorText()).toHaveTextContent('no error');
+    expect(get).not.toHaveBeenCalled();
+  });
+});
