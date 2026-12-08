@@ -12,6 +12,9 @@ import {
   hashGuestToken,
   newGuestToken,
 } from '../utils/chatRules.js';
+import { getCart } from './cart.service.js';
+import { listOrders } from './order.service.js';
+import { getWishlist } from './wishlist.service.js';
 
 const RULE_COLUMNS = ['id', 'status', 'customer_id', 'agent_id', 'guest_token'];
 const MESSAGE_COLUMNS = ['id', 'conversation_id', 'sender_type', 'sender_id', 'body', 'created_at'];
@@ -148,4 +151,20 @@ export async function listQueue() {
 export async function activeChatIds(agentId) {
   const rows = await db('chat_conversations').where({ agent_id: agentId, status: 'ACTIVE' }).select('id');
   return rows.map((row) => row.id);
+}
+
+// SCRUM-125: context:get { conversationId }, read-only facts for the support agent next to the
+// chat (handbook 7.7: profile, cart, orders with their delivery status, wishlist).
+// A guest has no account: customer null and nothing else.
+export async function getCustomerContext(id) {
+  const row = await db('chat_conversations as cv')
+    .leftJoin('users as u', 'u.id', 'cv.customer_id')
+    .where('cv.id', id)
+    .first('cv.customer_id', 'u.name', 'u.email', 'u.home_address');
+  if (!row) throw notFound('Conversation not found');
+  if (!row.customerId) return { customer: null, orders: [], cart: null, wishlist: [] };
+
+  const userId = row.customerId;
+  const [orders, cart, wishlist] = await Promise.all([listOrders(userId), getCart(userId), getWishlist(userId)]);
+  return { customer: { id: userId, name: row.name, email: row.email, homeAddress: row.homeAddress }, orders, cart, wishlist };
 }
