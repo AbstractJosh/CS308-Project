@@ -1,0 +1,250 @@
+// SCRUM-128: the live support chat in the bottom-right corner of every page, for guests and
+// customers (req 13). Collapsed by default; it stays open across pages because App renders it
+// once. Talks to Ulukan's Socket.IO chat (SCRUM-123 to 125, docs/API.md "Chat").
+// Staff never see it: support agents answer at /support.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { io } from 'socket.io-client';
+import { MessageCircle, Minus, SendHorizontal, X } from 'lucide-react';
+import { tokenStore } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import './SupportChat.css';
+
+// A guest's chat survives a reload: the guest token from chat:start (it is sent only once).
+export const GUEST_CHAT_KEY = 'crema_chat_guest';
+export const CHAT_SOCKET_PATH = '/api/socket.io';
+const ICON_PROPS = { size: 20, strokeWidth: 1.5 };
+const ANSWER_TIMEOUT_MS = 10000;
+const SERVER_DOWN = 'Cannot reach the server right now. Please try again in a moment.';
+
+const STATUS_TEXT = {
+  OFFLINE: 'Connecting to support…',
+  NEW: 'We usually answer within a few minutes',
+  WAITING: 'Waiting for a support agent',
+  ACTIVE: 'A support agent is with you',
+  CLOSED: 'This chat has ended',
+};
+
+const timeOf = (iso) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+// emitWithAck with a time limit; the server answers data or { error, status }.
+async function ask(socket, event, payload) {
+  try {
+    return await socket.timeout(ANSWER_TIMEOUT_MS).emitWithAck(event, payload);
+  } catch {
+    return { error: SERVER_DOWN, status: 0 };
+  }
+}
+
+export default function SupportChat() {
+  const { user, loading } = useAuth();
+  const isStaff = Boolean(user) && user.role !== 'CUSTOMER';
+  const [open, setOpen] = useState(false);
+  const [connected, setConnected] = useState(false);
+  const [conversation, setConversation] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const [unread, setUnread] = useState(false);
+  const socketRef = useRef(null);
+  const openRef = useRef(open);
+  openRef.current = open;
+  const listRef = useRef(null);
+  const inputRef = useRef(null);
+  const userId = user?.id;
+
+  const addMessage = useCallback(
+    (message) => setMessages((list) => (list.some((m) => m.id === message.id) ? list : [...list, message])),
+    [],
+  );
+
+  // One socket per visitor: again after login or logout. On every (re)connect, chat:start {}
+  // brings the current chat back, because the server does not replay live events.
+  useEffect(() => {
+    if (loading || isStaff) return undefined;
+    setConversation(null);
+    setMessages([]);
+    setError('');
+    const auth = userId ? { token: tokenStore.get() } : { guestToken: localStorage.getItem(GUEST_CHAT_KEY) || undefined };
+    const socket = io({ path: CHAT_SOCKET_PATH, auth });
+    socketRef.current = socket;
+
+    socket.on('connect', async () => {
+      setConnected(true);
+      const answer = await ask(socket, 'chat:start', {});
+      if (answer.error) return;
+      // A guest token that no longer opens a chat is of no use.
+      if (!userId && !answer.conversation) localStorage.removeItem(GUEST_CHAT_KEY);
+      setConversation(answer.conversation);
+      setMessages(answer.messages);
+    });
+    socket.on('disconnect', () => setConnected(false));
+    socket.on('connect_error', () => setConnected(false));
+    socket.on('message:send', (data) => {
+      setConversation(data.conversation);
+      addMessage(data.message);
+      if (data.message.senderType === 'AGENT' && !openRef.current) setUnread(true);
+    });
+    socket.on('chat:claim', (data) => setConversation(data.conversation));
+    socket.on('chat:close', (data) => setConversation(data.conversation));
+
+    return () => {
+      socket.disconnect();
+      socketRef.current = null;
+      setConnected(false);
+    };
+  }, [userId, loading, isStaff, addMessage]);
+
+  useEffect(() => {
+    if (!open) return;
+    setUnread(false);
+    inputRef.current?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    if (open && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+  }, [open, messages]);
+
+  if (loading || isStaff) return null;
+
+  const status = conversation?.status ?? 'NEW';
+  const isOpenChat = status === 'WAITING' || status === 'ACTIVE';
+
+  async function send(event) {
+    event.preventDefault();
+    const body = draft.trim();
+    const socket = socketRef.current;
+    if (!body || sending || !socket) return;
+    setSending(true);
+    setError('');
+    // No chat yet, or the last one ended: this message starts a new one.
+    const answer = isOpenChat
+      ? await ask(socket, 'message:send', { conversationId: conversation.id, body })
+      : await ask(socket, 'chat:start', { body });
+    setSending(false);
+    if (answer.error) {
+      setError(answer.error);
+      return;
+    }
+    if (answer.message) addMessage(answer.message);
+    else {
+      if (answer.guestToken) {
+        localStorage.setItem(GUEST_CHAT_KEY, answer.guestToken);
+        socket.auth = { guestToken: answer.guestToken }; // used again on reconnect
+      }
+      setConversation(answer.conversation);
+      setMessages(answer.messages);
+    }
+    setDraft('');
+  }
+
+  async function endChat() {
+    setError('');
+    const answer = await ask(socketRef.current, 'chat:close', { conversationId: conversation.id });
+    if (answer.error) setError(answer.error);
+    else setConversation(answer.conversation);
+  }
+
+  const statusKey = connected ? status : 'OFFLINE';
+
+  return (
+    <div className="support-chat">
+      {open && (
+        <section
+          id="support-chat-panel"
+          className="support-chat-panel"
+          aria-label="Support chat"
+          onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
+        >
+          <header className="support-chat-header">
+            <div>
+              <p className="eyebrow support-chat-eyebrow">Live support</p>
+              <h2 className="support-chat-title">
+                How can we <em>help?</em>
+              </h2>
+            </div>
+            <button
+              type="button"
+              className="support-chat-icon-button"
+              aria-label="Minimise support chat"
+              onClick={() => setOpen(false)}
+            >
+              <Minus {...ICON_PROPS} />
+            </button>
+          </header>
+
+          <div className="support-chat-status">
+            <span className={`support-chat-dot support-chat-dot-${statusKey.toLowerCase()}`} aria-hidden="true" />
+            <span>{STATUS_TEXT[statusKey]}</span>
+            {connected && isOpenChat && (
+              <button type="button" className="support-chat-end" onClick={endChat}>
+                End chat
+              </button>
+            )}
+          </div>
+
+          <div className="support-chat-messages" ref={listRef} aria-live="polite">
+            {messages.length === 0 ? (
+              <p className="support-chat-empty">
+                Questions about a machine, your order or a refund? Write to us and a support agent will reply
+                right here.
+              </p>
+            ) : (
+              messages.map((message) => {
+                const fromAgent = message.senderType === 'AGENT';
+                return (
+                  <div
+                    key={message.id}
+                    className={`support-chat-bubble ${fromAgent ? 'support-chat-bubble-agent' : 'support-chat-bubble-me'}`}
+                  >
+                    <span className="support-chat-sr">{fromAgent ? 'Support: ' : 'You: '}</span>
+                    <p>{message.body}</p>
+                    <time dateTime={message.createdAt}>{timeOf(message.createdAt)}</time>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {error && (
+            <p className="field-error support-chat-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <form className="support-chat-form" onSubmit={send}>
+            <input
+              ref={inputRef}
+              className="input support-chat-input"
+              aria-label="Message"
+              placeholder={status === 'CLOSED' ? 'Start a new chat…' : 'Write a message…'}
+              maxLength={2000}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+            <button
+              type="submit"
+              className="support-chat-send"
+              aria-label="Send message"
+              disabled={!draft.trim() || sending}
+            >
+              <SendHorizontal {...ICON_PROPS} />
+            </button>
+          </form>
+        </section>
+      )}
+
+      <button
+        type="button"
+        className="support-chat-toggle"
+        aria-expanded={open}
+        aria-controls="support-chat-panel"
+        aria-label={open ? 'Minimise support chat' : unread ? 'Open support chat, new reply' : 'Open support chat'}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {open ? <X {...ICON_PROPS} size={22} /> : <MessageCircle {...ICON_PROPS} size={22} />}
+        {unread && !open && <span className="support-chat-unread" title="New reply" />}
+      </button>
+    </div>
+  );
+}

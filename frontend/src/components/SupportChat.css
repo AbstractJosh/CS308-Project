@@ -1,0 +1,311 @@
+/* SCRUM-128: live support chat in the bottom-right corner. Uses the colours, fonts and motion
+   variables of styles/global.css; on top of everything else (toasts are 1000, the header 100). */
+
+.support-chat {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+  pointer-events: none; /* only the button and the panel take clicks */
+}
+
+.support-chat > * {
+  pointer-events: auto;
+}
+
+/* ---------- Round button ---------- */
+.support-chat-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  box-shadow: var(--shadow-card);
+  transition: background-color var(--speed-fast), transform var(--speed) var(--ease-out),
+    box-shadow var(--speed) var(--ease-out);
+}
+
+.support-chat-toggle:hover {
+  background: var(--accent-hover);
+  box-shadow: var(--glow-accent);
+  transform: translateY(-2px);
+}
+
+.support-chat-toggle:active {
+  transform: translateY(0);
+}
+
+.support-chat-toggle:focus-visible,
+.support-chat-icon-button:focus-visible,
+.support-chat-send:focus-visible,
+.support-chat-end:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.support-chat-unread {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--champagne);
+  border: 2px solid var(--bg);
+}
+
+/* ---------- Panel ---------- */
+.support-chat-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 32px));
+  height: min(540px, calc(100vh - 120px));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card), 0 0 0 1px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  transform-origin: bottom right;
+  animation: support-chat-in var(--speed) var(--ease-out);
+}
+
+@keyframes support-chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+.support-chat-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 12px;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border-bottom: 1px solid var(--line);
+}
+
+.support-chat-eyebrow {
+  margin-bottom: 6px;
+}
+
+.support-chat-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.support-chat-title em {
+  color: var(--accent);
+}
+
+.support-chat-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--champagne);
+  transition: border-color var(--speed-fast);
+}
+
+.support-chat-icon-button:hover {
+  border-color: var(--accent);
+}
+
+.support-chat-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.support-chat-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.support-chat-dot-new,
+.support-chat-dot-active {
+  background: var(--success);
+}
+
+.support-chat-dot-waiting {
+  background: var(--accent);
+  animation: support-chat-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes support-chat-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.support-chat-end {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+}
+
+.support-chat-end:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Messages ---------- */
+.support-chat-messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.support-chat-empty {
+  margin: auto 0;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.support-chat-bubble {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.support-chat-bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.support-chat-bubble time {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+.support-chat-bubble-me {
+  align-self: flex-end;
+  background: var(--accent);
+  color: var(--bg);
+  border-bottom-right-radius: 4px;
+}
+
+.support-chat-bubble-me time {
+  text-align: right;
+}
+
+.support-chat-bubble-agent {
+  align-self: flex-start;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 4px;
+}
+
+.support-chat-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.support-chat-error {
+  margin: 0;
+  padding: 0 20px 8px;
+}
+
+/* ---------- Message box ---------- */
+.support-chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.support-chat-input {
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--radius-pill);
+}
+
+.support-chat-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.support-chat-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  transition: background-color var(--speed-fast), opacity var(--speed-fast);
+}
+
+.support-chat-send:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.support-chat-send:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-width: 480px) {
+  .support-chat {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-chat-panel,
+  .support-chat-dot-waiting {
+    animation: none;
+  }
+}
