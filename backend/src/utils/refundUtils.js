@@ -1,0 +1,82 @@
+// Sprint 4 (Luis, SCRUM-116): small pure helpers for refunds (req 16, handbook 7.5, 7.7).
+// Nothing here runs a query, so every function can be unit tested without a database.
+
+export const REFUND_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'];
+
+// A refund can be asked for until 30 days after the order was delivered (SCRUM-116).
+export const REFUND_WINDOW_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Columns every refund query selects. Refunds are read as "rr", joined with
+// "order_items as oi" and "products as p".
+export const REFUND_COLUMNS = [
+  'rr.id',
+  'oi.order_id',
+  'rr.order_item_id',
+  'oi.product_id',
+  'p.name as product_name',
+  'rr.quantity',
+  'rr.amount',
+  'rr.status',
+  'rr.created_at',
+  'rr.decided_at',
+];
+
+// The last moment a refund can be asked for, or null when the order has no delivery time.
+export function refundDeadline(deliveredAt) {
+  if (!deliveredAt) return null;
+  const delivered = new Date(deliveredAt);
+  if (Number.isNaN(delivered.getTime())) return null;
+  return new Date(delivered.getTime() + REFUND_WINDOW_DAYS * DAY_MS);
+}
+
+// The money given back: the unit price paid at checkout x quantity, rounded to cents.
+// unitPrice comes from a decimal column, so it may be a string like "1299.90".
+export function refundAmount(unitPrice, quantity) {
+  return Math.round(Number(unitPrice) * 100 * quantity) / 100;
+}
+
+// The rule check for one order item, before anything is saved. item is
+// { orderStatus, deliveredAt, quantity } from the database; requested is the quantity asked for.
+// Returns null when the refund may be asked for, or the error message for a 400.
+export function refundProblem(item, requested, now = new Date()) {
+  if (item.orderStatus !== 'DELIVERED') {
+    return `This order is ${item.orderStatus}, so it cannot be refunded yet. Only delivered products can be returned`;
+  }
+  const deadline = refundDeadline(item.deliveredAt);
+  if (!deadline || now.getTime() > deadline.getTime()) {
+    return `Refunds are only possible within ${REFUND_WINDOW_DAYS} days of delivery`;
+  }
+  if (requested > item.quantity) {
+    return `You bought only ${item.quantity} of this product`;
+  }
+  return null;
+}
+
+// The row to insert for a new request. It always starts PENDING with no decision.
+export function newRefundRow({ userId, orderItemId, quantity, unitPrice }) {
+  return {
+    order_item_id: orderItemId,
+    user_id: userId,
+    quantity,
+    amount: refundAmount(unitPrice, quantity),
+    status: 'PENDING',
+  };
+}
+
+// One row (keys already camelCase from db/knex.js) -> the Refund JSON object:
+// { id, orderId, orderItemId, productId, productName, quantity, amount, status, createdAt, decidedAt }.
+export function toRefund(row) {
+  return {
+    id: row.id,
+    orderId: row.orderId,
+    orderItemId: row.orderItemId,
+    productId: row.productId,
+    productName: row.productName,
+    quantity: Number(row.quantity),
+    amount: Number(row.amount),
+    status: row.status,
+    createdAt: row.createdAt,
+    decidedAt: row.decidedAt ?? null,
+  };
+}

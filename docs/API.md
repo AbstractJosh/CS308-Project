@@ -165,6 +165,31 @@ Ratings and comments, Sprint 3 (req 5, handbook 7.7, 8.4).
 - **`myReview`**: the logged-in viewer's own review with any status, so the page can say "waiting for approval" or "not approved". `null` for guests and for users without a review. A missing or expired token is treated as a guest, never 401.
 - **Approval**: the product manager lists comments (newest first, every status without `status`) and sets `APPROVED` or `REJECTED`. A decision can be changed later. A rating without a comment is not a comment: 404.
 
+## Refunds (Luis)
+
+A customer returns a delivered product and asks for the money back, Sprint 4 (req 16, handbook 7.5, 7.7, 8.4).
+SCRUM-116 adds the table and the customer routes; the sales manager routes below are the agreed shape for SCRUM-117.
+
+| Method and path | Auth | Request | Success | Errors |
+|---|---|---|---|---|
+| POST /refunds | customer | `{ orderItemId, quantity? }` | 201 `{ refund }` with status `PENDING` | 400, 401, 403 (staff), 404 `Order item not found`, 409 `A refund was already requested for this product` |
+| GET /refunds | customer | - | 200 `{ refunds }` own requests, newest first | 401, 403 (staff) |
+| GET /admin/refunds (SCRUM-117) | sales manager | query `status=PENDING\|APPROVED\|REJECTED` (optional) | 200 `{ refunds }` newest first | 400, 401, 403 |
+| PATCH /admin/refunds/:id (SCRUM-117) | sales manager | `{ status: "APPROVED" \| "REJECTED" }` | 200 `{ refund }` | 400, 401, 403, 404 |
+
+`refund` is `{ id, orderId, orderItemId, productId, productName, quantity, amount, status, createdAt, decidedAt }`.
+`amount` is a number: the `unitPrice` paid at checkout × `quantity`, so a product bought with a discount is refunded at the discounted price even after the campaign ends. `status` is `PENDING`, `APPROVED` or `REJECTED`. `decidedAt` is `null` while `PENDING`.
+
+- **What can be refunded**: one item of the customer's own order (`orderItemId` is `order.items[].id` from GET /orders), only when the order is `DELIVERED` and at most 30 days after `deliveredAt`. Otherwise 400, with one of these messages:
+  - `This order is IN_TRANSIT, so it cannot be refunded yet. Only delivered products can be returned`
+  - `Refunds are only possible within 30 days of delivery`
+  - `You bought only 2 of this product`
+- **Body**: `orderItemId` is a whole number (a number, not `"41"`). `quantity` is optional, 1 to 99; without it every unit of the item is returned.
+- **Someone else's item** gives 404, the same as a missing one, so other customers' order item ids stay hidden.
+- **One request per order item**, even after a rejection: a second one gives 409. Two requests sent at the same time: one gets 201, the other 409.
+- **Nothing else changes when a customer asks**: the order keeps its status, and stock and money stay the same. When a sales manager approves (SCRUM-117), the stock goes back, the amount is refunded and the customer gets an email with the amount.
+- **Order history button (Sezin, SCRUM-127)**: show "Request refund" for an item when the order is `DELIVERED`, `deliveredAt` is less than 30 days ago and GET /refunds has no request with that `orderItemId`; otherwise show the request's status. The backend checks the same rules again.
+
 ## Invoices (Murat)
 
 | Method and path | Auth | Request | Success | Errors |

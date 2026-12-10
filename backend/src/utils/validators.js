@@ -232,6 +232,25 @@ export const commentDecisionSchema = z.object({
   }),
 });
 
+// ===== REFUNDS (Luis) =====
+// Sprint 4, SCRUM-116: a customer asks for a refund of a delivered order item (req 16).
+
+// POST /refunds { orderItemId, quantity? }. Both are whole numbers, not coerced.
+// Without quantity, every unit of the item is returned. Cart quantities are at most 99.
+export const refundCreateSchema = z.object({
+  orderItemId: z
+    .number({ required_error: 'Choose the product to return', invalid_type_error: 'Choose the product to return' })
+    .int({ message: 'Choose the product to return' })
+    .positive({ message: 'Choose the product to return' })
+    .max(2147483647, { message: 'Choose the product to return' }),
+  quantity: z
+    .number({ invalid_type_error: 'Quantity must be a whole number from 1 to 99' })
+    .int({ message: 'Quantity must be a whole number from 1 to 99' })
+    .min(1, { message: 'Quantity must be a whole number from 1 to 99' })
+    .max(99, { message: 'Quantity must be a whole number from 1 to 99' })
+    .optional(),
+});
+
 // ===== ADMIN (Neslihan, Murat, Sidar) =====
 
 // Delivery list (Neslihan, SCRUM-57)
