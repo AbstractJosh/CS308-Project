@@ -125,6 +125,12 @@ async function registerChatEvents(io, socket) {
     return { conversation };
   });
 
+  // SCRUM-125: the customer's profile, orders, cart and wishlist for the agent's side panel.
+  on(socket, 'context:get', chatTargetSchema, async ({ conversationId }) => {
+    forAgents(socket);
+    return chatService.getCustomerContext(conversationId);
+  });
+
   on(socket, 'queue:update', chatEmptySchema, async () => {
     forAgents(socket);
     return { conversations: await chatService.listQueue() };

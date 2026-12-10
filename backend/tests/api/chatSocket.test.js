@@ -18,6 +18,8 @@ vi.mock('../../src/services/chat.service.js', () => ({
   closeConversation: vi.fn(),
   listQueue: vi.fn(),
   activeChatIds: vi.fn(),
+  // SCRUM-125
+  getCustomerContext: vi.fn(),
 }));
 
 let server;
@@ -246,5 +248,29 @@ describe('live chat events', () => {
     const toAgent = next(agent, 'message:send');
     await customer.emitWithAck('message:send', { conversationId: 4, body: 'Hello' });
     expect(await toAgent).toEqual({ conversation: active, message: hello });
+  });
+});
+
+// SCRUM-125: the agent's side panel.
+describe('context:get', () => {
+  it('answers the customer, orders, cart and wishlist to a support agent', async () => {
+    const context = {
+      customer: { id: 7, name: 'Ada', email: 'ada@example.com', homeAddress: 'Tuzla, Istanbul' },
+      orders: [{ id: 1, status: 'IN_TRANSIT' }],
+      cart: { items: [], itemCount: 0, subtotal: 0 },
+      wishlist: [],
+    };
+    chatService.getCustomerContext.mockResolvedValue(context);
+    const agent = await connect({ token: token(9, 'SUPPORT_AGENT') });
+    expect(await agent.emitWithAck('context:get', { conversationId: 4 })).toEqual(context);
+    expect(chatService.getCustomerContext).toHaveBeenCalledWith(4);
+  });
+
+  it('keeps it from customers and guests', async () => {
+    const customer = await connect({ token: token(7, 'CUSTOMER') });
+    const guest = await connect({ guestToken: 'abc' });
+    expect((await customer.emitWithAck('context:get', { conversationId: 4 })).status).toBe(403);
+    expect((await guest.emitWithAck('context:get', { conversationId: 4 })).status).toBe(403);
+    expect(chatService.getCustomerContext).not.toHaveBeenCalled();
   });
 });
