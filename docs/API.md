@@ -168,17 +168,18 @@ Ratings and comments, Sprint 3 (req 5, handbook 7.7, 8.4).
 ## Refunds (Luis)
 
 A customer returns a delivered product and asks for the money back, Sprint 4 (req 16, handbook 7.5, 7.7, 8.4).
-SCRUM-116 adds the table and the customer routes; the sales manager routes below are the agreed shape for SCRUM-117.
+SCRUM-116 adds the table and the customer routes; SCRUM-117 adds the sales manager routes.
 
 | Method and path | Auth | Request | Success | Errors |
 |---|---|---|---|---|
 | POST /refunds | customer | `{ orderItemId, quantity? }` | 201 `{ refund }` with status `PENDING` | 400, 401, 403 (staff), 404 `Order item not found`, 409 `A refund was already requested for this product` |
 | GET /refunds | customer | - | 200 `{ refunds }` own requests, newest first | 401, 403 (staff) |
-| GET /admin/refunds (SCRUM-117) | sales manager | query `status=PENDING\|APPROVED\|REJECTED` (optional) | 200 `{ refunds }` newest first | 400, 401, 403 |
-| PATCH /admin/refunds/:id (SCRUM-117) | sales manager | `{ status: "APPROVED" \| "REJECTED" }` | 200 `{ refund }` | 400, 401, 403, 404 |
+| GET /admin/refunds | sales manager | query `status=PENDING\|APPROVED\|REJECTED` (optional) | 200 `{ refunds: [adminRefund] }` newest first | 400 (bad status), 401, 403 |
+| PATCH /admin/refunds/:id | sales manager | `{ status: "APPROVED" \| "REJECTED" }` | 200 `{ refund: adminRefund, emailSent }` | 400 (bad id or status, `This refund request is already APPROVED`), 401, 403, 404 `Refund request not found` |
 
 `refund` is `{ id, orderId, orderItemId, productId, productName, quantity, amount, status, createdAt, decidedAt }`.
 `amount` is a number: the `unitPrice` paid at checkout × `quantity`, so a product bought with a discount is refunded at the discounted price even after the campaign ends. `status` is `PENDING`, `APPROVED` or `REJECTED`. `decidedAt` is `null` while `PENDING`.
+`adminRefund` is `refund` plus `customerName` and `customerEmail`, for the sales manager's page.
 
 - **What can be refunded**: one item of the customer's own order (`orderItemId` is `order.items[].id` from GET /orders), only when the order is `DELIVERED` and at most 30 days after `deliveredAt`. Otherwise 400, with one of these messages:
   - `This order is IN_TRANSIT, so it cannot be refunded yet. Only delivered products can be returned`
@@ -187,7 +188,10 @@ SCRUM-116 adds the table and the customer routes; the sales manager routes below
 - **Body**: `orderItemId` is a whole number (a number, not `"41"`). `quantity` is optional, 1 to 99; without it every unit of the item is returned.
 - **Someone else's item** gives 404, the same as a missing one, so other customers' order item ids stay hidden.
 - **One request per order item**, even after a rejection: a second one gives 409. Two requests sent at the same time: one gets 201, the other 409.
-- **Nothing else changes when a customer asks**: the order keeps its status, and stock and money stay the same. When a sales manager approves (SCRUM-117), the stock goes back, the amount is refunded and the customer gets an email with the amount.
+- **Nothing else changes when a customer asks**: the order keeps its status, and stock and money stay the same.
+- **Decision (SCRUM-117)**: only a `PENDING` request can be decided, and the decision is final; deciding again gives 400 `This refund request is already APPROVED` (or `REJECTED`). Two managers deciding at the same time: one gets 200, the other 400, so the stock goes back only once.
+- **On approval**, in one transaction: the returned units go back into `quantityInStock` and come off `popularity` (never below 0), and the sales manager and the time are saved. The refund is the `amount` saved with the request, so the price paid with any discount. The order keeps its status.
+- **Email**: after an approval the customer gets "Your Crema & Co. refund of ₺… was approved" with the amount, the product and the card's last 4 digits. A failed email is logged and does not undo the approval; the answer then has `emailSent: false`. A rejection sends no email (`emailSent: false`).
 - **Order history button (Sezin, SCRUM-127)**: show "Request refund" for an item when the order is `DELIVERED`, `deliveredAt` is less than 30 days ago and GET /refunds has no request with that `orderItemId`; otherwise show the request's status. The backend checks the same rules again.
 
 ## Invoices (Murat)

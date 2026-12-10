@@ -251,6 +251,22 @@ export const refundCreateSchema = z.object({
     .optional(),
 });
 
+// SCRUM-117: GET /admin/refunds?status=PENDING|APPROVED|REJECTED. Without status, every request.
+export const refundListQuerySchema = z.object({
+  status: z
+    .enum(['PENDING', 'APPROVED', 'REJECTED'], {
+      errorMap: () => ({ message: 'Status must be PENDING, APPROVED or REJECTED' }),
+    })
+    .optional(),
+});
+
+// SCRUM-117: PATCH /admin/refunds/:id { status }: the sales manager's decision.
+export const refundDecisionSchema = z.object({
+  status: z.enum(['APPROVED', 'REJECTED'], {
+    errorMap: () => ({ message: 'Status must be APPROVED or REJECTED' }),
+  }),
+});
+
 // ===== ADMIN (Neslihan, Murat, Sidar) =====
 
 // Delivery list (Neslihan, SCRUM-57)

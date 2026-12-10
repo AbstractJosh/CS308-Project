@@ -1,5 +1,6 @@
-// Sprint 4 (Luis, SCRUM-116): small pure helpers for refunds (req 16, handbook 7.5, 7.7).
+// Sprint 4 (Luis, SCRUM-116, SCRUM-117): small pure helpers for refunds (req 16, handbook 7.5, 7.7).
 // Nothing here runs a query, so every function can be unit tested without a database.
+import { formatTRY } from './invoicePdf.js';
 
 export const REFUND_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'];
 
@@ -20,6 +21,15 @@ export const REFUND_COLUMNS = [
   'rr.status',
   'rr.created_at',
   'rr.decided_at',
+];
+
+// SCRUM-117: the sales manager's list also needs who asked. Refunds are joined with
+// "users as u" (the customer) and "orders as o" (the card the money goes back to).
+export const ADMIN_REFUND_COLUMNS = [
+  ...REFUND_COLUMNS,
+  'u.name as customer_name',
+  'u.email as customer_email',
+  'o.card_last4',
 ];
 
 // The last moment a refund can be asked for, or null when the order has no delivery time.
@@ -78,5 +88,32 @@ export function toRefund(row) {
     status: row.status,
     createdAt: row.createdAt,
     decidedAt: row.decidedAt ?? null,
+  };
+}
+
+// SCRUM-117: the Refund object plus the customer, for the sales manager's page.
+// The card's last 4 digits are only used in the email, never sent to the page.
+export function toAdminRefund(row) {
+  return {
+    ...toRefund(row),
+    customerName: row.customerName,
+    customerEmail: row.customerEmail,
+  };
+}
+
+// SCRUM-117: the email to the customer once a refund is approved (req 16): the amount and
+// where the money goes. row is an ADMIN_REFUND_COLUMNS row (camelCase).
+export function refundApprovedEmail(row) {
+  const amount = formatTRY(Number(row.amount));
+  return {
+    to: row.customerEmail,
+    subject: `Your Crema & Co. refund of ${amount} was approved`,
+    text:
+      `Hi ${row.customerName},\n\n` +
+      `We received your return of ${row.quantity} x ${row.productName} from order #${row.orderId}, ` +
+      `and your refund was approved.\n` +
+      `${amount} is refunded to your card ending in ${row.cardLast4}. ` +
+      `This is the price you paid, including any discount at the time.\n\n` +
+      `Crema & Co.`,
   };
 }

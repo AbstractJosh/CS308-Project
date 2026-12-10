@@ -48,9 +48,10 @@ import { optionalAuth } from '../middleware/auth.js';
 import { commentDecisionSchema, commentListQuerySchema, reviewCreateSchema } from '../utils/validators.js';
 
 // ----- imports: REFUNDS (Luis) -----
-// Uses requireAuth and validate from the AUTH block and requireRole from the ADMIN block.
+// Uses requireAuth and validate from the AUTH block, idParamSchema from the CATALOG block
+// and requireRole from the ADMIN block.
 import * as refundsController from '../controllers/refunds.controller.js';
-import { refundCreateSchema } from '../utils/validators.js';
+import { refundCreateSchema, refundDecisionSchema, refundListQuerySchema } from '../utils/validators.js';
 
 // ----- imports: INVOICES (Murat) -----
 // Uses requireAuth and validate from the AUTH block and idParamSchema from the CATALOG block.
@@ -177,6 +178,23 @@ router.patch(
 router.post('/refunds', requireAuth, requireRole('CUSTOMER'), validate(refundCreateSchema), refundsController.create);
 // The customer's own refund requests, newest first.
 router.get('/refunds', requireAuth, requireRole('CUSTOMER'), refundsController.listMine);
+// SCRUM-117: the sales manager's refund queue and decision. Approving puts the stock back
+// and emails the customer the amount: 200 { refund, emailSent }; 400 already decided.
+router.get(
+  '/admin/refunds',
+  requireAuth,
+  requireRole('SALES_MANAGER'),
+  validate(refundListQuerySchema, 'query'),
+  refundsController.adminList,
+);
+router.patch(
+  '/admin/refunds/:id',
+  requireAuth,
+  requireRole('SALES_MANAGER'),
+  validate(idParamSchema, 'params'),
+  validate(refundDecisionSchema),
+  refundsController.adminDecide,
+);
 
 // ===== INVOICES (Murat) =====
 // The invoice PDF: the order's customer, product managers and sales managers only (SCRUM-49, req 4).

@@ -1,14 +1,20 @@
-// Sprint 4 (Luis, SCRUM-116): the pure refund helpers and the refund validator (req 16). No database.
+// Sprint 4 (Luis, SCRUM-116, SCRUM-117): the pure refund helpers and the refund validator (req 16). No database.
 import { describe, it, expect } from 'vitest';
 import {
   REFUND_WINDOW_DAYS,
   newRefundRow,
   refundAmount,
   refundDeadline,
+  refundApprovedEmail,
   refundProblem,
+  toAdminRefund,
   toRefund,
 } from '../../src/utils/refundUtils.js';
-import { refundCreateSchema } from '../../src/utils/validators.js';
+import {
+  refundCreateSchema,
+  refundDecisionSchema,
+  refundListQuerySchema,
+} from '../../src/utils/validators.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const deliveredAt = new Date('2026-12-01T12:00:00.000Z');
@@ -115,6 +121,61 @@ describe('refundCreateSchema', () => {
       const result = refundCreateSchema.safeParse({ orderItemId: 41, quantity });
       expect(result.success).toBe(false);
       expect(result.error.issues[0].message).toBe('Quantity must be a whole number from 1 to 99');
+    }
+  });
+});
+
+// ----- SCRUM-117 -----
+
+const adminRow = {
+  id: 5,
+  orderId: 12,
+  orderItemId: 41,
+  productId: 3,
+  productName: 'Bialetti Moka Express',
+  quantity: 2,
+  amount: '2599.80',
+  status: 'APPROVED',
+  createdAt: '2026-12-10T10:00:00.000Z',
+  decidedAt: '2026-12-11T09:00:00.000Z',
+  customerName: 'Demo Customer',
+  customerEmail: 'customer@crema.com',
+  cardLast4: '4242',
+};
+
+describe('toAdminRefund', () => {
+  it('adds the customer to the Refund shape and leaves the card out', () => {
+    const refund = toAdminRefund(adminRow);
+    expect(refund).toMatchObject({ id: 5, amount: 2599.8, customerName: 'Demo Customer', customerEmail: 'customer@crema.com' });
+    expect(refund).not.toHaveProperty('cardLast4');
+  });
+});
+
+describe('refundApprovedEmail', () => {
+  it('tells the customer the amount, the product and the card the money goes to', () => {
+    const email = refundApprovedEmail(adminRow);
+    expect(email.to).toBe('customer@crema.com');
+    expect(email.subject).toBe('Your Crema & Co. refund of ₺2,599.80 was approved');
+    expect(email.text).toContain('Hi Demo Customer');
+    expect(email.text).toContain('2 x Bialetti Moka Express from order #12');
+    expect(email.text).toContain('₺2,599.80 is refunded to your card ending in 4242');
+  });
+});
+
+describe('refund admin schemas', () => {
+  it('lets the list be narrowed by a known status only', () => {
+    expect(refundListQuerySchema.parse({})).toEqual({});
+    expect(refundListQuerySchema.parse({ status: 'PENDING' })).toEqual({ status: 'PENDING' });
+    expect(refundListQuerySchema.safeParse({ status: 'pending' }).success).toBe(false);
+  });
+
+  it('takes APPROVED or REJECTED as the decision, nothing else', () => {
+    expect(refundDecisionSchema.parse({ status: 'APPROVED' })).toEqual({ status: 'APPROVED' });
+    expect(refundDecisionSchema.parse({ status: 'REJECTED' })).toEqual({ status: 'REJECTED' });
+    for (const body of [{}, { status: 'PENDING' }, { status: 'approved' }]) {
+      const result = refundDecisionSchema.safeParse(body);
+      expect(result.success).toBe(false);
+      expect(result.error.issues[0].message).toBe('Status must be APPROVED or REJECTED');
     }
   });
 });
