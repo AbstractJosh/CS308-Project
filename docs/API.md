@@ -145,6 +145,52 @@ Only the last 4 digits and a salted hash of the number are saved, never the full
 - One row per user and product: adding a product that is already there is not an error.
 - POST with a missing or removed product: 404. DELETE of a product that is not there is not an error.
 
+## Chat (Ulukan)
+
+Live chat between a customer or guest and a support agent (req 13, handbook 7.7, SCRUM-123 to
+125). It runs on **Socket.IO** on the API's port, path `/api/socket.io` (through Vite in
+development, so the client connects to the page's own origin):
+
+```js
+import { io } from 'socket.io-client';
+const socket = io({ path: '/api/socket.io', auth: { token } }); // customer or support agent
+const socket = io({ path: '/api/socket.io', auth: { guestToken } }); // guest; leave it out before the first chat
+```
+
+A bad or expired login token, or a product or sales manager, gets `connect_error` with the error text as `err.message`.
+
+Every event the client sends takes an acknowledgement callback, which gets the answer like an HTTP response: the data on success, or `{ error, status, details? }` (`status` is the HTTP code it would have had).
+
+| Client sends | Who | Payload | Answer | Errors |
+|---|---|---|---|---|
+| `chat:start` | customer, guest | `{}` | `{ conversation, messages }` of the current chat, or `{ conversation: null, messages: [] }` | 403 (agent) |
+| `chat:start` | customer, guest | `{ body }` | `{ conversation, messages, guestToken? }` | 400, 403 (agent), 429 |
+| `message:send` | the chat's customer or guest, the agent who claimed it | `{ conversationId, body }` | `{ message }` | 400, 401, 403, 404, 409 `This chat is closed` |
+| `chat:claim` | support agent | `{ conversationId }` | `{ conversation, messages }` with status `ACTIVE` | 400, 403, 404, 409 `This chat is no longer waiting` |
+| `chat:close` | the chat's customer or guest, the agent who claimed it | `{ conversationId }` | `{ conversation }` with status `CLOSED` | 400, 401, 403, 404 |
+| `context:get` | support agent | `{ conversationId }` | `{ customer, orders, cart, wishlist }` | 400, 403, 404 |
+| `queue:update` | support agent | `{}` | `{ conversations }` | 403 |
+
+| Server sends | To | Payload |
+|---|---|---|
+| `message:send` | everyone in the chat | `{ conversation, message }` (the sender gets it too) |
+| `chat:claim` | everyone in the chat | `{ conversation }`: an agent took it |
+| `chat:close` | everyone in the chat | `{ conversation }`: it ended |
+| `queue:update` | every support agent | `{ conversations }`: every chat that is not closed, oldest first |
+
+"Everyone in the chat" is the customer or guest sockets that ran `chat:start` for it and the agent who claimed it.
+
+`conversation` is `{ id, status, customerId, customerName, agentId, createdAt, updatedAt }`: `status` is `WAITING`, `ACTIVE` or `CLOSED`, and a guest's chat has `customerId: null` and `customerName: "Guest"`. `message` is `{ id, conversationId, senderType, senderId, body, createdAt }`: `senderType` is `CUSTOMER` (customer or guest) or `AGENT`, `senderId` is `null` for a guest.
+
+- `body` is trimmed text of 1 to 2000 characters (400 `Write a message`).
+- Guests: the first `chat:start { body }` answers a `guestToken` once. Keep it (for example in `localStorage`) and connect with `auth: { guestToken }` after a reload; `chat:start {}` then brings the chat back, also when it has ended. Only the token's SHA-256 is stored, so a lost token cannot be recovered. A guest whose chat ended gets a new token with their next chat.
+- A customer has at most one chat that is not closed: `chat:start { body }` while one is open adds the message to it.
+- Call `chat:start {}` again after every reconnect (the `connect` event): the server forgets the socket's chats when it disconnects, and live events are not replayed. Agents rejoin the chats they claimed by themselves.
+- Agents: `queue:update` lists every chat that is not closed, so an agent shows the `WAITING` ones as the queue and the `ACTIVE` ones whose `agentId` is theirs as their chats. They reply after `chat:claim`. Two agents claiming the same chat: the second gets 409.
+- `context:get` (SCRUM-125) is read only, for the agent's side panel: `customer` is `{ id, name, email, homeAddress }`, `orders` are the Order objects of GET /orders (newest first, with their delivery status), `cart` is the cart of GET /cart and `wishlist` the Product objects of GET /wishlist. A guest's chat answers `{ customer: null, orders: [], cart: null, wishlist: [] }`.
+- Starting chats is limited to 20 per 15 minutes per IP (429).
+- File attachments (`POST /chat/attachments`, `chat_attachments`) come in Sprint 5.
+
 ## Reviews (Luis)
 
 Ratings and comments, Sprint 3 (req 5, handbook 7.7, 8.4).
