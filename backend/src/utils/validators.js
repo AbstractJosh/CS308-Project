@@ -232,6 +232,41 @@ export const commentDecisionSchema = z.object({
   }),
 });
 
+// ===== REFUNDS (Luis) =====
+// Sprint 4, SCRUM-116: a customer asks for a refund of a delivered order item (req 16).
+
+// POST /refunds { orderItemId, quantity? }. Both are whole numbers, not coerced.
+// Without quantity, every unit of the item is returned. Cart quantities are at most 99.
+export const refundCreateSchema = z.object({
+  orderItemId: z
+    .number({ required_error: 'Choose the product to return', invalid_type_error: 'Choose the product to return' })
+    .int({ message: 'Choose the product to return' })
+    .positive({ message: 'Choose the product to return' })
+    .max(2147483647, { message: 'Choose the product to return' }),
+  quantity: z
+    .number({ invalid_type_error: 'Quantity must be a whole number from 1 to 99' })
+    .int({ message: 'Quantity must be a whole number from 1 to 99' })
+    .min(1, { message: 'Quantity must be a whole number from 1 to 99' })
+    .max(99, { message: 'Quantity must be a whole number from 1 to 99' })
+    .optional(),
+});
+
+// SCRUM-117: GET /admin/refunds?status=PENDING|APPROVED|REJECTED. Without status, every request.
+export const refundListQuerySchema = z.object({
+  status: z
+    .enum(['PENDING', 'APPROVED', 'REJECTED'], {
+      errorMap: () => ({ message: 'Status must be PENDING, APPROVED or REJECTED' }),
+    })
+    .optional(),
+});
+
+// SCRUM-117: PATCH /admin/refunds/:id { status }: the sales manager's decision.
+export const refundDecisionSchema = z.object({
+  status: z.enum(['APPROVED', 'REJECTED'], {
+    errorMap: () => ({ message: 'Status must be APPROVED or REJECTED' }),
+  }),
+});
+
 // ===== ADMIN (Neslihan, Murat, Sidar) =====
 
 // Delivery list (Neslihan, SCRUM-57)

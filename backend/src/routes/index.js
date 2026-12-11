@@ -47,6 +47,12 @@ import * as reviewsController from '../controllers/reviews.controller.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { commentDecisionSchema, commentListQuerySchema, reviewCreateSchema } from '../utils/validators.js';
 
+// ----- imports: REFUNDS (Luis) -----
+// Uses requireAuth and validate from the AUTH block, idParamSchema from the CATALOG block
+// and requireRole from the ADMIN block.
+import * as refundsController from '../controllers/refunds.controller.js';
+import { refundCreateSchema, refundDecisionSchema, refundListQuerySchema } from '../utils/validators.js';
+
 // ----- imports: INVOICES (Murat) -----
 // Uses requireAuth and validate from the AUTH block and idParamSchema from the CATALOG block.
 import * as invoicesController from '../controllers/invoices.controller.js';
@@ -163,6 +169,31 @@ router.patch(
   validate(idParamSchema, 'params'),
   validate(commentDecisionSchema),
   reviewsController.adminDecide,
+);
+
+// ===== REFUNDS (Luis) =====
+// Sprint 4, SCRUM-116, req 16 (handbook 7.5, 7.7, 8.4). Contract in docs/API.md.
+// A customer asks for a refund of a delivered item within 30 days of delivery: 201 PENDING;
+// 400 not delivered / too late / too many, 404 not their item, 409 already requested.
+router.post('/refunds', requireAuth, requireRole('CUSTOMER'), validate(refundCreateSchema), refundsController.create);
+// The customer's own refund requests, newest first.
+router.get('/refunds', requireAuth, requireRole('CUSTOMER'), refundsController.listMine);
+// SCRUM-117: the sales manager's refund queue and decision. Approving puts the stock back
+// and emails the customer the amount: 200 { refund, emailSent }; 400 already decided.
+router.get(
+  '/admin/refunds',
+  requireAuth,
+  requireRole('SALES_MANAGER'),
+  validate(refundListQuerySchema, 'query'),
+  refundsController.adminList,
+);
+router.patch(
+  '/admin/refunds/:id',
+  requireAuth,
+  requireRole('SALES_MANAGER'),
+  validate(idParamSchema, 'params'),
+  validate(refundDecisionSchema),
+  refundsController.adminDecide,
 );
 
 // ===== INVOICES (Murat) =====

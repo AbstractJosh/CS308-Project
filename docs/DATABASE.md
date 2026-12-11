@@ -177,6 +177,7 @@ erDiagram
 | `20261110_004_invoices.js` | Murat | invoices |
 | `20261124_005_wishlist.js` | Ulukan (SCRUM-80) | wishlist_items: PK (user_id, product_id), cascade on user delete |
 | `20261129_006_reviews.js` | Luis | reviews: rating 1 to 5 (`CHECK`), comment up to 1000, `comment_status` enum PENDING / APPROVED / REJECTED (null without a comment), `order_item_id` of the delivered item, unique (user_id, product_id), cascade on user delete |
+| `20261210_008_refunds.js` | Luis (SCRUM-116) | refund_requests: `order_item_id` (unique: one request per item), `user_id` (cascade on user delete), quantity > 0, amount = unit price paid × quantity, `status` enum PENDING / APPROVED / REJECTED default PENDING, `decided_by` and `decided_at` (both set only once decided, `CHECK`). Number 008 because the chat migration is 007 |
 | Sprint 3 to 5 | set at sprint planning | reviews, wishlist_items, notifications, refund_requests, chat tables |
 
 Never edit a migration that is already on `develop`; add a new one instead (handbook 1.1).
