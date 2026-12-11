@@ -38,6 +38,34 @@ Legend: **Done** = works on develop now. **Sprint 3** = a planned Sprint 3 card 
 | A PDF of the invoice is emailed | Done | Ethereal test inbox, preview link in the backend log (SCRUM-50); a real inbox on the demo laptop: SCRUM-148 (Murat) |
 | The PDF can be downloaded | Done | `GET /invoices/:id/pdf` (SCRUM-49, SCRUM-54) |
 
+### Invoice email to a real inbox on the demo laptop (SCRUM-148, Murat)
+
+Requirement 4 needs the invoice PDF emailed to the user. Without SMTP settings it goes to an Ethereal test inbox (link in the backend log), which the TA cannot see, so the demo laptop sends through a demo Gmail instead. No code change: `email.service.js` uses the SMTP server whenever `SMTP_HOST` is set (SCRUM-48).
+
+Setup on the demo laptop (Neslihan), once:
+
+1. Murat made a separate Gmail for the demo with 2-Step Verification on, and an App password named "Crema demo" (Google Account > Security > App passwords). He sent the address and the app password to Neslihan in a private message. They are never written in Jira, WhatsApp or git.
+2. In `backend/.env` (it is in `.gitignore`):
+   ```
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USER=<demo Gmail address>
+   SMTP_PASS=<the 16-letter app password, no spaces>
+   MAIL_FROM=Crema & Co. <demo Gmail address>
+   ```
+3. Restart the backend (`.env` is only read at start).
+
+For every run (video, rehearsal, live demo):
+
+- Step 12, sign up with the demo address plus a new tag: `<name>+1@gmail.com`, `<name>+2@gmail.com`, ... The site sees a new customer each time (an address can sign up only once), but Gmail delivers all of them to the same demo inbox.
+- Keep the demo inbox open in a browser tab. At step 15, show the email "Your Crema & Co. invoice INV-..." with the PDF attached.
+- If the email fails, the confirmation page says "We could not email the invoice this time, but your order is placed" and offers "Download invoice (PDF)"; the order stays (SCRUM-50). The backend log shows the reason, for example `Invalid login` when the app password is wrong.
+
+| Check | Status | Where |
+|---|---|---|
+| The invoice email with the PDF reaches a real Gmail inbox | Done | checked on 9 Dec 2026 on Murat's laptop, develop `a9fda04`: signed up as `<name>+1@gmail.com`, paid with 4242, the email with `INV-000003.pdf` arrived in the demo inbox |
+| A failed email still keeps the order and says so on the confirmation page | Done | same check with a wrong app password: order #2 was placed and the confirmation offered the PDF download |
+
 ## Req 5: ratings and comments
 
 | Check | Status | Where |
