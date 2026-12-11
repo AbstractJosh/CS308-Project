@@ -1,6 +1,6 @@
 import { startTransition } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogOut, Package } from 'lucide-react';
+import { Heart, LogOut, Package } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import './ProfilePage.css';
@@ -50,6 +50,12 @@ export default function ProfilePage() {
               <Package size={20} strokeWidth={1.5} aria-hidden="true" />
               Your orders
             </Link>
+            {user.role === 'CUSTOMER' && (
+              <Link to="/wishlist" className="btn btn-secondary">
+                <Heart size={20} strokeWidth={1.5} aria-hidden="true" />
+                Your wishlist
+              </Link>
+            )}
             <button type="button" className="btn btn-secondary" onClick={handleLogout}>
               <LogOut size={20} strokeWidth={1.5} aria-hidden="true" />
               Log out

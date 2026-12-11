@@ -75,6 +75,26 @@
   color: var(--champagne);
 }
 
+/* SCRUM-82: cancel controls under a PROCESSING order's row. */
+.order-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 24px 0;
+}
+
+.order-cancel-question {
+  color: var(--champagne);
+  font-size: 13px;
+}
+
+.order-cancel .order-cancel-btn {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+}
+
 @media (max-width: 640px) {
   .order-row {
     flex-direction: column;

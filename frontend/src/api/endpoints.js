@@ -48,6 +48,8 @@ export const cartApi = {
 export const ordersApi = {
   list: () => api('/orders'),
   get: (id) => api(`/orders/${encodeURIComponent(id)}`),
+  // SCRUM-82 (Ulukan): POST /orders/:id/cancel (SCRUM-81). Answers { order } with status CANCELLED.
+  cancel: (id) => api(`/orders/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
 };
 
 // SCRUM-54 (Sezin): Luis's POST /checkout (SCRUM-59, docs/API.md). body: { deliveryAddress, card }.
@@ -64,4 +66,42 @@ export const adminApi = {
   // SCRUM-60 (Neslihan): move an order forward. status: 'IN_TRANSIT' or 'DELIVERED'.
   updateOrderStatus: (orderId, status) =>
     api(`/admin/orders/${orderId}/status`, { method: 'PATCH', body: { status } }),
+};
+
+// SCRUM-83 (Ulukan): Murat's product manager routes (SCRUM-77, docs/API.md) for Sidar's products
+// and stock pages. Same calls as fakeAdminProductsApi in pages/admin/ProductsPage.fakeData.js.
+export const adminProductsApi = {
+  list: () => api('/admin/products'),
+  categories: () => categoriesApi.list(),
+  create: (body) => api('/admin/products', { method: 'POST', body }),
+  update: (id, body) => api(`/admin/products/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
+  remove: (id) => api(`/admin/products/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  setStock: (id, quantityInStock) =>
+    api(`/admin/products/${encodeURIComponent(id)}/stock`, { method: 'PATCH', body: { quantityInStock } }),
+};
+
+// SCRUM-83 (Ulukan): Luis's comment approval routes (SCRUM-73) for Sidar's comments page.
+// status: 'PENDING', 'APPROVED', 'REJECTED' or undefined (every comment).
+export const adminCommentsApi = {
+  list: (status) => api(status ? `/admin/comments?status=${status}` : '/admin/comments'),
+  decide: (id, status) => api(`/admin/comments/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status } }),
+};
+
+// ===== WISHLIST: wishlistApi (Ulukan's API, Sezin's pages) =====
+// SCRUM-86 (Sezin): Ulukan's wishlist routes (SCRUM-80, docs/API.md). Customers only (staff get 403).
+// Every call answers the whole wishlist: { products } (Product objects, oldest first).
+export const wishlistApi = {
+  list: () => api('/wishlist'),
+  add: (productId) => api('/wishlist', { method: 'POST', body: { productId } }),
+  remove: (productId) => api(`/wishlist/${encodeURIComponent(productId)}`, { method: 'DELETE' }),
+};
+
+// ===== REVIEWS: reviewsApi (Luis's API, Sezin's product page) =====
+// SCRUM-87 (Sezin): Luis's review routes (SCRUM-72, 73, docs/API.md).
+// get: anyone; the token is sent when there is one, so myReview is filled for a logged-in viewer.
+// create: customers with the product in a DELIVERED order; body { rating, comment? }.
+export const reviewsApi = {
+  list: (productId) => api(`/products/${encodeURIComponent(productId)}/reviews`),
+  create: (productId, body) =>
+    api(`/products/${encodeURIComponent(productId)}/reviews`, { method: 'POST', body }),
 };

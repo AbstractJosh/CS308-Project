@@ -1,11 +1,14 @@
 // SCRUM-13 (Luis): catalog rules and queries for products (handbook 7.1, 8.2).
 import db from '../db/knex.js';
 import { notFound } from '../utils/httpError.js';
-import { PRODUCT_COLUMNS, applyProductFilters, toProduct } from '../utils/productQuery.js';
+import { PRODUCT_COLUMNS, applyProductFilters, ratingColumns, toProduct } from '../utils/productQuery.js';
 
-// Every product query starts here: products joined with their category.
+// Every product query starts here: products joined with their category,
+// with the average rating and the number of ratings (Sprint 3, req 5).
 function productsWithCategory() {
-  return db('products as p').join('categories as c', 'c.id', 'p.category_id').select(PRODUCT_COLUMNS);
+  return db('products as p')
+    .join('categories as c', 'c.id', 'p.category_id')
+    .select([...PRODUCT_COLUMNS, ...ratingColumns(db)]);
 }
 
 // GET /products. filters = { category?: slug }. Only active products are listed;

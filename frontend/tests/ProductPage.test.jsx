@@ -5,6 +5,9 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import ProductPage from '../src/pages/ProductPage.jsx';
 import { ToastProvider } from '../src/context/ToastContext.jsx';
 import { productsApi } from '../src/api/endpoints.js';
+import { AuthProvider } from '../src/context/AuthContext.jsx';
+import { CartProvider } from '../src/context/CartContext.jsx';
+import { saveGuestItems } from '../src/utils/cartStorage.js';
 
 // Test product in the Product shape of handbook 8.1 (CRM-EM-1003 from Appendix A).
 // The API is mocked below, so no backend or database is needed.
@@ -143,5 +146,51 @@ describe('ProductPage', () => {
     expect(screen.getByText('Cannot reach the server. Is the backend running?')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(product.name);
+  });
+});
+
+// SCRUM-143: the stepper offers only what is left after the units already in the guest cart.
+describe('ProductPage with items already in the cart', () => {
+  const fourLeft = { ...product, quantityInStock: 4 };
+
+  function renderWithCart(inCart) {
+    const { id, name, model, serialNumber, price, imageCount, quantityInStock } = fourLeft;
+    saveGuestItems([
+      { productId: id, quantity: inCart, product: { id, name, model, serialNumber, price, imageCount, quantityInStock } },
+    ]);
+    vi.spyOn(productsApi, 'get').mockResolvedValue({ product: fourLeft });
+    return render(
+      <MemoryRouter initialEntries={['/products/3']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <ToastProvider>
+          <AuthProvider>
+            <CartProvider>
+              <Routes>
+                <Route path="/products/:id" element={<ProductPage />} />
+              </Routes>
+            </CartProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </MemoryRouter>
+    );
+  }
+
+  it('stops the stepper at the stock minus what is in the cart', async () => {
+    const user = userEvent.setup();
+    renderWithCart(1);
+    const plus = await screen.findByRole('button', { name: 'Increase quantity' });
+    for (let i = 0; i < 5; i += 1) await user.click(plus);
+    expect(screen.getByLabelText('Quantity')).toHaveTextContent('3');
+    expect(plus).toBeDisabled();
+
+    await user.click(addButton());
+    expect(await screen.findByRole('status')).toHaveTextContent(`Added 3 × ${product.name} to your cart`);
+  });
+
+  it('opens the cart instead of adding when the cart already holds all the stock', async () => {
+    renderWithCart(4);
+    const toCart = await screen.findByRole('link', { name: 'All 4 in your cart' });
+    expect(toCart).toHaveAttribute('href', '/cart');
+    expect(screen.queryByRole('button', { name: /add to cart/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Increase quantity' })).toBeDisabled();
   });
 });

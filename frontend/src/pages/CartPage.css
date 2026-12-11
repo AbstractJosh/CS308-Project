@@ -194,3 +194,9 @@
     grid-column: 2;
   }
 }
+
+/* SCRUM-145: "Only 1 left" under a row that holds more than the stock. */
+.cart-item-note {
+  margin: 8px 0 0;
+  font-size: 14px;
+}

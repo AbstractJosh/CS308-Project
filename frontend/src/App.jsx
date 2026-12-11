@@ -24,6 +24,7 @@ import CartPage from './pages/CartPage.jsx';
 import OrderHistoryPage from './pages/OrderHistoryPage.jsx';
 import OrderDetailPage from './pages/OrderDetailPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
+import WishlistPage from './pages/WishlistPage.jsx';
 
 // ----- imports: ADMIN (Neslihan: layout; page owners add their admin page imports here) -----
 import RoleRoute from './components/RoleRoute.jsx';
@@ -32,6 +33,10 @@ import AdminHome from './pages/admin/AdminHome.jsx';
 import AdminComingSoon from './pages/admin/AdminComingSoon.jsx';
 import { ADMIN_ROLES } from './pages/admin/adminMenu.js';
 import DeliveriesPage from './pages/admin/DeliveriesPage.jsx';
+import ProductsPage from './pages/admin/ProductsPage.jsx';
+import StockPage from './pages/admin/StockPage.jsx';
+import CommentsPage from './pages/admin/CommentsPage.jsx';
+import SupportHome from './pages/admin/SupportHome.jsx';
 
 export default function App() {
   return (
@@ -83,6 +88,14 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/wishlist"
+            element={
+              <ProtectedRoute>
+                <WishlistPage />
+              </ProtectedRoute>
+            }
+          />
 
           {/* ===== ADMIN: only product and sales managers (SCRUM-56) ===== */}
           <Route
@@ -96,8 +109,21 @@ export default function App() {
             <Route index element={<AdminHome />} />
             {/* Page owners add theirs here, e.g. <Route path="deliveries" element={<DeliveriesPage />} /> */}
             <Route path="deliveries" element={<DeliveriesPage />} />
+            <Route path="products" element={<ProductsPage />} />
+            <Route path="stock" element={<StockPage />} />
+            <Route path="comments" element={<CommentsPage />} />
             <Route path="*" element={<AdminComingSoon />} />
           </Route>
+
+          {/* ===== SUPPORT: only the support agent (SCRUM-150, live chat comes in Sprint 4) ===== */}
+          <Route
+            path="/support"
+            element={
+              <RoleRoute roles={['SUPPORT_AGENT']}>
+                <SupportHome />
+              </RoleRoute>
+            }
+          />
 
           {/* Keep this one last */}
           <Route path="*" element={<NotFoundPage />} />

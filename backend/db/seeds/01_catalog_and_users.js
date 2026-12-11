@@ -128,6 +128,8 @@ const DEMO_ADDRESS = 'Sabancı University, Orta Mahalle, Tuzla, İstanbul';
 export async function seed(knex) {
   // Children first, because they point to the tables after them (handbook 6.4).
   // Orders point to products, so the Sprint 2 tables are emptied before the catalog.
+  // Sprint 3 (Luis): reviews point to order_items and products, so they go first.
+  await knex('reviews').del();
   await knex('invoices').del();
   await knex('payments').del();
   await knex('deliveries').del();
@@ -135,6 +137,8 @@ export async function seed(knex) {
   await knex('orders').del();
   await knex('cart_items').del();
   await knex('carts').del();
+  // SCRUM-115: wishlist rows point to products too (migration 005), so they go before the catalog.
+  await knex('wishlist_items').del();
   await knex('products').del();
   await knex('categories').del();
 

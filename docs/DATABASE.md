@@ -100,6 +100,22 @@ Registration ignores any `role` field in the request body and the column default
 The seed creates one demo account per role (handbook 6.4): `customer@crema.com`,
 `pm@crema.com`, `sales@crema.com`, `support@crema.com`, all with password `Demo1234`.
 
+## Demo data for ratings and comments (SCRUM-115)
+
+`npm run db:seed` also runs `backend/db/seeds/02_demo_orders_and_reviews.js`, right after the catalog seed.
+A product can only be rated once it was delivered (req 5), so `customer@crema.com` gets one
+DELIVERED order (ordered 10 days ago, delivered 5 days ago) with its completed delivery rows,
+payment and invoice:
+
+| Product | Review |
+|---|---|
+| Sage The Bambino Plus (x1) | 5 stars, APPROVED comment: shown on the product page |
+| Hola Sol Turkish Coffee 250 g (x2) | 4 stars, PENDING comment: the product manager approves it |
+| Bialetti Moka Express 1 Cup (x1) | no review: the customer can rate it live in the demo |
+
+Running the seed again gives the same data, because the catalog seed empties the order and
+review tables first.
+
 ## Where each requirement lives
 
 | Requirement | Columns |
@@ -148,6 +164,9 @@ erDiagram
     order_items ||--o| deliveries : "shipped as"
     orders ||--o| payments : "paid by"
     orders ||--o| invoices : "billed by"
+    users ||--o{ reviews : "writes"
+    products ||--o{ reviews : "rated in"
+    order_items ||--o{ reviews : "proves purchase"
 ```
 
 | Migration | Owner | Tables |
@@ -156,6 +175,8 @@ erDiagram
 | `20261110_002_orders.js` | Luis | orders, order_items, deliveries |
 | `20261110_003_payments.js` | Ulukan | payments |
 | `20261110_004_invoices.js` | Murat | invoices |
+| `20261124_005_wishlist.js` | Ulukan (SCRUM-80) | wishlist_items: PK (user_id, product_id), cascade on user delete |
+| `20261129_006_reviews.js` | Luis | reviews: rating 1 to 5 (`CHECK`), comment up to 1000, `comment_status` enum PENDING / APPROVED / REJECTED (null without a comment), `order_item_id` of the delivered item, unique (user_id, product_id), cascade on user delete |
 | Sprint 3 to 5 | set at sprint planning | reviews, wishlist_items, notifications, refund_requests, chat tables |
 
 Never edit a migration that is already on `develop`; add a new one instead (handbook 1.1).

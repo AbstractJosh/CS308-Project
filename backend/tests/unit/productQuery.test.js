@@ -47,6 +47,8 @@ describe('toProduct', () => {
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       inStock: true,
+      averageRating: 0,
+      ratingCount: 0,
       category: { id: 1, name: 'Espresso Machines', slug: 'espresso-machines' },
     });
   });

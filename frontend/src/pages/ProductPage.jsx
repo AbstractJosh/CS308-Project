@@ -3,10 +3,13 @@ import { Link, useParams } from 'react-router-dom';
 import { ShoppingBag } from 'lucide-react';
 import ProductBadge from '../components/ProductBadge.jsx';
 import QuantityStepper, { clampQuantity } from '../components/QuantityStepper.jsx';
+import ProductReviews from '../components/ProductReviews.jsx';
 import { productsApi } from '../api/endpoints.js';
 import { useAddToCart } from '../hooks/useAddToCart.js';
+import { useCart } from '../context/CartContext.jsx';
 import { formatPrice, stockLabel } from '../utils/format.js';
 import { productImage } from '../utils/images.js';
+import WishlistButton from '../components/WishlistButton.jsx';
 import './ProductPage.css';
 
 // Product page, route /products/:id (handbook 9.6). Owner: Sezin (SCRUM-16).
@@ -89,11 +92,17 @@ function ProductDetails({ product }) {
 
   const soldOut = product.quantityInStock <= 0;
   const stock = stockLabel(product.quantityInStock);
+  // SCRUM-143: the cart never holds more than the stock, so the stepper only offers what is left
+  // after the units already in the cart. When the cart holds them all, the button opens the cart.
+  const { cart } = useCart();
+  const inCart = cart.items.find((item) => item.productId === product.id)?.quantity ?? 0;
+  const left = Math.max(0, product.quantityInStock - inCart);
+  const allInCart = !soldOut && left === 0;
   const photoNumbers = Array.from({ length: product.imageCount }, (_, i) => i + 1);
 
   function handleAddToCart() {
-    if (soldOut) return;
-    const qty = clampQuantity(quantity, product.quantityInStock);
+    if (soldOut || allInCart) return;
+    const qty = clampQuantity(quantity, left);
     // SCRUM-71: adds to the real cart and shows the toast (or the stock error).
     addToCart(product, qty);
   }
@@ -143,19 +152,27 @@ function ProductDetails({ product }) {
           <div className="product-buy">
             <QuantityStepper
               value={quantity}
-              max={product.quantityInStock}
+              max={left}
               onChange={setQuantity}
-              disabled={soldOut}
+              disabled={soldOut || allInCart}
             />
-            <button
-              type="button"
-              className="btn btn-primary product-add"
-              disabled={soldOut}
-              onClick={handleAddToCart}
-            >
-              <ShoppingBag size={18} strokeWidth={1.5} />
-              Add to cart
-            </button>
+            {allInCart ? (
+              <Link to="/cart" className="btn btn-primary product-add">
+                <ShoppingBag size={18} strokeWidth={1.5} />
+                All {product.quantityInStock} in your cart
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary product-add"
+                disabled={soldOut}
+                onClick={handleAddToCart}
+              >
+                <ShoppingBag size={18} strokeWidth={1.5} />
+                Add to cart
+              </button>
+            )}
+            <WishlistButton product={product} />
           </div>
 
           {soldOut && (
@@ -176,6 +193,7 @@ function ProductDetails({ product }) {
           </dl>
         </div>
       </div>
+      <ProductReviews product={product} />
     </section>
   );
 }

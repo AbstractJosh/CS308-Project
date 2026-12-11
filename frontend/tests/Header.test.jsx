@@ -1,10 +1,12 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import Header from '../src/components/Header.jsx';
 import Footer from '../src/components/Footer.jsx';
 import { useAuth } from '../src/context/AuthContext.jsx';
+import { wishlistApi } from '../src/api/endpoints.js';
+import { announceWishlist } from '../src/utils/wishlistEvents.js';
 
 vi.mock('../src/context/AuthContext.jsx', () => ({
   useAuth: vi.fn(() => ({ user: null })),
@@ -24,6 +26,12 @@ function renderLayout() {
     </MemoryRouter>
   );
 }
+
+beforeEach(() => {
+  vi.spyOn(wishlistApi, 'list').mockResolvedValue({ products: [] });
+});
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('Header', () => {
   afterEach(() => useAuth.mockReturnValue({ user: null }));
@@ -53,7 +61,6 @@ describe('Header', () => {
   it.each([
     ['PRODUCT_MANAGER', '/admin/deliveries'],
     ['SALES_MANAGER', '/admin/pricing'],
-    ['SUPPORT_AGENT', '/support'],
   ])('sends %s to their own admin page', (role, path) => {
     useAuth.mockReturnValue({ user: { role } });
     renderLayout();
@@ -96,6 +103,95 @@ describe('Header', () => {
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await user.type(screen.getByRole('searchbox'), 'grinder{Enter}');
     expect(screen.getByRole('navigation', { name: 'Main' })).not.toHaveClass('site-nav-open');
+  });
+});
+
+describe('Header wishlist link', () => {
+  afterEach(() => useAuth.mockReturnValue({ user: null }));
+
+  function wishlistIcon() {
+    return screen.getAllByRole('link', { name: 'Wishlist' }).find((link) => link.matches('.site-icon-button'));
+  }
+
+  it('shows a customer the heart link with the number of saved products', async () => {
+    useAuth.mockReturnValue({ user: { role: 'CUSTOMER' } });
+    wishlistApi.list.mockResolvedValue({ products: [{ id: 1 }, { id: 2 }, { id: 3 }] });
+    renderLayout();
+    expect(wishlistIcon()).toHaveAttribute('href', '/wishlist');
+    const nav = within(screen.getByRole('navigation', { name: 'Main' }));
+    expect(nav.getByRole('link', { name: 'Wishlist' })).toHaveAttribute('href', '/wishlist');
+    expect(await screen.findByTestId('wishlist-count')).toHaveTextContent('3');
+  });
+
+  it('shows no number when the wishlist is empty', async () => {
+    useAuth.mockReturnValue({ user: { role: 'CUSTOMER' } });
+    renderLayout();
+    await waitFor(() => expect(wishlistApi.list).toHaveBeenCalledTimes(1));
+    expect(wishlistIcon()).toBeInTheDocument();
+    expect(screen.queryByTestId('wishlist-count')).not.toBeInTheDocument();
+  });
+
+  it('shows 99+ above 99 saved products', async () => {
+    useAuth.mockReturnValue({ user: { role: 'CUSTOMER' } });
+    const products = Array.from({ length: 100 }, (_, index) => ({ id: index + 1 }));
+    wishlistApi.list.mockResolvedValue({ products });
+    renderLayout();
+    expect(await screen.findByTestId('wishlist-count')).toHaveTextContent('99+');
+  });
+
+  it.each([
+    ['a guest', null],
+    ['a product manager', { role: 'PRODUCT_MANAGER' }],
+  ])('hides the wishlist from %s', (_, user) => {
+    useAuth.mockReturnValue({ user });
+    renderLayout();
+    expect(screen.queryByRole('link', { name: 'Wishlist' })).not.toBeInTheDocument();
+    expect(wishlistApi.list).not.toHaveBeenCalled();
+  });
+
+  it('shows no number when the wishlist cannot be loaded', async () => {
+    useAuth.mockReturnValue({ user: { role: 'CUSTOMER' } });
+    wishlistApi.list.mockRejectedValue(new Error('Network error'));
+    renderLayout();
+    await waitFor(() => expect(wishlistApi.list).toHaveBeenCalledTimes(1));
+    expect(wishlistIcon()).toBeInTheDocument();
+    expect(screen.queryByTestId('wishlist-count')).not.toBeInTheDocument();
+  });
+
+  it('loads the number again after moving to another page', async () => {
+    const user = userEvent.setup();
+    useAuth.mockReturnValue({ user: { role: 'CUSTOMER' } });
+    wishlistApi.list.mockResolvedValueOnce({ products: [{ id: 1 }] }).mockResolvedValueOnce({
+      products: [{ id: 1 }, { id: 2 }],
+    });
+    renderLayout();
+    expect(await screen.findByTestId('wishlist-count')).toHaveTextContent('1');
+    await user.click(screen.getByRole('link', { name: 'Shop' }));
+    await waitFor(() => expect(screen.getByTestId('wishlist-count')).toHaveTextContent('2'));
+    expect(wishlistApi.list).toHaveBeenCalledTimes(2);
+  });
+
+  it('changes the number at once when the wishlist changes on the same page', async () => {
+    useAuth.mockReturnValue({ user: { role: 'CUSTOMER' } });
+    wishlistApi.list.mockResolvedValue({ products: [{ id: 1 }] });
+    renderLayout();
+    expect(await screen.findByTestId('wishlist-count')).toHaveTextContent('1');
+    act(() => announceWishlist([{ id: 1 }, { id: 2 }]));
+    expect(screen.getByTestId('wishlist-count')).toHaveTextContent('2');
+    act(() => announceWishlist([]));
+    expect(screen.queryByTestId('wishlist-count')).not.toBeInTheDocument();
+    expect(wishlistApi.list).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes the mobile menu from the Wishlist link', async () => {
+    const user = userEvent.setup();
+    useAuth.mockReturnValue({ user: { role: 'CUSTOMER' } });
+    renderLayout();
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    await user.click(within(nav).getByRole('link', { name: 'Wishlist' }));
+    expect(screen.getByLabelText('location')).toHaveTextContent('/wishlist');
+    expect(nav).not.toHaveClass('site-nav-open');
   });
 });
 

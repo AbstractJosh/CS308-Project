@@ -118,10 +118,11 @@ function fakeKnex() {
 }
 
 describe('seed()', () => {
-  it('empties the Sprint 2 order tables and the cart before the catalog, then inserts categories, products and users', async () => {
+  it('empties the order, review, cart and wishlist tables before the catalog, then inserts categories, products and users', async () => {
     const { knex, calls } = fakeKnex();
     await seed(knex);
     expect(calls.map((c) => `${c.op} ${c.table}`)).toEqual([
+      'del reviews',
       'del invoices',
       'del payments',
       'del deliveries',
@@ -129,6 +130,7 @@ describe('seed()', () => {
       'del orders',
       'del cart_items',
       'del carts',
+      'del wishlist_items',
       'del products',
       'del categories',
       'insert categories',

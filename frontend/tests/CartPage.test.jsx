@@ -136,6 +136,40 @@ describe('CartView', () => {
   });
 });
 
+// SCRUM-145: the stock dropped below what is in the cart (a product manager changed it).
+describe('CartView when the stock drops below the cart', () => {
+  const grinderInCart = fakeCartItems[1]; // 2 × Zassenhaus Manaos Hand Grinder
+  const onlyOneLeft = { ...grinderInCart, quantity: 4, product: { ...grinderInCart.product, quantityInStock: 1 } };
+
+  function renderOver(onQuantityChange = () => {}) {
+    render(
+      <MemoryRouter future={routerFlags}>
+        <ToastProvider>
+          <CartView cart={buildCart([fakeCartItems[0], onlyOneLeft])} loggedIn onQuantityChange={onQuantityChange} onRemove={() => {}} />
+        </ToastProvider>
+      </MemoryRouter>
+    );
+  }
+
+  it('shows the real amount with "Only 1 left" and blocks checkout', () => {
+    renderOver();
+    const grinder = row('Zassenhaus Manaos Hand Grinder');
+    expect(within(grinder).getByLabelText('Quantity')).toHaveTextContent('4');
+    expect(within(grinder).getByText('Only 1 left. Lower the amount to check out.')).toBeInTheDocument();
+    expect(within(grinder).getByText('₺16,796.00')).toBeInTheDocument(); // 4 × 4,199, what the cart holds
+    expect(screen.getByRole('button', { name: /go to checkout/i })).toBeDisabled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Lower the amounts marked in red to continue.');
+  });
+
+  it('lowers the amount to the stock with one press of "-"', async () => {
+    const onQuantityChange = vi.fn();
+    const user = userEvent.setup();
+    renderOver(onQuantityChange);
+    await user.click(within(row('Zassenhaus Manaos Hand Grinder')).getByRole('button', { name: 'Decrease quantity' }));
+    expect(onQuantityChange).toHaveBeenCalledWith(40, 1);
+  });
+});
+
 // SCRUM-55: what the cart page does when the cart API says no, and while it loads.
 describe('CartPage with the cart API (SCRUM-55)', () => {
   const customer = { id: 1, name: 'Demo Customer', role: 'CUSTOMER' };
@@ -191,5 +225,75 @@ describe('CartPage with the cart API (SCRUM-55)', () => {
 
     expect(await screen.findByText('Cannot reach the server. Is the backend running?')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Bialetti Thermos 750 ml Grey' })).toBeInTheDocument();
+  });
+});
+
+// SCRUM-142: when the saved cart cannot be loaded, the page says so instead of "Your cart is empty".
+describe('CartPage when the cart cannot be loaded (SCRUM-142)', () => {
+  const customer = { id: 1, name: 'Demo Customer', role: 'CUSTOMER' };
+  const offline = 'Cannot reach the server. Is the backend running?';
+
+  function renderLoggedInCart() {
+    tokenStore.set('saved-token');
+    vi.spyOn(authApi, 'me').mockResolvedValue({ user: customer });
+    return render(
+      <MemoryRouter initialEntries={['/cart']} future={routerFlags}>
+        <ToastProvider>
+          <AuthProvider>
+            <CartProvider>
+              <Routes>
+                <Route path="/cart" element={<CartPage />} />
+              </Routes>
+            </CartProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </MemoryRouter>
+    );
+  }
+
+  it('shows the error and a Try again button, not "Your cart is empty"', async () => {
+    vi.spyOn(cartApi, 'get').mockRejectedValueOnce(new Error(offline));
+    renderLoggedInCart();
+
+    expect(await screen.findByRole('heading', { name: 'We could not load your cart' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(offline);
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.queryByText('Your cart is empty')).not.toBeInTheDocument();
+  });
+
+  it('loads the cart again with Try again and shows the items', async () => {
+    const get = vi
+      .spyOn(cartApi, 'get')
+      .mockRejectedValueOnce(new Error(offline))
+      .mockResolvedValueOnce({ cart: buildCart(fakeCartItems) });
+    const user = userEvent.setup();
+    renderLoggedInCart();
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('link', { name: 'Zassenhaus Manaos Hand Grinder' })).toBeInTheDocument();
+    expect(screen.queryByText('We could not load your cart')).not.toBeInTheDocument();
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the error again when Try again also fails', async () => {
+    const get = vi
+      .spyOn(cartApi, 'get')
+      .mockRejectedValueOnce(new Error(offline))
+      .mockRejectedValueOnce(new Error('Something went wrong'));
+    const user = userEvent.setup();
+    renderLoggedInCart();
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Something went wrong')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it('still says "Your cart is empty" when the saved cart really is empty', async () => {
+    vi.spyOn(cartApi, 'get').mockResolvedValueOnce({ cart: buildCart([]) });
+    renderLoggedInCart();
+
+    expect(await screen.findByText('Your cart is empty')).toBeInTheDocument();
+    expect(screen.queryByText('We could not load your cart')).not.toBeInTheDocument();
   });
 });

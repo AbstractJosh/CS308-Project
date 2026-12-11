@@ -10,6 +10,9 @@ export const tokenStore = {
   clear: () => localStorage.removeItem(TOKEN_KEY),
 };
 
+// The same words for both "server down" cases: fetch failed, or a 5xx with no error text.
+const SERVER_DOWN = 'Cannot reach the server right now. Please try again in a moment.';
+
 export async function api(path, { method = 'GET', body, auth = true } = {}) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -24,14 +27,20 @@ export async function api(path, { method = 'GET', body, auth = true } = {}) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    const err = new Error('Cannot reach the server. Is the backend running?');
+    const err = new Error(SERVER_DOWN);
     err.status = 0;
     throw err;
   }
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.error || `Request failed (${res.status})`);
+    // Our API always sends { error }. No error text means the request never reached our
+    // backend (it is down, or the dev proxy failed), so say that instead of a bare status code.
+    const fallback =
+      res.status >= 500
+        ? SERVER_DOWN
+        : `Something went wrong (${res.status}). Please try again.`;
+    const err = new Error(data.error || fallback);
     err.status = res.status;
     err.details = data.details;
     throw err;

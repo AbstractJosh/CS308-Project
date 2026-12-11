@@ -3,7 +3,7 @@
 // Every function gets plain values (userId, productId, ...) and returns the whole Cart.
 import db from '../db/knex.js';
 import { notFound } from '../utils/httpError.js';
-import { PRODUCT_COLUMNS } from '../utils/productQuery.js';
+import { PRODUCT_COLUMNS, ratingColumns } from '../utils/productQuery.js';
 import { buildCart, checkSetQuantity, mergeLines, quantityAfterAdd } from '../utils/cartUtils.js';
 
 // GET /cart. A user without a cart row simply has an empty cart.
@@ -15,7 +15,7 @@ export async function getCart(userId) {
     .join('categories as c', 'c.id', 'p.category_id')
     .where('ct.user_id', userId)
     .andWhere('p.is_active', true)
-    .select([...PRODUCT_COLUMNS, 'ci.quantity as cart_quantity'])
+    .select([...PRODUCT_COLUMNS, ...ratingColumns(db), 'ci.quantity as cart_quantity'])
     .orderBy('ci.id', 'asc');
   return buildCart(rows);
 }

@@ -35,6 +35,18 @@ import * as ordersController from '../controllers/orders.controller.js';
 import * as checkoutController from '../controllers/checkout.controller.js';
 import { checkoutSchema } from '../utils/validators.js';
 
+// ----- imports: WISHLIST (Ulukan) -----
+// Uses requireAuth and validate from the AUTH block, cartProductParamSchema from the CART
+// block and requireRole from the ADMIN block.
+import * as wishlistController from '../controllers/wishlist.controller.js';
+
+// ----- imports: REVIEWS (Luis) -----
+// Uses requireAuth and validate from the AUTH block, idParamSchema from the CATALOG block
+// and requireRole from the ADMIN block.
+import * as reviewsController from '../controllers/reviews.controller.js';
+import { optionalAuth } from '../middleware/auth.js';
+import { commentDecisionSchema, commentListQuerySchema, reviewCreateSchema } from '../utils/validators.js';
+
 // ----- imports: INVOICES (Murat) -----
 // Uses requireAuth and validate from the AUTH block and idParamSchema from the CATALOG block.
 import * as invoicesController from '../controllers/invoices.controller.js';
@@ -44,6 +56,15 @@ import * as invoicesController from '../controllers/invoices.controller.js';
 import { requireRole } from '../middleware/auth.js';
 import * as deliveriesController from '../controllers/deliveries.controller.js';
 import { deliveryListQuerySchema, orderStatusSchema } from '../utils/validators.js';
+// Product manager catalog and invoices (Murat, SCRUM-77). invoicesController comes from the INVOICES block.
+import * as adminCatalogController from '../controllers/adminCatalog.controller.js';
+import {
+  categoryCreateSchema,
+  invoiceListQuerySchema,
+  productCreateSchema,
+  productStockSchema,
+  productUpdateSchema,
+} from '../utils/validators.js';
 
 const router = Router();
 
@@ -87,6 +108,62 @@ router.get('/orders/:id', requireAuth, validate(idParamSchema, 'params'), orders
 // Checkout (SCRUM-59): customers only (handbook 8.3). Pays the cart and answers
 // 201 { order, invoice, emailSent }; 400 card/address/empty cart, 402 bank, 409 stock.
 router.post('/checkout', requireAuth, requireRole('CUSTOMER'), validate(checkoutSchema), checkoutController.create);
+// Cancel (Ulukan, SCRUM-81): the order's customer, only while PROCESSING; stock goes back (req 14).
+router.post(
+  '/orders/:id/cancel',
+  requireAuth,
+  requireRole('CUSTOMER'),
+  validate(idParamSchema, 'params'),
+  ordersController.cancel,
+);
+
+// ===== WISHLIST (Ulukan) =====
+// SCRUM-80: customers only (handbook 8.4). Every route answers 200 { products }.
+router.get('/wishlist', requireAuth, requireRole('CUSTOMER'), wishlistController.list);
+router.post(
+  '/wishlist',
+  requireAuth,
+  requireRole('CUSTOMER'),
+  validate(cartProductParamSchema),
+  wishlistController.add,
+);
+router.delete(
+  '/wishlist/:productId',
+  requireAuth,
+  requireRole('CUSTOMER'),
+  validate(cartProductParamSchema, 'params'),
+  wishlistController.remove,
+);
+
+// ===== REVIEWS (Luis) =====
+// Sprint 3, req 5 (handbook 7.7, 8.4). Contract in docs/API.md.
+// Anyone: approved comments, the average and the count; a logged-in customer also gets myReview.
+router.get('/products/:id/reviews', optionalAuth, validate(idParamSchema, 'params'), reviewsController.list);
+// Customers with the product in a DELIVERED order: 201; 403 not delivered, 409 already reviewed.
+router.post(
+  '/products/:id/reviews',
+  requireAuth,
+  requireRole('CUSTOMER'),
+  validate(idParamSchema, 'params'),
+  validate(reviewCreateSchema),
+  reviewsController.create,
+);
+// Comment approval for the product manager.
+router.get(
+  '/admin/comments',
+  requireAuth,
+  requireRole('PRODUCT_MANAGER'),
+  validate(commentListQuerySchema, 'query'),
+  reviewsController.adminList,
+);
+router.patch(
+  '/admin/comments/:id',
+  requireAuth,
+  requireRole('PRODUCT_MANAGER'),
+  validate(idParamSchema, 'params'),
+  validate(commentDecisionSchema),
+  reviewsController.adminDecide,
+);
 
 // ===== INVOICES (Murat) =====
 // The invoice PDF: the order's customer, product managers and sales managers only (SCRUM-49, req 4).
@@ -109,6 +186,44 @@ router.patch(
   validate(idParamSchema, 'params'),
   validate(orderStatusSchema),
   deliveriesController.updateStatus,
+);
+
+// Product manager: products, categories and stock (Murat, SCRUM-77, req 12). Contract in docs/API.md.
+router.get('/admin/products', requireAuth, requireRole('PRODUCT_MANAGER'), adminCatalogController.listProducts);
+router.post('/admin/products', requireAuth, requireRole('PRODUCT_MANAGER'), validate(productCreateSchema), adminCatalogController.createProduct);
+router.patch(
+  '/admin/products/:id',
+  requireAuth, requireRole('PRODUCT_MANAGER'),
+  validate(idParamSchema, 'params'),
+  validate(productUpdateSchema),
+  adminCatalogController.updateProduct,
+);
+router.delete(
+  '/admin/products/:id',
+  requireAuth, requireRole('PRODUCT_MANAGER'),
+  validate(idParamSchema, 'params'),
+  adminCatalogController.removeProduct,
+);
+router.patch(
+  '/admin/products/:id/stock',
+  requireAuth, requireRole('PRODUCT_MANAGER'),
+  validate(idParamSchema, 'params'),
+  validate(productStockSchema),
+  adminCatalogController.setStock,
+);
+router.post('/admin/categories', requireAuth, requireRole('PRODUCT_MANAGER'), validate(categoryCreateSchema), adminCatalogController.createCategory);
+router.delete(
+  '/admin/categories/:id',
+  requireAuth, requireRole('PRODUCT_MANAGER'),
+  validate(idParamSchema, 'params'),
+  adminCatalogController.deleteCategory,
+);
+// Every invoice for the product manager, newest first, optional ?from=&to= (Murat, SCRUM-77, req 12).
+router.get(
+  '/admin/invoices',
+  requireAuth, requireRole('PRODUCT_MANAGER'),
+  validate(invoiceListQuerySchema, 'query'),
+  invoicesController.adminList,
 );
 
 export default router;
