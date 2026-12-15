@@ -2,8 +2,16 @@
 // (req 13, handbook 7.7). The Socket.IO events in realtime/chatSocket.js call these functions;
 // the access rules are in utils/chatRules.js. Contract in docs/API.md "Chat".
 import db from '../db/knex.js';
-import { forbidden, notFound, unauthorized } from '../utils/httpError.js';
-import { canRead, canStart, hashGuestToken, newGuestToken } from '../utils/chatRules.js';
+import { conflict, forbidden, notFound, unauthorized } from '../utils/httpError.js';
+import {
+  canClaim,
+  canClose,
+  canRead,
+  canSend,
+  canStart,
+  hashGuestToken,
+  newGuestToken,
+} from '../utils/chatRules.js';
 
 const RULE_COLUMNS = ['id', 'status', 'customer_id', 'agent_id', 'guest_token'];
 const MESSAGE_COLUMNS = ['id', 'conversation_id', 'sender_type', 'sender_id', 'body', 'created_at'];
@@ -93,4 +101,51 @@ export async function startConversation(viewer, body) {
     message,
     guestToken,
   };
+}
+
+// SCRUM-124: message:send { conversationId, body }. Closed: 409. An agent who has not claimed
+// it: 403.
+export async function sendMessage(id, viewer, body) {
+  const row = await loadFor(id, viewer);
+  if (row.status === 'CLOSED') throw conflict('This chat is closed');
+  if (!canSend(row, viewer)) throw forbidden('Claim this chat before you reply');
+  const message = await db.transaction((trx) => addMessage(trx, id, viewer, body));
+  return { conversation: await getConversation(id), message };
+}
+
+// SCRUM-124: chat:claim { conversationId }. The update only matches a WAITING row, so two
+// agents can never both claim it; the second gets 409.
+export async function claimConversation(id, viewer) {
+  const row = await loadFor(id, viewer);
+  if (!canClaim(row, viewer)) throw conflict('This chat is no longer waiting');
+  const updated = await db('chat_conversations')
+    .where({ id, status: 'WAITING' })
+    .update({ status: 'ACTIVE', agent_id: viewer.user.id, updated_at: db.fn.now() });
+  if (updated !== 1) throw conflict('This chat is no longer waiting');
+  return { conversation: await getConversation(id), messages: await getMessages(id) };
+}
+
+// SCRUM-124: chat:close { conversationId }: the owner or the agent who claimed it.
+// Closing twice is fine; closed tells the caller whether anything changed.
+export async function closeConversation(id, viewer) {
+  const row = await loadFor(id, viewer);
+  if (!canClose(row, viewer)) throw forbidden();
+  if (row.status === 'CLOSED') return { conversation: await getConversation(id), closed: false };
+  await db('chat_conversations').where({ id }).update({ status: 'CLOSED', updated_at: db.fn.now() });
+  return { conversation: await getConversation(id), closed: true };
+}
+
+// SCRUM-124: queue:update. Every chat that is not closed, oldest first: agents show the WAITING
+// ones as the queue and their own ACTIVE ones as their chats.
+export async function listQueue() {
+  const rows = await conversations()
+    .whereNot('cv.status', 'CLOSED')
+    .orderBy([{ column: 'cv.created_at' }, { column: 'cv.id' }]);
+  return rows.map(toConversation);
+}
+
+// The ACTIVE chats an agent claimed, so a reconnecting agent rejoins their rooms.
+export async function activeChatIds(agentId) {
+  const rows = await db('chat_conversations').where({ agent_id: agentId, status: 'ACTIVE' }).select('id');
+  return rows.map((row) => row.id);
 }

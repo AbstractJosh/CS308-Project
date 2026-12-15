@@ -252,6 +252,8 @@ export const chatStartSchema = z.object({ body: chatBody.optional() });
 export const chatMessageSchema = z.object({ conversationId, body: chatBody });
 // chat:claim, chat:close and context:get { conversationId }.
 export const chatTargetSchema = z.object({ conversationId });
+// queue:update {} (SCRUM-124): nothing to send.
+export const chatEmptySchema = z.object({});
 
 // ===== ADMIN (Neslihan, Murat, Sidar) =====
 

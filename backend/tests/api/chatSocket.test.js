@@ -12,6 +12,12 @@ import { attachChatSocket, CHAT_SOCKET_PATH } from '../../src/realtime/chatSocke
 vi.mock('../../src/services/chat.service.js', () => ({
   resumeConversation: vi.fn(),
   startConversation: vi.fn(),
+  // SCRUM-124
+  sendMessage: vi.fn(),
+  claimConversation: vi.fn(),
+  closeConversation: vi.fn(),
+  listQueue: vi.fn(),
+  activeChatIds: vi.fn(),
 }));
 
 let server;
@@ -32,6 +38,8 @@ afterAll(async () => {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  chatService.activeChatIds.mockResolvedValue([]);
+  chatService.listQueue.mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -117,5 +125,126 @@ describe('chat:start', () => {
     const client = await connect({ token: token(7, 'CUSTOMER') });
     const answer = await client.emitWithAck('chat:start', {});
     expect(answer).toEqual({ error: 'Something went wrong. Please try again.', status: 500 });
+  });
+});
+
+// SCRUM-124: live events. Resolves with the event's payload, or 'nothing' after a short wait.
+function next(client, event, ms = 300) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve('nothing'), ms);
+    client.once(event, (data) => {
+      clearTimeout(timer);
+      resolve(data);
+    });
+  });
+}
+
+const active = { ...waiting, status: 'ACTIVE', agentId: 9 };
+const reply = { id: 2, conversationId: 4, senderType: 'AGENT', senderId: 9, body: 'On its way' };
+
+// A customer in chat 4 and the agent who claimed it, both in the chat's room.
+async function claimedChat() {
+  chatService.resumeConversation.mockResolvedValue({ conversation: waiting, messages: [hello] });
+  chatService.claimConversation.mockResolvedValue({ conversation: active, messages: [hello] });
+  const customer = await connect({ token: token(7, 'CUSTOMER') });
+  const agent = await connect({ token: token(9, 'SUPPORT_AGENT') });
+  await customer.emitWithAck('chat:start', {});
+  await agent.emitWithAck('chat:claim', { conversationId: 4 });
+  return { customer, agent };
+}
+
+describe('live chat events', () => {
+  it('tells every agent about a new chat with queue:update', async () => {
+    chatService.startConversation.mockResolvedValue({ created: true, conversation: waiting, messages: [hello], message: hello });
+    chatService.listQueue.mockResolvedValue([waiting]);
+    const agent = await connect({ token: token(9, 'SUPPORT_AGENT') });
+    const customer = await connect({ token: token(7, 'CUSTOMER') });
+
+    const queued = next(agent, 'queue:update');
+    await customer.emitWithAck('chat:start', { body: 'Hello' });
+    expect(await queued).toEqual({ conversations: [waiting] });
+  });
+
+  it('chat:claim answers the chat and tells the customer and the other agents', async () => {
+    chatService.resumeConversation.mockResolvedValue({ conversation: waiting, messages: [hello] });
+    chatService.claimConversation.mockResolvedValue({ conversation: active, messages: [hello] });
+    chatService.listQueue.mockResolvedValue([active]);
+    const customer = await connect({ token: token(7, 'CUSTOMER') });
+    const agent = await connect({ token: token(9, 'SUPPORT_AGENT') });
+    const otherAgent = await connect({ token: token(10, 'SUPPORT_AGENT') });
+    await customer.emitWithAck('chat:start', {});
+
+    const claimedForCustomer = next(customer, 'chat:claim');
+    const queueForOther = next(otherAgent, 'queue:update');
+    const answer = await agent.emitWithAck('chat:claim', { conversationId: 4 });
+
+    expect(answer).toEqual({ conversation: active, messages: [hello] });
+    expect(chatService.claimConversation).toHaveBeenCalledWith(4, { user: { id: 9, role: 'SUPPORT_AGENT' } });
+    expect(await claimedForCustomer).toEqual({ conversation: active });
+    expect(await queueForOther).toEqual({ conversations: [active] });
+  });
+
+  it('message:send reaches everyone in the chat and nobody else', async () => {
+    const { customer, agent } = await claimedChat();
+    const stranger = await connect({ token: token(8, 'CUSTOMER') });
+    chatService.sendMessage.mockResolvedValue({ conversation: active, message: reply });
+
+    const toCustomer = next(customer, 'message:send');
+    const toAgent = next(agent, 'message:send');
+    const toStranger = next(stranger, 'message:send');
+    const answer = await agent.emitWithAck('message:send', { conversationId: 4, body: 'On its way' });
+
+    expect(answer).toEqual({ message: reply });
+    expect(await toCustomer).toEqual({ conversation: active, message: reply });
+    expect(await toAgent).toEqual({ conversation: active, message: reply });
+    expect(await toStranger).toBe('nothing');
+  });
+
+  it('chat:close tells the chat and the agents once', async () => {
+    const { customer, agent } = await claimedChat();
+    const closed = { ...active, status: 'CLOSED' };
+    chatService.closeConversation.mockResolvedValue({ conversation: closed, closed: true });
+
+    const toAgent = next(agent, 'chat:close');
+    const queue = next(agent, 'queue:update');
+    expect(await customer.emitWithAck('chat:close', { conversationId: 4 })).toEqual({ conversation: closed });
+    expect(await toAgent).toEqual({ conversation: closed });
+    expect(await queue).toEqual({ conversations: [] });
+
+    chatService.closeConversation.mockResolvedValue({ conversation: closed, closed: false });
+    const again = next(agent, 'chat:close');
+    await customer.emitWithAck('chat:close', { conversationId: 4 });
+    expect(await again).toBe('nothing');
+  });
+
+  it('keeps chat:claim and queue:update for support agents', async () => {
+    const customer = await connect({ token: token(7, 'CUSTOMER') });
+    expect((await customer.emitWithAck('chat:claim', { conversationId: 4 })).status).toBe(403);
+    expect((await customer.emitWithAck('queue:update', {})).status).toBe(403);
+    expect(chatService.claimConversation).not.toHaveBeenCalled();
+    expect(chatService.listQueue).not.toHaveBeenCalled();
+  });
+
+  it('answers 400 for a bad conversation id', async () => {
+    const agent = await connect({ token: token(9, 'SUPPORT_AGENT') });
+    for (const conversationId of [undefined, 'abc', 0, 1.5]) {
+      const answer = await agent.emitWithAck('message:send', { conversationId, body: 'Hi' });
+      expect(answer.status).toBe(400);
+      expect(answer.details[0].field).toBe('conversationId');
+    }
+  });
+
+  it('puts a reconnecting agent back into the chats they claimed', async () => {
+    chatService.activeChatIds.mockResolvedValue([4]);
+    chatService.resumeConversation.mockResolvedValue({ conversation: active, messages: [] });
+    chatService.sendMessage.mockResolvedValue({ conversation: active, message: hello });
+    const agent = await connect({ token: token(9, 'SUPPORT_AGENT') });
+    const customer = await connect({ token: token(7, 'CUSTOMER') });
+    await customer.emitWithAck('chat:start', {});
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    const toAgent = next(agent, 'message:send');
+    await customer.emitWithAck('message:send', { conversationId: 4, body: 'Hello' });
+    expect(await toAgent).toEqual({ conversation: active, message: hello });
   });
 });

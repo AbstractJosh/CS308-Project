@@ -5,7 +5,7 @@ import { Server } from 'socket.io';
 import { env } from '../config/env.js';
 import { HttpError } from '../utils/httpError.js';
 import { verifyToken } from '../utils/jwt.js';
-import { chatStartSchema } from '../utils/validators.js';
+import { chatEmptySchema, chatMessageSchema, chatStartSchema, chatTargetSchema } from '../utils/validators.js';
 import * as chatService from '../services/chat.service.js';
 
 // Through Vite in development: /api is forwarded with ws: true (vite.config.js).
@@ -68,9 +68,17 @@ export function on(socket, event, schema, handler) {
   });
 }
 
-function registerChatEvents(io, socket) {
+// SCRUM-124: every agent gets the whole queue again after any change to it.
+async function sendQueue(io) {
+  io.to(AGENTS_ROOM).emit('queue:update', { conversations: await chatService.listQueue() });
+}
+
+const forAgents = (socket) => {
+  if (socket.data.viewer.user?.role !== 'SUPPORT_AGENT') throw new HttpError(403, 'You do not have permission to do this');
+};
+
+async function registerChatEvents(io, socket) {
   const viewer = () => socket.data.viewer;
-  if (viewer().user?.role === 'SUPPORT_AGENT') socket.join(AGENTS_ROOM);
 
   // chat:start {} resumes the current chat; chat:start { body } starts one (or continues it).
   // The socket joins the chat's room, so it gets the chat's live events.
@@ -83,11 +91,55 @@ function registerChatEvents(io, socket) {
     if (!allowStart(socket.handshake.address)) {
       throw new HttpError(429, 'Too many chats started. Please try again later.');
     }
-    const { conversation, messages, guestToken } = await chatService.startConversation(viewer(), body);
+    const { created, conversation, messages, message, guestToken } = await chatService.startConversation(viewer(), body);
     if (guestToken) socket.data.viewer = { guestToken };
     socket.join(roomOf(conversation.id));
+    // SCRUM-124: the message goes live to the chat; a new chat also changes the agents' queue.
+    socket.to(roomOf(conversation.id)).emit('message:send', { conversation, message });
+    if (created) await sendQueue(io);
     return guestToken ? { conversation, messages, guestToken } : { conversation, messages };
   });
+
+  // SCRUM-124: the message reaches everyone in the chat, the sender too (clients drop doubles by id).
+  on(socket, 'message:send', chatMessageSchema, async ({ conversationId, body }) => {
+    const { conversation, message } = await chatService.sendMessage(conversationId, viewer(), body);
+    io.to(roomOf(conversationId)).emit('message:send', { conversation, message });
+    return { message };
+  });
+
+  on(socket, 'chat:claim', chatTargetSchema, async ({ conversationId }) => {
+    forAgents(socket);
+    const claimed = await chatService.claimConversation(conversationId, viewer());
+    socket.join(roomOf(conversationId));
+    io.to(roomOf(conversationId)).emit('chat:claim', { conversation: claimed.conversation });
+    await sendQueue(io);
+    return claimed;
+  });
+
+  on(socket, 'chat:close', chatTargetSchema, async ({ conversationId }) => {
+    const { conversation, closed } = await chatService.closeConversation(conversationId, viewer());
+    if (closed) {
+      io.to(roomOf(conversationId)).emit('chat:close', { conversation });
+      await sendQueue(io);
+    }
+    return { conversation };
+  });
+
+  on(socket, 'queue:update', chatEmptySchema, async () => {
+    forAgents(socket);
+    return { conversations: await chatService.listQueue() };
+  });
+
+  // Agents hear the queue, and after a reconnect they rejoin the chats they claimed.
+  // Registered after the events, so nothing the client sends meanwhile is lost.
+  if (viewer().user?.role === 'SUPPORT_AGENT') {
+    socket.join(AGENTS_ROOM);
+    try {
+      (await chatService.activeChatIds(viewer().user.id)).forEach((id) => socket.join(roomOf(id)));
+    } catch (err) {
+      if (env.nodeEnv !== 'test') console.error(err);
+    }
+  }
 }
 
 // Call once with the HTTP server (server.js).
