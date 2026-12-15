@@ -38,6 +38,9 @@ import StockPage from './pages/admin/StockPage.jsx';
 import CommentsPage from './pages/admin/CommentsPage.jsx';
 import SupportHome from './pages/admin/SupportHome.jsx';
 
+// ----- imports: CHAT (SCRUM-128: live support chat in the corner of every page) -----
+import SupportChat from './components/SupportChat.jsx';
+
 export default function App() {
   return (
     <>
@@ -131,6 +134,8 @@ export default function App() {
       </main>
       {/* LAYOUT: Sidar puts <Footer /> here */}
       <Footer />
+      {/* CHAT (SCRUM-128): always on top, bottom right; hidden for staff */}
+      <SupportChat />
     </>
   );
 }
