@@ -40,7 +40,7 @@
 
 .site-nav {
   display: flex;
-  gap: 32px;
+  gap: 24px;
 }
 
 .site-nav-link {
@@ -87,10 +87,6 @@
 }
 
 .site-menu-button {
-  display: none;
-}
-
-.site-nav-wishlist {
   display: none;
 }
 
@@ -146,10 +142,6 @@
     display: inline-flex;
   }
 
-  .site-wishlist-button {
-    display: none;
-  }
-
   .site-nav {
     display: none;
   }
@@ -169,10 +161,6 @@
 
   .site-nav-open .site-nav-link {
     padding: 12px 0;
-  }
-
-  .site-nav-open .site-nav-wishlist {
-    display: block;
   }
 }
 

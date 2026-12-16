@@ -81,7 +81,7 @@ describe('buying flow from product page to confirmation', () => {
     await waitFor(() => expect(cartCount()).toHaveTextContent('1'));
 
     // 2. Cart page through the header link.
-    await user.click(screen.getByRole('link', { name: 'Cart' }));
+    await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Cart' }));
     expect(await screen.findByRole('link', { name: grinder.name })).toBeInTheDocument();
 
     // 3. Checkout needs login (req 4): log in, the guest cart is merged, back to checkout.
