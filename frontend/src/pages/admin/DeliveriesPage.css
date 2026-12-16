@@ -93,3 +93,42 @@
   color: var(--error);
   margin: 0 0 1rem;
 }
+
+/* SCRUM-139: one block per order, with the order's details and its one status button on top */
+.deliveries-order-row th {
+  padding: 20px 12px 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  color: var(--text);
+  white-space: normal;
+}
+
+.deliveries-order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.deliveries-order-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+
+.deliveries-order-title {
+  font-weight: 600;
+}
+
+.deliveries-order-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
