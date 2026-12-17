@@ -1,0 +1,21 @@
+/* Help, About, Terms and Privacy (SCRUM-164). Structure only: the new look comes in the design step. */
+.info-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 32px;
+}
+
+.info-chat {
+  margin-top: 48px;
+  padding: 24px;
+}
+
+.info-steps {
+  margin: 0 0 24px;
+  padding-left: 20px;
+}
+
+.info-steps li {
+  margin-bottom: 12px;
+}

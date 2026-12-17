@@ -12,6 +12,8 @@ import './SupportChat.css';
 // A guest's chat survives a reload: the guest token from chat:start (it is sent only once).
 export const GUEST_CHAT_KEY = 'crema_chat_guest';
 export const CHAT_SOCKET_PATH = '/api/socket.io';
+// SCRUM-164: any page can open the chat: window.dispatchEvent(new Event(OPEN_CHAT_EVENT)).
+export const OPEN_CHAT_EVENT = 'crema:open-chat';
 const ICON_PROPS = { size: 20, strokeWidth: 1.5 };
 const ANSWER_TIMEOUT_MS = 10000;
 const SERVER_DOWN = 'Cannot reach the server right now. Please try again in a moment.';
@@ -94,6 +96,12 @@ export default function SupportChat() {
       setConnected(false);
     };
   }, [userId, loading, isStaff, addMessage]);
+
+  useEffect(() => {
+    const openChat = () => setOpen(true);
+    window.addEventListener(OPEN_CHAT_EVENT, openChat);
+    return () => window.removeEventListener(OPEN_CHAT_EVENT, openChat);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
