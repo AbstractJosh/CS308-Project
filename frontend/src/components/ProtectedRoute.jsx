@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import ServerErrorPage from '../pages/ServerErrorPage.jsx';
 
 // Wraps a page that needs login (handbook 9.7):
 // <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
@@ -14,17 +15,7 @@ export default function ProtectedRoute({ children, reason }) {
 
   // The server is down, so the saved token could not be checked: the user is still
   // logged in, so offer a retry instead of the login page (SCRUM-141).
-  if (sessionError) {
-    return (
-      <section className="container section empty-state">
-        <h3>Something went wrong</h3>
-        <p className="muted">{sessionError}</p>
-        <button type="button" className="btn btn-secondary" onClick={retry}>
-          Try again
-        </button>
-      </section>
-    );
-  }
+  if (sessionError) return <ServerErrorPage text={sessionError} onRetry={retry} />;
 
   if (!user) {
     const redirect = encodeURIComponent(`${pathname}${search}`);

@@ -16,6 +16,9 @@ export default function CartPage() {
   // SCRUM-71: the real cart (CartContext). A failed change (for example "Only 3 in stock") is a toast.
   const { cart, ready, updateQuantity, removeItem } = useCart();
   const showError = (err) => notify(err.message, 'error');
+  // SCRUM-142: a cart that could not be loaded is not an empty cart. Say so, and offer to try again.
+  const { loadError, reload } = useCart();
+  if (ready && loadError) return <CartLoadError message={loadError} onRetry={reload} />;
 
   if (!ready) {
     return (
@@ -195,5 +198,21 @@ function CartItemRow({ item, onQuantityChange, onRemove }) {
 
       <p className="cart-item-total">{formatPrice(product.price * quantity)}</p>
     </li>
+  );
+}
+
+// SCRUM-142: the saved cart could not be loaded (for example the backend is down). Same look as
+// the other error states (handbook 9.6): H3 title, one muted sentence, a button.
+function CartLoadError({ message, onRetry }) {
+  return (
+    <section className="cart-page">
+      <div className="container section empty-state" role="alert">
+        <h3>We could not load your cart</h3>
+        <p className="muted">{message}</p>
+        <button type="button" className="btn btn-secondary" onClick={onRetry}>
+          Try again
+        </button>
+      </div>
+    </section>
   );
 }

@@ -1,0 +1,34 @@
+/* 404, 403 and 500 pages (SCRUM-165). Structure only: the new look comes in the design step. */
+.error-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.error-page-art {
+  min-height: 320px;
+}
+
+.error-page-code {
+  font-size: 96px;
+  line-height: 1;
+  margin: 0 0 16px;
+}
+
+.error-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+@media (max-width: 768px) {
+  .error-page {
+    grid-template-columns: 1fr;
+  }
+
+  .error-page-art {
+    display: none;
+  }
+}

@@ -52,9 +52,12 @@ describe('useAuth', () => {
   }
   const renderProbe = () =>
     render(
-      <AuthProvider>
-        <Probe />
-      </AuthProvider>
+      // AuthProvider opens the login page when a token is refused (SCRUM-166), so it needs a router.
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <AuthProvider>
+          <Probe />
+        </AuthProvider>
+      </MemoryRouter>
     );
 
   describe('on load', () => {

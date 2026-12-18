@@ -10,14 +10,22 @@ export const tokenStore = {
   clear: () => localStorage.removeItem(TOKEN_KEY),
 };
 
+// SCRUM-166 (Ulukan): who to tell when the server refuses the saved token (expired or wrong).
+// AuthContext sets it, logs the user out and opens the login page. null: nobody is listening.
+let loginExpiredHandler = null;
+export const onLoginExpired = (handler) => {
+  loginExpiredHandler = handler;
+};
+const LOGIN_EXPIRED = 'Your session ended. Please log in again.';
+
 // The same words for both "server down" cases: fetch failed, or a 5xx with no error text.
 const SERVER_DOWN = 'Cannot reach the server right now. Please try again in a moment.';
 
 export async function api(path, { method = 'GET', body, auth = true } = {}) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  const token = tokenStore.get();
-  if (auth && token) headers.Authorization = `Bearer ${token}`;
+  const token = auth ? tokenStore.get() : null;
+  if (token) headers.Authorization = `Bearer ${token}`;
 
   let res;
   try {
@@ -40,7 +48,11 @@ export async function api(path, { method = 'GET', body, auth = true } = {}) {
       res.status >= 500
         ? SERVER_DOWN
         : `Something went wrong (${res.status}). Please try again.`;
-    const err = new Error(data.error || fallback);
+    // A 401 without a token is something else, for example a wrong password on the login form.
+    const expired = res.status === 401 && Boolean(token);
+    // A late answer about an old token must not log out someone who logged in again meanwhile.
+    if (expired && token === tokenStore.get()) loginExpiredHandler?.();
+    const err = new Error(expired ? LOGIN_EXPIRED : data.error || fallback);
     err.status = res.status;
     err.details = data.details;
     throw err;
