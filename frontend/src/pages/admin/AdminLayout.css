@@ -23,22 +23,20 @@
 .admin-menu-link {
   padding: 10px 14px;
   border-radius: var(--radius-input);
-  color: var(--champagne);
-  font-family: var(--font-mono);
+  color: var(--soft);
   font-size: 12px;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   text-decoration: none;
 }
 
 .admin-menu-link:hover {
-  color: var(--text);
-  background: var(--surface);
+  color: var(--ink);
+  background: var(--paper);
 }
 
 .admin-menu-link.active {
-  color: var(--bg);
-  background: var(--accent);
+  color: var(--porcelain);
+  background: var(--iron);
 }
 
 .admin-content {

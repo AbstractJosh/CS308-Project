@@ -15,16 +15,14 @@
 }
 
 .admin-products-count {
-  color: var(--muted);
-  font-family: var(--font-mono);
+  color: var(--soft);
   font-size: 12px;
-  letter-spacing: 0.2em;
 }
 
 .admin-products-panel {
   margin-bottom: 32px;
   padding: 24px;
-  background: var(--surface);
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   scroll-margin-top: calc(var(--header-height) + 24px);
@@ -76,26 +74,22 @@
 .admin-products-table th {
   padding: 12px;
   border-bottom: 1px solid var(--line);
-  color: var(--muted);
-  font-family: var(--font-mono);
+  color: var(--soft);
   font-size: 11px;
   font-weight: 400;
-  letter-spacing: 0.3em;
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .admin-products-table td {
   padding: 14px 12px;
   border-bottom: 1px solid var(--line);
-  color: var(--text);
+  color: var(--ink);
   vertical-align: top;
 }
 
 .admin-products-mono,
 .admin-products-sub {
-  font-family: var(--font-mono);
   font-size: 12px;
 }
 
@@ -106,7 +100,7 @@
 .admin-products-sub {
   display: block;
   margin-top: 4px;
-  color: var(--muted);
+  color: var(--soft);
 }
 
 .admin-products-sold-out {
@@ -127,7 +121,7 @@
 }
 
 .admin-products-confirm {
-  color: var(--champagne);
+  color: var(--soft);
   font-size: 13px;
   white-space: nowrap;
 }

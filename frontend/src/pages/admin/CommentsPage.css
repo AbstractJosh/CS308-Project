@@ -14,20 +14,20 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--champagne);
+  color: var(--soft);
   font-family: var(--font-sans);
   font-size: 14px;
   cursor: pointer;
 }
 
 .admin-comments-filter:hover {
-  border-color: var(--accent);
+  border-color: var(--iron);
 }
 
 .admin-comments-filter.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--bg);
+  background: var(--iron);
+  border-color: var(--iron);
+  color: var(--porcelain);
 }
 
 .admin-comments-alert {
@@ -51,26 +51,22 @@
 .admin-comments-table th {
   padding: 12px;
   border-bottom: 1px solid var(--line);
-  color: var(--muted);
-  font-family: var(--font-mono);
+  color: var(--soft);
   font-size: 11px;
   font-weight: 400;
-  letter-spacing: 0.3em;
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .admin-comments-table td {
   padding: 14px 12px;
   border-bottom: 1px solid var(--line);
-  color: var(--text);
+  color: var(--ink);
   vertical-align: top;
 }
 
 .admin-comments-mono,
 .admin-comments-sub {
-  font-family: var(--font-mono);
   font-size: 12px;
 }
 
@@ -85,12 +81,12 @@
 .admin-comments-sub {
   display: block;
   margin-top: 4px;
-  color: var(--muted);
+  color: var(--soft);
 }
 
 .admin-comments-text {
   min-width: 220px;
-  color: var(--champagne);
+  color: var(--soft);
   overflow-wrap: anywhere;
 }
 
