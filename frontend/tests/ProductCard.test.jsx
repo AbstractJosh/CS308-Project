@@ -15,6 +15,7 @@ const product = {
   distributor: 'Sage official distributor',
   popularity: 152,
   inStock: true,
+  category: { name: 'Espresso Machines', slug: 'espresso-machines' },
 };
 
 function renderCard(overrides = {}) {
@@ -31,7 +32,7 @@ describe('ProductCard', () => {
   it('shows the product details and links to the product page', () => {
     renderCard();
     expect(screen.getByRole('link', { name: product.name })).toHaveAttribute('href', '/products/7');
-    expect(screen.getByText('Sage · SES500 BSS')).toBeInTheDocument();
+    expect(screen.getByText('Espresso Machines')).toBeInTheDocument();
     expect(screen.getByText('₺49,999.00')).toBeInTheDocument();
     expect(screen.getByText('12 in stock')).toBeInTheDocument();
     expect(screen.getByText('BEST SELLER')).toBeInTheDocument();
@@ -47,9 +48,16 @@ describe('ProductCard', () => {
 
   it('disables the add button when the product is sold out', () => {
     renderCard({ quantityInStock: 0, inStock: false });
-    expect(screen.getByRole('button', { name: `Add ${product.name} to cart` })).toBeDisabled();
-    expect(screen.getByText('Sold out')).toBeInTheDocument();
-    expect(screen.getByText('SOLD OUT')).toBeInTheDocument();
+    const button = screen.getByRole('button', { name: `Add ${product.name} to cart` });
+    expect(button).toBeDisabled();
+    expect(button).toHaveTextContent('Sold out');
+    expect(screen.getByText('Sold out', { selector: '.product-card-stock' })).toBeInTheDocument();
+    expect(screen.queryByText('SOLD OUT')).not.toBeInTheDocument(); // the stock line says it once
+  });
+
+  it('shows the add-to-cart text on the button', () => {
+    renderCard();
+    expect(screen.getByRole('button', { name: `Add ${product.name} to cart` })).toHaveTextContent('Add to cart');
   });
 
   it('adds one to the cart with a toast when the add button is clicked', async () => {

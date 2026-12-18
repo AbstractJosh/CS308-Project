@@ -40,7 +40,7 @@ describe('CatalogPage search', () => {
     const soldOut = screen
       .getAllByRole('article')
       .find((card) => within(card).queryByText('Sage The Oracle Dual Boiler'));
-    expect(within(soldOut).getByText('SOLD OUT')).toBeInTheDocument();
+    expect(within(soldOut).getByText('Sold out', { selector: '.product-card-stock' })).toBeInTheDocument();
   });
 
   it('keeps the search when a category chip is used', async () => {
