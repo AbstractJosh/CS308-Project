@@ -27,9 +27,14 @@ describe('DeliveriesPage', () => {
     render(<DeliveriesPage />);
     expect(list).toHaveBeenCalledWith(false);
 
+    // SCRUM-139: the order's own fields are on top of its block, the product fields in its row.
     const row = (await screen.findByText('Zassenhaus Manaos Hand Grinder')).closest('tr');
-    for (const text of ['#7', '#3', '#1', 'Product #40', '2', '₺8,398.00', 'Orta Mahalle, Tuzla, Istanbul', 'In transit', 'No']) {
+    for (const text of ['#7', 'Product #40', '2', '₺8,398.00', 'No']) {
       expect(within(row).getByText(text)).toBeInTheDocument();
+    }
+    const order = screen.getByRole('rowgroup', { name: 'Order #3' });
+    for (const text of ['Order #3', 'Customer #1', '1 product', 'Orta Mahalle, Tuzla, Istanbul', 'In transit']) {
+      expect(within(order).getByText(text)).toBeInTheDocument();
     }
     expect(screen.getByRole('button', { name: 'To deliver' })).toHaveAttribute('aria-pressed', 'true');
   });
@@ -47,11 +52,12 @@ describe('DeliveriesPage', () => {
     await user.click(screen.getByRole('button', { name: 'Completed' }));
     const row = (await screen.findByText('Bialetti Thermos 750 ml Grey')).closest('tr');
     expect(within(row).getByText('Yes')).toBeInTheDocument();
-    expect(within(row).getByText('Delivered')).toBeInTheDocument();
+    expect(within(screen.getByRole('rowgroup', { name: 'Order #2' })).getByText('Delivered')).toBeInTheDocument();
     expect(list).toHaveBeenLastCalledWith(true);
 
     await user.click(screen.getByRole('button', { name: 'All' }));
-    expect(await screen.findAllByRole('row')).toHaveLength(3); // header + 2
+    await screen.findByText('Zassenhaus Manaos Hand Grinder');
+    expect(screen.getAllByRole('row')).toHaveLength(5); // header + 2 orders, each with its own row and 1 product
     expect(list).toHaveBeenLastCalledWith(undefined);
   });
 
@@ -87,6 +93,20 @@ describe('DeliveriesPage order status buttons', () => {
     expect(await screen.findByRole('button', { name: 'Mark in transit: order #5' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mark delivered: order #3' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /order #2/ })).not.toBeInTheDocument();
+  });
+
+  it('groups the rows of one order under it, with one button for the whole order', async () => {
+    const second = { ...open, id: 9, productId: 41, productName: 'Hario V60 Dripper', quantity: 1, totalPrice: 650 };
+    vi.spyOn(adminApi, 'deliveries').mockResolvedValue({ deliveries: [open, processing, second] });
+    render(<DeliveriesPage />);
+    const order = await screen.findByRole('rowgroup', { name: 'Order #3' });
+    expect(within(order).getByText('Zassenhaus Manaos Hand Grinder')).toBeInTheDocument();
+    expect(within(order).getByText('Hario V60 Dripper')).toBeInTheDocument();
+    expect(within(order).getByText('2 products')).toBeInTheDocument();
+    expect(within(order).getAllByRole('button')).toHaveLength(1);
+    // The orders keep the order the API sent them in.
+    const names = screen.getAllByRole('rowgroup', { name: /^Order #/ }).map((group) => group.getAttribute('aria-label'));
+    expect(names).toEqual(['Order #3', 'Order #5']);
   });
 
   it('moves the whole order and reloads the list', async () => {
