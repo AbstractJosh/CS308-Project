@@ -48,7 +48,7 @@ const item = {
   unitPrice: '1299.90',
   userId: 7,
   orderStatus: 'DELIVERED',
-  deliveredAt: new Date(NOW.getTime() - 5 * DAY),
+  orderedAt: new Date(NOW.getTime() - 10 * DAY),
 };
 
 const refundRow = {
@@ -114,7 +114,7 @@ describe('createRefund', () => {
   });
 
   it('answers 400 when the order is not delivered', async () => {
-    fake.answers = { 'order_items as oi': [{ ...item, orderStatus: 'IN_TRANSIT', deliveredAt: null }] };
+    fake.answers = { 'order_items as oi': [{ ...item, orderStatus: 'IN_TRANSIT' }] };
     await expect(refundService.createRefund(7, { orderItemId: 41 })).rejects.toMatchObject({
       status: 400,
       message: 'This order is IN_TRANSIT, so it cannot be refunded yet. Only delivered products can be returned',
@@ -122,10 +122,10 @@ describe('createRefund', () => {
   });
 
   it('answers 400 after the 30 days', async () => {
-    fake.answers = { 'order_items as oi': [{ ...item, deliveredAt: new Date(NOW.getTime() - 31 * DAY) }] };
+    fake.answers = { 'order_items as oi': [{ ...item, orderedAt: new Date(NOW.getTime() - 31 * DAY) }] };
     await expect(refundService.createRefund(7, { orderItemId: 41 })).rejects.toMatchObject({
       status: 400,
-      message: 'Refunds are only possible within 30 days of delivery',
+      message: 'Refunds are only possible within 30 days of purchase',
     });
   });
 

@@ -11,18 +11,18 @@ import {
 import { refundCreateSchema } from '../../src/utils/validators.js';
 
 const DAY = 24 * 60 * 60 * 1000;
-const deliveredAt = new Date('2026-12-01T12:00:00.000Z');
-const daysAfterDelivery = (days) => new Date(deliveredAt.getTime() + days * DAY);
-const delivered = { orderStatus: 'DELIVERED', deliveredAt, quantity: 2 };
+const orderedAt = new Date('2026-12-01T12:00:00.000Z');
+const daysAfterPurchase = (days) => new Date(orderedAt.getTime() + days * DAY);
+const delivered = { orderStatus: 'DELIVERED', orderedAt, quantity: 2 };
 
 describe('refundDeadline', () => {
-  it('is 30 days after delivery', () => {
+  it('is 30 days after the purchase', () => {
     expect(REFUND_WINDOW_DAYS).toBe(30);
-    expect(refundDeadline(deliveredAt)).toEqual(new Date('2026-12-31T12:00:00.000Z'));
+    expect(refundDeadline(orderedAt)).toEqual(new Date('2026-12-31T12:00:00.000Z'));
     expect(refundDeadline('2026-12-01T12:00:00.000Z')).toEqual(new Date('2026-12-31T12:00:00.000Z'));
   });
 
-  it('is null when the order has no delivery time', () => {
+  it('is null when the purchase time is missing', () => {
     expect(refundDeadline(null)).toBeNull();
     expect(refundDeadline(undefined)).toBeNull();
     expect(refundDeadline('not a date')).toBeNull();
@@ -39,26 +39,26 @@ describe('refundAmount', () => {
 
 describe('refundProblem', () => {
   it('allows a delivered item inside the 30 days, up to the last moment', () => {
-    expect(refundProblem(delivered, 1, daysAfterDelivery(1))).toBeNull();
-    expect(refundProblem(delivered, 2, daysAfterDelivery(30))).toBeNull();
+    expect(refundProblem(delivered, 1, daysAfterPurchase(1))).toBeNull();
+    expect(refundProblem(delivered, 2, daysAfterPurchase(30))).toBeNull();
   });
 
   it('refuses an order that is not delivered yet, naming its status', () => {
     for (const orderStatus of ['PROCESSING', 'IN_TRANSIT', 'CANCELLED']) {
-      expect(refundProblem({ ...delivered, orderStatus }, 1, daysAfterDelivery(1))).toBe(
+      expect(refundProblem({ ...delivered, orderStatus }, 1, daysAfterPurchase(1))).toBe(
         `This order is ${orderStatus}, so it cannot be refunded yet. Only delivered products can be returned`,
       );
     }
   });
 
-  it('refuses after the 30 days and when the delivery time is missing', () => {
-    const tooLate = 'Refunds are only possible within 30 days of delivery';
-    expect(refundProblem(delivered, 1, new Date(daysAfterDelivery(30).getTime() + 1))).toBe(tooLate);
-    expect(refundProblem({ ...delivered, deliveredAt: null }, 1, daysAfterDelivery(1))).toBe(tooLate);
+  it('refuses after the 30 days and when the purchase time is missing', () => {
+    const tooLate = 'Refunds are only possible within 30 days of purchase';
+    expect(refundProblem(delivered, 1, new Date(daysAfterPurchase(30).getTime() + 1))).toBe(tooLate);
+    expect(refundProblem({ ...delivered, orderedAt: null }, 1, daysAfterPurchase(1))).toBe(tooLate);
   });
 
   it('refuses more units than were bought', () => {
-    expect(refundProblem(delivered, 3, daysAfterDelivery(1))).toBe('You bought only 2 of this product');
+    expect(refundProblem(delivered, 3, daysAfterPurchase(1))).toBe('You bought only 2 of this product');
   });
 });
 

@@ -1,6 +1,6 @@
 // Sprint 4 (Luis, SCRUM-116): a customer asks for a refund (req 16, handbook 7.5, 7.7).
 // - Only for an item of the customer's own order, and only when that order is DELIVERED.
-// - Only within 30 days of delivery (orders.delivered_at).
+// - Only within 30 days of purchase (orders.created_at), handbook 7.5.
 // - One request per order item (409 for a second one); it starts PENDING.
 // Nothing else changes here: stock, money and the email come when a sales manager
 // approves the request (SCRUM-117).
@@ -38,7 +38,7 @@ export async function createRefund(userId, { orderItemId, quantity }) {
       'oi.unit_price',
       'o.user_id',
       'o.status as order_status',
-      'o.delivered_at',
+      'o.created_at as ordered_at',
     );
   // Someone else's item is answered like a missing one, so ids of other orders stay hidden.
   if (!item || item.userId !== userId) throw notFound('Order item not found');

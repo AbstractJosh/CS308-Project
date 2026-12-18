@@ -59,7 +59,7 @@ describe('POST /api/refunds', () => {
 
   it('passes the rule errors of the service through', async () => {
     const cases = [
-      [badRequest('Refunds are only possible within 30 days of delivery'), 400],
+      [badRequest('Refunds are only possible within 30 days of purchase'), 400],
       [notFound('Order item not found'), 404],
       [conflict('A refund was already requested for this product'), 409],
     ];
