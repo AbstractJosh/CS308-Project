@@ -118,10 +118,11 @@ function fakeKnex() {
 }
 
 describe('seed()', () => {
-  it('empties the order, review, cart and wishlist tables before the catalog, then inserts categories, products and users', async () => {
+  it('empties the refund, order, review, cart and wishlist tables before the catalog, then inserts categories, products and users', async () => {
     const { knex, calls } = fakeKnex();
     await seed(knex);
     expect(calls.map((c) => `${c.op} ${c.table}`)).toEqual([
+      'del refund_requests',
       'del reviews',
       'del invoices',
       'del payments',

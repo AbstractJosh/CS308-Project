@@ -47,6 +47,11 @@ import * as reviewsController from '../controllers/reviews.controller.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { commentDecisionSchema, commentListQuerySchema, reviewCreateSchema } from '../utils/validators.js';
 
+// ----- imports: REFUNDS (Luis) -----
+// Uses requireAuth and validate from the AUTH block and requireRole from the ADMIN block.
+import * as refundsController from '../controllers/refunds.controller.js';
+import { refundCreateSchema } from '../utils/validators.js';
+
 // ----- imports: INVOICES (Murat) -----
 // Uses requireAuth and validate from the AUTH block and idParamSchema from the CATALOG block.
 import * as invoicesController from '../controllers/invoices.controller.js';
@@ -164,6 +169,14 @@ router.patch(
   validate(commentDecisionSchema),
   reviewsController.adminDecide,
 );
+
+// ===== REFUNDS (Luis) =====
+// Sprint 4, SCRUM-116, req 16 (handbook 7.5, 7.7, 8.4). Contract in docs/API.md.
+// A customer asks for a refund of a delivered item within 30 days of delivery: 201 PENDING;
+// 400 not delivered / too late / too many, 404 not their item, 409 already requested.
+router.post('/refunds', requireAuth, requireRole('CUSTOMER'), validate(refundCreateSchema), refundsController.create);
+// The customer's own refund requests, newest first.
+router.get('/refunds', requireAuth, requireRole('CUSTOMER'), refundsController.listMine);
 
 // ===== INVOICES (Murat) =====
 // The invoice PDF: the order's customer, product managers and sales managers only (SCRUM-49, req 4).
