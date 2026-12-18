@@ -273,4 +273,10 @@
   .home-hero-text {
     padding: 24px;
   }
+
+  /* On a phone the box fills the bottom, so the pause button moves under the bar. */
+  .home-hero-pause {
+    top: calc(var(--header-height) + 8px);
+    bottom: auto;
+  }
 }

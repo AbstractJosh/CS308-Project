@@ -53,7 +53,7 @@
   --speed: 0.3s;
   --speed-slow: 0.6s;
   --shadow-card: 0 14px 34px -18px rgba(20, 16, 13, 0.35);
-  --shadow-glass: 0 14px 34px -18px rgba(20, 16, 13, 0.35);
+  --shadow-glass: 0 10px 24px -16px rgba(20, 16, 13, 0.28);
 }
 
 @media (max-width: 768px) {
@@ -307,7 +307,7 @@ td {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-photo);
-  background: linear-gradient(135deg, #fff, #eeece9);
+  background: var(--paper);
 }
 
 .photo-panel img {

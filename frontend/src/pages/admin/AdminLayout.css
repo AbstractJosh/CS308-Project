@@ -24,8 +24,8 @@
   padding: 10px 14px;
   border-radius: var(--radius-input);
   color: var(--soft);
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-size: 14px;
+  letter-spacing: 0;
   text-decoration: none;
 }
 
