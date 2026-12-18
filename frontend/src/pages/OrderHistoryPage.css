@@ -2,6 +2,23 @@
   margin-bottom: 32px;
 }
 
+.order-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.order-filters .chip {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.order-filters .chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .order-list {
   display: flex;
   flex-direction: column;

@@ -128,3 +128,65 @@ describe('OrderHistoryPage cancel button', () => {
     expect(within(row).getByText('Processing')).toBeInTheDocument();
   });
 });
+
+describe('OrderHistoryPage status filter', () => {
+  beforeEach(() => {
+    vi.spyOn(ordersApi, 'list').mockImplementation(() => fakeOrdersApi.list());
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  async function filters() {
+    return within(await screen.findByRole('group', { name: 'Filter orders by status' }));
+  }
+
+  function orderHrefs() {
+    return screen.getAllByRole('link', { name: /Order #/ }).map((row) => row.getAttribute('href'));
+  }
+
+  it('shows the five filter buttons with All pressed at the start', async () => {
+    renderAt('/orders');
+    const buttons = (await filters()).getAllByRole('button');
+    expect(buttons.map((button) => button.textContent)).toEqual(['All', 'Processing', 'In transit', 'Delivered', 'Cancelled']);
+    expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false', 'false']);
+  });
+
+  it('Delivered shows only the delivered orders', async () => {
+    const user = userEvent.setup();
+    renderAt('/orders');
+    const group = await filters();
+    await user.click(group.getByRole('button', { name: 'Delivered' }));
+    expect(orderHrefs()).toEqual(['/orders/14', '/orders/9']);
+    expect(group.getByRole('button', { name: 'Delivered' })).toHaveAttribute('aria-pressed', 'true');
+    expect(group.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('Processing and In transit show only their own orders', async () => {
+    const user = userEvent.setup();
+    renderAt('/orders');
+    const group = await filters();
+    await user.click(group.getByRole('button', { name: 'Processing' }));
+    expect(orderHrefs()).toEqual(['/orders/21']);
+    await user.click(group.getByRole('button', { name: 'In transit' }));
+    expect(orderHrefs()).toEqual(['/orders/17']);
+  });
+
+  it('shows a message when no order has the status and goes back to all', async () => {
+    const user = userEvent.setup();
+    renderAt('/orders');
+    const group = await filters();
+    await user.click(group.getByRole('button', { name: 'Cancelled' }));
+    expect(screen.getByText('No orders with this status')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Order #/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show all orders' }));
+    expect(orderHrefs()).toEqual(['/orders/21', '/orders/17', '/orders/14', '/orders/9']);
+    expect(group.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('shows no filter buttons when there are no orders', async () => {
+    vi.spyOn(ordersApi, 'list').mockResolvedValueOnce({ orders: [] });
+    renderAt('/orders');
+    expect(await screen.findByText('No orders yet')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Filter orders by status' })).not.toBeInTheDocument();
+  });
+});

@@ -8,6 +8,14 @@ import { ordersApi } from '../api/endpoints.js';
 import { useToast } from '../context/ToastContext.jsx';
 import './OrderHistoryPage.css';
 
+const FILTERS = [
+  { value: 'ALL', label: 'All' },
+  { value: 'PROCESSING', label: 'Processing' },
+  { value: 'IN_TRANSIT', label: 'In transit' },
+  { value: 'DELIVERED', label: 'Delivered' },
+  { value: 'CANCELLED', label: 'Cancelled' },
+];
+
 function PageMessage({ title, text, children }) {
   return (
     <div className="section empty-state">
@@ -29,6 +37,7 @@ export default function OrderHistoryPage() {
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const [filter, setFilter] = useState('ALL');
   const { notify } = useToast();
   // SCRUM-82 (Ulukan): the order asking "Cancel this order?" and whether that cancel is being sent.
   const [confirmId, setConfirmId] = useState(null);
@@ -68,6 +77,8 @@ export default function OrderHistoryPage() {
     };
   }, [attempt]);
 
+  const shown = filter === 'ALL' ? orders : orders.filter((order) => order.status === filter);
+
   return (
     <section className="section">
       <div className="container">
@@ -97,8 +108,32 @@ export default function OrderHistoryPage() {
         )}
 
         {status === 'ready' && orders.length > 0 && (
+          <div className="order-filters" role="group" aria-label="Filter orders by status">
+            {FILTERS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className={filter === option.value ? 'chip chip-active' : 'chip'}
+                aria-pressed={filter === option.value}
+                onClick={() => setFilter(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {status === 'ready' && orders.length > 0 && shown.length === 0 && (
+          <PageMessage title="No orders with this status" text="Pick another status to see your other orders.">
+            <button type="button" className="btn btn-secondary" onClick={() => setFilter('ALL')}>
+              Show all orders
+            </button>
+          </PageMessage>
+        )}
+
+        {status === 'ready' && shown.length > 0 && (
           <ul className="order-list">
-            {orders.map((order) => (
+            {shown.map((order) => (
               <li key={order.id}>
                 <Link to={`/orders/${order.id}`} className="order-row">
                   <div className="order-row-main">
