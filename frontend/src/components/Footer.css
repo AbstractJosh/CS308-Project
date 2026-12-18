@@ -1,56 +1,74 @@
 .site-footer {
-  background: var(--surface);
+  margin-top: var(--section-gap);
+  padding-top: 56px;
   border-top: 1px solid var(--line);
 }
 
-.site-footer-inner.container {
+.site-footer-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 32px;
+  font-size: 15px;
+}
+
+.site-footer-title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.site-footer-link {
+  display: block;
+  padding: 5px 0;
+  color: var(--soft);
+}
+
+.site-footer-link:hover {
+  color: var(--ink);
+}
+
+.site-footer-base {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 24px;
-  padding-top: 32px;
-  padding-bottom: 32px;
+  gap: 8px 24px;
+  margin-top: 48px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--soft);
 }
 
-.site-footer-logo {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 2px;
+/* A short video band with the wordmark closes every page. */
+.site-footer-band {
+  position: relative;
+  height: 280px;
+  margin-top: 40px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--black);
 }
 
-.site-footer-logo:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  box-shadow: none;
+.site-footer-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.site-footer-name {
-  font-family: var(--font-serif);
-  font-size: 22px;
-  letter-spacing: 0.2em;
-  line-height: 1;
-  color: var(--text);
+.site-footer-band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 16, 13, 0.45);
 }
 
-.site-footer-tagline {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--accent);
-}
-
-.site-footer-note {
-  margin: 0;
-  text-align: right;
-  text-wrap: pretty;
-}
-
-@media (max-width: 768px) {
-  .site-footer-inner.container {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .site-footer-note {
-    text-align: left;
-  }
+.site-footer-wordmark {
+  position: relative;
+  z-index: 1;
+  font: 300 clamp(28px, 3.4vw, 44px) / 1 var(--font-display);
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.88);
 }

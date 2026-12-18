@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import ProductReviews from '../src/components/ProductReviews.jsx';
@@ -173,7 +173,7 @@ describe('Wishlist edge states', () => {
     vi.spyOn(wishlistApi, 'list').mockRejectedValue(apiError(500, 'Request failed (500)'));
     renderInApp(<WishlistButton product={machine} />);
     const heart = await screen.findByRole('button', { name: 'Save to wishlist', pressed: false });
-    expect(heart).toBeEnabled();
+    await waitFor(() => expect(heart).toBeEnabled()); // enabled once the failed load settles
     expect(screen.queryByRole('link', { name: 'View wishlist' })).not.toBeInTheDocument();
   });
 

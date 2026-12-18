@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { homeFor } from '../utils/roleHome.js';
 import { onWishlistChanged } from '../utils/wishlistEvents.js';
+import GlassPane from './GlassPane.jsx';
 import './Header.css';
 
 const ICON_PROPS = { size: 20, strokeWidth: 1.5 };
@@ -64,90 +65,91 @@ export default function Header() {
 
   return (
     <header className="site-header">
-      <div className="container site-header-inner">
-        <Link to="/" className="site-logo" onClick={closeMenu}>
-          <span className="site-logo-name">CREMA &amp; CO.</span>
-          <span className="site-logo-tagline">COFFEE · MACHINES · CARE</span>
-        </Link>
-
-        <nav className={`site-nav${menuOpen ? ' site-nav-open' : ''}`} aria-label="Main">
-          <NavLink to="/" end className="site-nav-link" onClick={closeMenu}>
-            Home
-          </NavLink>
-          <NavLink to="/shop" className="site-nav-link" onClick={closeMenu}>
-            Shop
-          </NavLink>
-          {isCustomer && (
-            <NavLink to="/orders" className="site-nav-link" onClick={closeMenu}>
-              Orders
-            </NavLink>
-          )}
-          {isCustomer && (
-            <NavLink to="/wishlist" className="site-nav-link site-nav-wishlist" onClick={closeMenu}>
-              Wishlist
-            </NavLink>
-          )}
-          {isStaff && (
-            <NavLink
-              to={homeFor(user.role)}
-              className={({ isActive }) => `site-nav-link${isActive || inAdmin ? ' active' : ''}`}
-              onClick={closeMenu}
-            >
-              {staffLabel}
-            </NavLink>
-          )}
-        </nav>
-
-        <div className="site-actions">
-          <button
-            type="button"
-            className="site-icon-button"
-            aria-label="Search"
-            aria-expanded={searchOpen}
-            onClick={() => setSearchOpen((open) => !open)}
-          >
-            <Search {...ICON_PROPS} />
-          </button>
-          <Link to={user ? '/profile' : '/login'} className="site-icon-button" aria-label="Account" onClick={closeMenu}>
-            <User {...ICON_PROPS} />
+      <GlassPane radius={999} className="site-bar">
+        <div className="site-header-inner">
+          <Link to="/" className="site-logo" onClick={closeMenu}>
+            Crema &amp; Co.
           </Link>
-          {isCustomer && (
-            <Link
-              to="/wishlist"
-              className="site-icon-button site-wishlist-button"
-              aria-label="Wishlist"
-              onClick={closeMenu}
+
+          <nav className={`site-nav${menuOpen ? ' site-nav-open' : ''}`} aria-label="Main">
+            <NavLink to="/" end className="site-nav-link" onClick={closeMenu}>
+              Home
+            </NavLink>
+            <NavLink to="/shop" className="site-nav-link" onClick={closeMenu}>
+              Shop
+            </NavLink>
+            {isCustomer && (
+              <NavLink to="/orders" className="site-nav-link" onClick={closeMenu}>
+                Orders
+              </NavLink>
+            )}
+            {isCustomer && (
+              <NavLink to="/wishlist" className="site-nav-link site-nav-wishlist" onClick={closeMenu}>
+                Wishlist
+              </NavLink>
+            )}
+            {isStaff && (
+              <NavLink
+                to={homeFor(user.role)}
+                className={({ isActive }) => `site-nav-link${isActive || inAdmin ? ' active' : ''}`}
+                onClick={closeMenu}
+              >
+                {staffLabel}
+              </NavLink>
+            )}
+          </nav>
+
+          <div className="site-actions">
+            <button
+              type="button"
+              className="site-icon-button"
+              aria-label="Search"
+              aria-expanded={searchOpen}
+              onClick={() => setSearchOpen((open) => !open)}
             >
-              <Heart {...ICON_PROPS} />
-              {wishlistCount > 0 && (
-                <span className="site-wishlist-count" aria-hidden="true" data-testid="wishlist-count">
-                  {wishlistCount > 99 ? '99+' : wishlistCount}
-                </span>
-              )}
+              <Search {...ICON_PROPS} />
+            </button>
+            <Link to={user ? '/profile' : '/login'} className="site-icon-button" aria-label="Account" onClick={closeMenu}>
+              <User {...ICON_PROPS} />
             </Link>
-          )}
-          {!isStaff && (
-            <Link to="/cart" className="site-icon-button site-cart-button" aria-label="Cart" onClick={closeMenu}>
-              <ShoppingCart {...ICON_PROPS} />
-              {/* SCRUM-71: number of units in the cart (handbook 9.6) */}
-              {cart.itemCount > 0 && (
-                <span className="site-cart-count" aria-hidden="true" data-testid="cart-count">
-                  {cart.itemCount > 99 ? '99+' : cart.itemCount}
-                </span>
-              )}
-            </Link>
-          )}
-          <button
-            type="button"
-            className="site-icon-button site-menu-button"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X {...ICON_PROPS} /> : <Menu {...ICON_PROPS} />}
-          </button>
+            {isCustomer && (
+              <Link
+                to="/wishlist"
+                className="site-icon-button site-wishlist-button"
+                aria-label="Wishlist"
+                onClick={closeMenu}
+              >
+                <Heart {...ICON_PROPS} />
+                {wishlistCount > 0 && (
+                  <span className="site-wishlist-count" aria-hidden="true" data-testid="wishlist-count">
+                    {wishlistCount > 99 ? '99+' : wishlistCount}
+                  </span>
+                )}
+              </Link>
+            )}
+            {!isStaff && (
+              <Link to="/cart" className="site-icon-button site-cart-button" aria-label="Cart" onClick={closeMenu}>
+                <ShoppingCart {...ICON_PROPS} />
+                {/* SCRUM-71: number of units in the cart (handbook 9.6) */}
+                {cart.itemCount > 0 && (
+                  <span className="site-cart-count" aria-hidden="true" data-testid="cart-count">
+                    {cart.itemCount > 99 ? '99+' : cart.itemCount}
+                  </span>
+                )}
+              </Link>
+            )}
+            <button
+              type="button"
+              className="site-icon-button site-menu-button"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X {...ICON_PROPS} /> : <Menu {...ICON_PROPS} />}
+            </button>
+          </div>
         </div>
-      </div>
+      </GlassPane>
 
       {searchOpen && (
         <div className="site-search">
