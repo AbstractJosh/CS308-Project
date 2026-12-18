@@ -17,7 +17,7 @@ export const ADMIN_MENU = {
     { path: 'products', label: 'Products', sprint: 3 },
     { path: 'stock', label: 'Stock', sprint: 3 },
     { path: 'comments', label: 'Comments', sprint: 3 },
-    { path: 'invoices', label: 'Invoices', sprint: 3 },
+    { path: 'invoices', label: 'Invoices', sprint: 4 },
   ],
   SALES_MANAGER: [
     { path: 'pricing', label: 'Pricing', sprint: 4 },
