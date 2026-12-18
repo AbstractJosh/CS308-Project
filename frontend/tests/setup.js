@@ -18,6 +18,10 @@ for (const name of ['localStorage', 'sessionStorage']) {
 
 window.scrollTo = () => {};
 
+// jsdom cannot play media: the home page and footer videos get a play that resolves and a no-op pause.
+HTMLMediaElement.prototype.play = () => Promise.resolve();
+HTMLMediaElement.prototype.pause = () => {};
+
 // Runs after every frontend test.
 afterEach(() => {
   cleanup();
