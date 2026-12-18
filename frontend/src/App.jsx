@@ -45,6 +45,9 @@ import SupportHome from './pages/admin/SupportHome.jsx';
 // ----- imports: CHAT (SCRUM-128: live support chat in the corner of every page) -----
 import SupportChat from './components/SupportChat.jsx';
 
+// ----- imports: DESIGN LAB (Neslihan, SCRUM-136) -----
+import LabPage, { LabNotFoundPage, LabSpinPage } from './pages/LabPage.jsx';
+
 export default function App() {
   return (
     <>
@@ -137,6 +140,10 @@ export default function App() {
               </RoleRoute>
             }
           />
+          {/* ===== DESIGN LAB (SCRUM-136): not linked from the menu ===== */}
+          <Route path="/lab" element={<LabPage />} />
+          <Route path="/lab/404" element={<LabNotFoundPage />} />
+          <Route path="/lab/spin" element={<LabSpinPage />} />
 
           {/* Keep this one last */}
           <Route path="*" element={<NotFoundPage />} />
