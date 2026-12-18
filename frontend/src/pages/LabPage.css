@@ -368,178 +368,12 @@ body.lab-mode .app-main {
   background: rgba(255, 255, 255, 0.55);
 }
 
-/* ---------- hero ---------- */
+/* ---------- 404 draft, and the home page story chapters ----------
+   A chapter is built exactly like the 404, so both use the same rules:
+   lab-chapter = lab-lost, lab-chapter-number = lab-lost-code, and so on. */
 
-.lab-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: center;
-  gap: 24px;
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 96px 32px 24px;
-  min-height: min(100svh, 880px);
-}
-
-.lab-hero h1 {
-  margin: 0 0 24px;
-  font-size: clamp(44px, 6vw, 86px);
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  max-width: 9ch;
-}
-
-.lab-hero-copy p {
-  max-width: 38ch;
-  margin: 0 0 36px;
-  font-size: 18px;
-  line-height: 1.5;
-  color: var(--ink-soft);
-}
-
-.lab-hero-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.lab-hero-art {
-  position: relative;
-  height: min(86svh, 780px);
-  min-height: 420px;
-  margin-top: -96px; /* the scene runs up under the glass header */
-}
-
-.lab-hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  margin: 0;
-  text-align: center;
-  font-size: 13px;
-  color: var(--steel);
-  pointer-events: none;
-}
-
-/* ---------- popular products on a pool of crema ---------- */
-
-.lab-popular {
-  position: relative;
-  isolation: isolate;
-  margin-top: 48px;
-  overflow: hidden;
-}
-
-.lab-pool {
-  z-index: -2;
-}
-
-/* soften the crema so the glass and the text on it stay readable */
-.lab-popular::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  /* milk in the coffee: the crema shows as a soft latte marble, fading into the page */
-  background: linear-gradient(180deg, #f6f4f1 0%, rgba(246, 244, 241, 0.62) 26%, rgba(246, 244, 241, 0.5) 70%, #f6f4f1 100%);
-  pointer-events: none;
-}
-
-.lab-popular-inner {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 96px 32px 128px;
-}
-
-.lab-section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 32px;
-}
-
-.lab-section-head h2 {
-  margin: 0;
-  font-size: clamp(28px, 3vw, 40px);
-  font-weight: 500;
-  letter-spacing: -0.025em;
-}
-
-.lab-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.lab-tile.glass {
-  display: flex;
-  flex-direction: column;
-  padding: 12px 12px 20px;
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.22);
-  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.2s;
-}
-
-.lab-tile.glass:hover {
-  transform: translateY(-4px);
-  background: rgba(255, 255, 255, 0.32);
-}
-
-/* the photos have white backgrounds, so they sit on their own white tile inside the glass */
-.lab-tile-photo {
-  display: block;
-  margin-bottom: 16px;
-  border-radius: 18px;
-  background: #fff;
-  overflow: hidden;
-}
-
-.lab-tile-photo img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: contain;
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.lab-tile:hover .lab-tile-photo img {
-  transform: scale(1.05);
-}
-
-.lab-tile-name {
-  padding: 0 8px;
-  font-weight: 500;
-  font-size: 15px;
-  line-height: 1.3;
-  color: var(--ink);
-}
-
-.lab-tile-meta {
-  padding: 2px 8px 0;
-  font-size: 13px;
-  color: rgba(34, 27, 22, 0.72);
-}
-
-.lab-tile-price {
-  margin-top: auto;
-  padding: 14px 8px 0;
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.lab-note {
-  margin: 0 0 12px;
-  font-size: 13px;
-  color: var(--steel);
-}
-
-/* ---------- 404 draft ---------- */
-
-.lab-lost {
+.lab-lost,
+.lab-chapter {
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   display: grid;
   /* one composition: the portafilter leans into the number instead of sitting in its own column */
@@ -558,7 +392,8 @@ body.lab-mode .app-main {
   transform: translateX(-4%);
 }
 
-.lab-lost-copy {
+.lab-lost-copy,
+.lab-chapter-copy {
   --code-size: clamp(130px, 16vw, 250px);
   position: relative;
   z-index: 1;
@@ -567,7 +402,8 @@ body.lab-mode .app-main {
 
 /* thin and wide, with a brushed-steel gradient taken from the portafilter, so it feels
    machined rather than printed; light weight is what makes it look expensive */
-.lab .lab-lost-code {
+.lab .lab-lost-code,
+.lab .lab-chapter-number {
   margin: 0;
   /* a round, geometric face only for this number: wide open digits read at a glance */
   font-family: 'Outfit', 'Instrument Sans', system-ui, sans-serif;
@@ -585,7 +421,8 @@ body.lab-mode .app-main {
 
 /* liquid glass: mostly clear, so the number stays visible and bends at the edges;
    a light rim that is brightest on the top left, where the light comes from */
-.lab-lost-card.glass {
+.lab-lost-card.glass,
+.lab-chapter-card.glass {
   position: relative;
   margin: calc(var(--code-size) * -0.2) auto 0;
   max-width: 440px;
@@ -601,13 +438,15 @@ body.lab-mode .app-main {
     0 24px 48px -28px rgba(34, 27, 22, 0.3);
 }
 
-.lab-lost-card.glass-refract {
+.lab-lost-card.glass-refract,
+.lab-chapter-card.glass-refract {
   -webkit-backdrop-filter: var(--glass-filter) blur(5px) saturate(160%);
   backdrop-filter: var(--glass-filter) blur(5px) saturate(160%);
 }
 
 /* the rim: a 1px border painted with a gradient, bright top-left fading to nothing */
-.lab-lost-card.glass::after {
+.lab-lost-card.glass::after,
+.lab-chapter-card.glass::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -638,7 +477,8 @@ body.lab-mode .app-main {
   background: linear-gradient(180deg, rgba(110, 103, 98, 0.88), rgba(50, 43, 38, 0.94));
 }
 
-.lab-lost-script {
+.lab-lost-script,
+.lab .lab-chapter-title {
   margin: 0 0 8px;
   font-family: var(--mono);
   font-size: 16px;
@@ -646,11 +486,68 @@ body.lab-mode .app-main {
   color: var(--ink);
 }
 
-.lab-lost-note {
+.lab-lost-note,
+.lab-chapter-text {
   margin: 0 0 24px;
   font-size: 16px;
   line-height: 1.5;
   color: var(--ink-soft);
+}
+
+/* the chapter title is a real heading (h1 or h2) but looks like the 404's mono line */
+.lab .lab-chapter-title {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* The chapter photo: a rounded frame that hides what is outside it, a thin steel-light
+   edge and a soft shadow. Inside, the photo drifts as the chapter scrolls past (--drift
+   goes from 0 to 1, set by useScrollDrift in LabPage.jsx): it zooms out slowly from 116%
+   to 108% and moves up by 8% of its height. It never gets smaller than 108%, so the
+   4% it moves either way never shows an empty edge. Without JavaScript or with reduced
+   motion --drift stays 0.5: the photo just sits still in the middle. */
+.lab-chapter-art {
+  --drift: 0.5;
+  position: relative;
+  height: min(64svh, 600px);
+  margin: 0 48px 0 0; /* room between the photo and the number */
+  overflow: hidden;
+  border-radius: 32px;
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1px var(--steel-light),
+    0 30px 60px -40px rgba(34, 27, 22, 0.35);
+}
+
+.lab-chapter-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translateY(calc((0.5 - var(--drift)) * 8%)) scale(calc(1.16 - var(--drift) * 0.08));
+  will-change: transform;
+}
+
+/* every other chapter: the photo on the right, the glass box on the left */
+.lab-chapter-flip .lab-chapter-art {
+  order: 2;
+  margin: 0 0 0 48px;
+}
+
+/* A chapter video: the footage is tall and narrow (400 x 720, so 5 : 9), shown at about
+   its real size so it stays sharp. It sits in the middle of its column, on black like
+   the footage, and does not drift (it moves by itself). */
+.lab-chapter-art.lab-chapter-video {
+  aspect-ratio: 5 / 9;
+  height: min(64svh, 600px);
+  margin: 0 auto;
+  background: var(--black);
+}
+
+.lab-chapter-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .visually-hidden {
@@ -698,25 +595,23 @@ body.lab-mode .app-main {
     justify-content: space-between;
   }
 
-  .lab-hero {
-    grid-template-columns: 1fr;
-    padding-top: 112px;
-  }
-
-  .lab-hero-art {
-    height: 62svh;
-    min-height: 360px;
-    margin: 0 -16px;
-  }
-
-  .lab-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .lab-lost {
+  .lab-lost,
+  .lab-chapter {
     grid-template-columns: 1fr;
     gap: 8px;
+  }
+
+  .lab-chapter-art,
+  .lab-chapter-flip .lab-chapter-art {
+    order: 0; /* on a phone the photo is always on top */
+    height: 32svh;
+    margin: 0 0 24px;
+  }
+
+  /* a tall video needs more height, or it gets very thin on a phone */
+  .lab-chapter-art.lab-chapter-video {
+    height: 52svh;
+    margin: 0 auto 24px;
   }
 
   .lab-lost-art {
@@ -724,14 +619,6 @@ body.lab-mode .app-main {
     width: 100%;
     margin-bottom: -6svh; /* keep the drawing close to the number on a phone too */
     transform: none;
-  }
-
-  .lab-section-head {
-    flex-wrap: wrap;
-  }
-
-  .lab-popular-inner {
-    padding: 64px 16px 96px;
   }
 }
 
@@ -748,10 +635,6 @@ body.lab-mode .app-main {
     animation: none;
   }
 
-  .lab-tile.glass,
-  .lab-tile.glass:hover,
-  .lab-tile-photo img,
-  .lab-tile:hover .lab-tile-photo img,
   .lab-button.glass:hover {
     transition: none;
     transform: none;

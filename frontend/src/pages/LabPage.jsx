@@ -1,13 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Search, ShoppingBag } from 'lucide-react';
-import CremaCanvas from '../components/CremaCanvas.jsx';
-import SteamCup from '../components/SteamCup.jsx';
 import AsciiPortafilter from '../components/AsciiPortafilter.jsx';
 import GlassBar from '../components/GlassBar.jsx';
-import { productsApi } from '../api/endpoints.js';
-import { formatPrice } from '../utils/format.js';
-import { productImage } from '../utils/images.js';
 import { useCart } from '../context/CartContext.jsx';
 import './LabPage.css';
 
@@ -24,12 +19,6 @@ const NAV = [
   { label: 'Coffee', to: '/shop/coffee' },
   { label: 'Accessories', to: '/shop/accessories' },
 ];
-
-const POPULAR_COUNT = 4;
-
-function byPopularity(first, second) {
-  return second.popularity - first.popularity || first.id - second.id;
-}
 
 // How far the pill reaches past a menu word on each side. Icons are already round
 // 40px buttons, so there the pill is exactly the icon's size and becomes a circle.
@@ -247,19 +236,6 @@ function LabHeader() {
   );
 }
 
-function ProductTile({ product }) {
-  return (
-    <GlassBar as={Link} to={`/products/${product.id}`} className="lab-tile" radius={28}>
-      <span className="lab-tile-photo">
-        <img src={productImage(product)} alt="" loading="lazy" />
-      </span>
-      <span className="lab-tile-name">{product.name}</span>
-      <span className="lab-tile-meta">{product.category.name}</span>
-      <span className="lab-tile-price">{formatPrice(product.price)}</span>
-    </GlassBar>
-  );
-}
-
 function GlassButton({ to, tone = 'clear', children }) {
   return (
     <GlassBar as={Link} to={to} className={`lab-button lab-button-${tone}`}>
@@ -268,73 +244,174 @@ function GlassButton({ to, tone = 'clear', children }) {
   );
 }
 
-export default function LabPage() {
-  const [products, setProducts] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [status, setStatus] = useState('loading');
+// The home page story: five chapters that follow the five shop sections, from the bean
+// to the cup. Most chapters play a short loop of Nes's own slow-motion footage (filmed
+// with a friend, cut from one iMovie export into frontend/public/videos/lab/). Chapter 03
+// has no moka pot shot yet, so it shows a STAND-IN product photo that drifts as you scroll.
+const CHAPTERS = [
+  {
+    number: '01',
+    title: 'It starts with a bean.',
+    text: 'Coffee grows as small red cherries on hillsides near the equator. Inside each one are two beans, roasted until they turn brown and smell like coffee.',
+    button: { to: '/shop/coffee', label: 'Shop coffee' },
+    video: { src: '/videos/lab/01-beans.mp4', poster: '/videos/lab/01-beans.jpg', alt: 'Roasted coffee beans falling in slow motion' },
+  },
+  {
+    number: '02',
+    title: 'Grind it fresh.',
+    text: 'Ground coffee loses most of its smell within minutes. A good grinder gives every cup the same even grind, just before you brew.',
+    button: { to: '/shop/grinders', label: 'Shop grinders' },
+    video: { src: '/videos/lab/02-grinder.mp4', poster: '/videos/lab/02-grinder.jpg', alt: 'Beans in a grinder, then freshly ground coffee' },
+  },
+  {
+    number: '03',
+    title: 'Brew it by hand.',
+    text: 'A moka pot or a French press needs no power, only hot water and a few minutes, and makes a full, honest cup.',
+    button: { to: '/shop/manual-brewers', label: 'Shop manual brewers' },
+    photo: { src: '/images/products/CRM-FP-5001/01.jpg', alt: 'A moka pot' },
+  },
+  {
+    number: '04',
+    title: 'Or pull a proper espresso.',
+    text: 'Nine bars of pressure, about 25 seconds, and a layer of crema on top. Every machine is set up and tested before it ships.',
+    button: { to: '/shop/coffee-machines', label: 'Shop coffee machines' },
+    video: { src: '/videos/lab/04-espresso.mp4', poster: '/videos/lab/04-espresso.jpg', alt: 'Espresso dripping from a portafilter' },
+  },
+  {
+    number: '05',
+    title: 'Serve it well.',
+    text: 'The right cup keeps it hot and shows off the crema, and the right tools keep your machine clean for years.',
+    button: { to: '/shop/accessories', label: 'Shop accessories' },
+    video: { src: '/videos/lab/05-cup.mp4', poster: '/videos/lab/05-cup.jpg', alt: 'Espresso poured into milk, then the foam of a latte' },
+  },
+];
 
+// Makes a photo drift while its chapter scrolls past: sets --drift on the element, from
+// 0 (it just came in at the bottom of the window) to 1 (it is leaving at the top).
+// The CSS turns that number into a slow zoom and a small parallax shift.
+// Only works while the element is on screen, and not at all with reduced motion.
+function useScrollDrift(ref) {
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let frame = 0;
+    let visible = false;
+
+    function update() {
+      frame = 0;
+      const box = element.getBoundingClientRect();
+      const progress = (window.innerHeight - box.top) / (window.innerHeight + box.height);
+      element.style.setProperty('--drift', Math.min(1, Math.max(0, progress)).toFixed(3));
+    }
+
+    // at most one update per screen refresh, however fast the scroll events come
+    function onScroll() {
+      if (visible && !frame) frame = requestAnimationFrame(update);
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      onScroll();
+    });
+    observer.observe(element);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [ref]);
+}
+
+// A chapter's video: a short silent loop that plays only while it is on screen.
+// With reduced motion it does not play at all: the poster (one still frame) stays.
+function ChapterVideo({ video }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      // play() can be refused by the browser (e.g. power saving); then the poster just stays
+      if (entry.isIntersecting) element.play().catch(() => {});
+      else element.pause();
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <figure className="lab-chapter-art lab-chapter-video">
+      <video ref={ref} src={video.src} poster={video.poster} aria-label={video.alt} muted loop playsInline preload="metadata" />
+    </figure>
+  );
+}
+
+function ChapterPhoto({ photo, eager }) {
+  const ref = useRef(null);
+  useScrollDrift(ref);
+  return (
+    <figure className="lab-chapter-art" ref={ref}>
+      {/* the first photo is on screen at once, the others load when they come close */}
+      <img src={photo.src} alt={photo.alt} loading={eager ? 'eager' : 'lazy'} />
+    </figure>
+  );
+}
+
+// One chapter, built like the 404: on one side the video (or photo), on the other a big
+// step number behind a glass box with the text and a button.
+// `flip` puts the video or photo on the right instead of the left.
+// `headingLevel` is 1 for the first chapter (it is the page's main heading), 2 after.
+function StoryChapter({ chapter, headingLevel = 2, flip = false }) {
+  const Heading = `h${headingLevel}`;
+  const titleId = `lab-chapter-${chapter.number}`;
+  return (
+    <section className={`lab-chapter ${flip ? 'lab-chapter-flip' : ''}`} aria-labelledby={titleId}>
+      {chapter.video ? (
+        <ChapterVideo video={chapter.video} />
+      ) : (
+        <ChapterPhoto photo={chapter.photo} eager={headingLevel === 1} />
+      )}
+      <div className="lab-chapter-copy">
+        {/* the number is decoration: the glass box below blurs and bends it, like the 404 */}
+        <p className="lab-chapter-number" aria-hidden="true">
+          {chapter.number}
+        </p>
+        <GlassBar className="lab-chapter-card" radius={24} strength={60}>
+          <Heading id={titleId} className="lab-chapter-title">
+            {chapter.title}
+          </Heading>
+          <p className="lab-chapter-text">{chapter.text}</p>
+          <GlassButton to={chapter.button.to} tone="steel">
+            {chapter.button.label}
+          </GlassButton>
+        </GlassBar>
+      </div>
+    </section>
+  );
+}
+
+// The lab home page: the story of a cup of coffee. The chapters take turns: animation
+// left in 01, 03 and 05, right in 02 and 04.
+export default function LabPage() {
   useEffect(() => {
     document.body.classList.add('lab-mode');
     return () => document.body.classList.remove('lab-mode');
   }, []);
 
-  useEffect(() => {
-    let stale = false;
-    productsApi
-      .list()
-      .then((data) => {
-        if (stale) return;
-        setTotal(data.products.length);
-        setProducts([...data.products].sort(byPopularity).slice(0, POPULAR_COUNT));
-        setStatus('ready');
-      })
-      .catch(() => {
-        if (!stale) setStatus('error');
-      });
-    return () => {
-      stale = true;
-    };
-  }, []);
-
   return (
     <div className="lab">
       <LabHeader />
-
-      <section className="lab-hero">
-        <div className="lab-hero-copy">
-          <h1>Espresso at home, done properly.</h1>
-          <p>
-            Machines, grinders and fresh coffee from the brands baristas use. Every machine is set up and
-            tested before it ships.
-          </p>
-          <div className="lab-hero-links">
-            <GlassButton to="/shop/espresso-machines" tone="dark">
-              Shop espresso machines
-            </GlassButton>
-            <GlassButton to="/shop/coffee">Browse coffee</GlassButton>
-          </div>
-        </div>
-        <div className="lab-hero-art">
-          <SteamCup />
-          <p className="lab-hint">Move through the steam, or click for another puff.</p>
-        </div>
-      </section>
-
-      <section className="lab-popular" aria-labelledby="lab-popular-title">
-        <CremaCanvas pool className="lab-pool" />
-        <div className="lab-popular-inner">
-          <div className="lab-section-head">
-            <h2 id="lab-popular-title">What people are buying</h2>
-            <GlassButton to="/shop">{total > 0 ? `See all ${total} products` : 'See all products'}</GlassButton>
-          </div>
-          {status === 'error' && <p className="lab-note">Products could not be loaded. Is the backend running?</p>}
-          <div className="lab-grid">
-            {products.map((product) => (
-              <ProductTile key={product.id} product={product} />
-            ))}
-          </div>
-        </div>
-      </section>
+      {CHAPTERS.map((chapter, index) => (
+        <StoryChapter
+          key={chapter.number}
+          chapter={chapter}
+          headingLevel={index === 0 ? 1 : 2}
+          flip={index % 2 === 1}
+        />
+      ))}
     </div>
   );
 }
