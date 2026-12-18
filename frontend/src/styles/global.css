@@ -1,64 +1,64 @@
 /*
-  Crema & Co. global styles (handbook 9.3 to 9.6).
-  Only the Scrum Master changes this file. Pages and components keep their own
-  styles in a CSS file next to them (ProductCard.css) and use the variables and
-  shared classes below:
+  Crema & Co. global styles: the porcelain and glass look (Crema prototype, docs/superpowers/specs/
+  2026-12-18-new-ui-design.md). Pages and components keep their own styles in a CSS file next to
+  them (ProductCard.css) and use the variables and shared classes below:
 
   Layout:  container, section, app-main, divider
-  Text:    eyebrow, muted, text-link (in headings, <em> is the italic gold word)
-  Buttons: btn + btn-primary | btn-secondary
+  Text:    eyebrow, muted, text-link
+  Buttons: btn + btn-primary | btn-secondary (+ btn-sm)
   Chips:   chip, chip-active
   Cards:   card, photo-panel
   Forms:   field, field-label, input (+ input-error), field-error
   Labels:  badge, status-pill + status-processing | status-in-transit |
            status-delivered | status-cancelled
-  States:  empty-state, toast (+ toast-success | toast-error)
+  States:  empty-state, toast (+ toast-success | toast-error), skeleton
+  Glass:   <GlassPane> (components/GlassPane.jsx), tinted with --glass-tint
 */
 
-/* ---------- 9.3 Colours ---------- */
+/* ---------- Colours: dark roast, porcelain and brushed steel ---------- */
 :root {
-  --bg: #150c0c;
-  --surface: #1e1311;
-  --surface-2: #34150f;
-  --accent: #d39858;
-  --accent-hover: #e2ae74;
-  --accent-dark: #85431e;
-  --champagne: #eaceaa;
-  --text: #f6eee4;
-  --muted: rgba(234, 206, 170, 0.6);
-  --line: rgba(234, 206, 170, 0.14);
-  --photo-bg: #f4ede4;
-  --success: #8db580;
-  --error: #e07a6a;
+  color-scheme: light;
+  --black: #14100d; /* main buttons, cart badge */
+  --ink: #221b16; /* all text */
+  --brown: #3a322c; /* focus rings, main button hover */
+  --iron: #4a4440; /* dark UI */
+  --porcelain: #f6f4f1; /* page background */
+  --paper: #ffffff; /* cards, photo tiles */
+  --steel-light: #c9ccd0; /* button and field borders, disabled */
+  --steel: #8c9197; /* divider lines, status dots, never text */
+  --soft: rgba(34, 27, 22, 0.62); /* small and quiet text: ink at 62% */
+  --line: rgba(34, 27, 22, 0.12); /* hairlines */
+  --success: #3f6b3a;
+  --error: #8a2b20;
 
-  /* 9.4 Typography */
-  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* Type: Instrument Sans for everything, Outfit Light for the big numbers */
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Outfit', var(--font-sans);
+  --font-code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  /* 9.5 Layout */
-  --content-width: 1200px;
-  --side-padding: 24px;
-  --section-gap: 96px;
-  --radius-card: 16px;
-  --radius-photo: 24px;
-  --radius-input: 12px;
+  /* Layout */
+  --content-width: 1180px;
+  --side-padding: max(4vw, 16px);
+  --section-gap: 72px;
+  --radius-card: 14px;
+  --radius-photo: 10px;
+  --radius-input: 10px;
   --radius-pill: 999px;
-  --header-height: 72px;
-  --focus-ring: 0 0 0 3px rgba(211, 152, 88, 0.25);
+  --header-height: 120px; /* space the floating glass bar takes at the top */
+  --focus-ring: 0 0 0 2px var(--porcelain), 0 0 0 4px var(--brown);
 
-  /* Motion (SCRUM-94 new look part 1) */
+  /* Motion and depth */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --speed-fast: 0.15s;
   --speed: 0.3s;
   --speed-slow: 0.6s;
-  --shadow-card: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
-  --glow-accent: 0 10px 30px -10px rgba(211, 152, 88, 0.55);
+  --shadow-card: 0 14px 34px -18px rgba(20, 16, 13, 0.35);
+  --shadow-glass: 0 14px 34px -18px rgba(20, 16, 13, 0.35);
 }
 
 @media (max-width: 768px) {
   :root {
-    --section-gap: 56px;
+    --section-gap: 48px;
   }
 }
 
@@ -75,12 +75,13 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--porcelain);
+  color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 img {
@@ -106,64 +107,61 @@ button {
 }
 
 :focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline: 2px solid var(--brown);
+  outline-offset: 3px;
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--steel-light);
+  color: var(--ink);
 }
 
-/* ---------- 9.4 Headings ---------- */
+/* ---------- Headings ---------- */
 h1,
 h2,
 h3 {
-  font-family: var(--font-serif);
-  color: var(--text);
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
   margin: 0 0 16px;
 }
 
 h1 {
-  font-size: 64px;
-  font-weight: 500;
-  line-height: 1.05;
+  font-size: clamp(32px, 4.4vw, 52px);
 }
 
 h2 {
-  font-size: 40px;
-  font-weight: 500;
-  line-height: 1.1;
+  font-size: clamp(24px, 2.6vw, 32px);
 }
 
 h3 {
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: 18px;
+  letter-spacing: -0.01em;
 }
 
-/* The one italic gold word or line: <h1>Better coffee, <em>starts at home.</em></h1> */
+/* Headings used to set one word in italic gold; the new look keeps them plain. */
 h1 em,
 h2 em,
 h3 em {
-  font-style: italic;
-  color: var(--accent);
+  font-style: normal;
+  color: inherit;
 }
 
 p {
   margin: 0 0 16px;
 }
 
-@media (max-width: 768px) {
-  h1 {
-    font-size: 40px;
-  }
-  h2 {
-    font-size: 30px;
-  }
+/* Prices and counts line up in columns. */
+.price,
+[class*='-price'],
+[class*='-total'],
+td {
+  font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 9.5 Layout ---------- */
+/* ---------- Layout ---------- */
 .container {
   width: 100%;
   max-width: var(--content-width);
@@ -176,7 +174,8 @@ p {
 }
 
 .app-main {
-  min-height: calc(100vh - var(--header-height));
+  min-height: 70vh;
+  padding-top: var(--header-height);
 }
 
 .divider {
@@ -187,120 +186,140 @@ p {
 
 /* ---------- Text helpers ---------- */
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
-  color: var(--accent);
-  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--soft);
+  margin: 0 0 8px;
 }
 
 .muted {
-  color: var(--muted);
-  font-size: 14px;
+  color: var(--soft);
+}
+
+.mono {
+  font-family: var(--font-code);
+  font-size: 0.92em;
 }
 
 .text-link {
-  color: var(--accent);
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .text-link:hover {
-  text-decoration: underline;
+  color: var(--brown);
 }
 
-/* ---------- 9.6 Buttons ---------- */
+/* ---------- Buttons ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 14px 28px;
-  border-radius: var(--radius-pill);
-  border: 1px solid transparent;
-  font-family: var(--font-sans);
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--radius-input);
   font-size: 15px;
-  font-weight: 600;
-  line-height: 1;
+  font-weight: 500;
   white-space: nowrap;
-  transition: background-color var(--speed-fast), border-color var(--speed-fast), color var(--speed-fast),
-    transform var(--speed) var(--ease-out), box-shadow var(--speed) var(--ease-out);
+  text-decoration: none;
+  transition: background var(--speed-fast), box-shadow var(--speed-fast), transform var(--speed-fast);
 }
 
 .btn-primary {
-  background: var(--accent);
-  color: var(--bg);
+  color: var(--porcelain);
+  background: linear-gradient(180deg, #5c5652, #3a3430);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 18px -10px rgba(20, 16, 13, 0.5);
 }
 
-.btn-primary:hover {
-  background: var(--accent-hover);
-}
-
-.btn-primary:active {
-  background: var(--accent-dark);
-  color: var(--text);
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #6e6762, #423b37);
 }
 
 .btn-secondary {
-  background: transparent;
-  border-color: var(--line);
-  color: var(--text);
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--steel-light);
 }
 
-.btn-secondary:hover {
-  border-color: var(--accent);
+.btn-secondary:hover:not(:disabled) {
+  background: #fbfaf8;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .btn:disabled,
 .btn[aria-disabled='true'] {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: not-allowed;
-  pointer-events: none;
 }
 
-/* ---------- Category chips ---------- */
+.btn-sm {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+/* ---------- Chips ---------- */
 .chip {
   display: inline-flex;
   align-items: center;
-  padding: 8px 18px;
-  border-radius: var(--radius-pill);
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
   border: 1px solid var(--line);
-  background: transparent;
-  color: var(--champagne);
+  background: var(--paper);
+  color: var(--ink);
   font-size: 14px;
   white-space: nowrap;
-  transition: border-color 0.15s, background-color 0.15s;
+  transition: background var(--speed-fast);
 }
 
 .chip:hover {
-  border-color: var(--accent);
+  background: #fbfaf8;
 }
 
 .chip-active,
 .chip-active:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--bg);
+  background: var(--iron);
+  border-color: var(--iron);
+  color: #fff;
 }
 
-/* ---------- Cards and photo panels ---------- */
+/* ---------- Cards and photo tiles ---------- */
 .card {
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--paper);
   border-radius: var(--radius-card);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-card);
+  transition: transform var(--speed) var(--ease-out), box-shadow var(--speed) var(--ease-out);
 }
 
-/* Light panel behind product photos (their white backgrounds then look intentional). */
+.hover-lift:hover {
+  transform: translateY(-3px);
+}
+
+/* White-to-porcelain tile behind product photos (their white backgrounds then look intentional). */
 .photo-panel {
-  background: var(--photo-bg);
-  border-radius: var(--radius-card);
+  position: relative;
   overflow: hidden;
+  border-radius: var(--radius-photo);
+  background: linear-gradient(135deg, #fff, #eeece9);
 }
 
 .photo-panel img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: transform var(--speed-slow) var(--ease-out);
+}
+
+.hover-lift:hover .photo-panel img,
+.photo-panel:hover img {
+  transform: scale(1.04);
 }
 
 /* ---------- Forms ---------- */
@@ -308,37 +327,39 @@ p {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .field-label {
   font-size: 14px;
-  color: var(--champagne);
+  color: var(--soft);
 }
 
 .input {
   width: 100%;
-  padding: 12px 16px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--steel-light);
   border-radius: var(--radius-input);
-  color: var(--text);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
 }
 
 .input::placeholder {
-  color: var(--muted);
+  color: var(--soft);
 }
 
 .input:focus {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: var(--focus-ring);
+  border-color: var(--brown);
+  box-shadow: 0 0 0 1px var(--brown);
 }
 
 .input-error,
 .input-error:focus {
   border-color: var(--error);
+  box-shadow: 0 0 0 1px var(--error);
 }
 
 .field-error {
@@ -346,46 +367,39 @@ p {
   color: var(--error);
 }
 
-/* ---------- Badges and status pills ---------- */
+/* ---------- Badges and status labels ---------- */
 .badge {
   display: inline-block;
-  padding: 5px 10px;
-  border-radius: var(--radius-pill);
-  background: rgba(21, 12, 12, 0.85);
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  line-height: 1.2;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--iron);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
 }
 
 .status-pill {
   display: inline-block;
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  border: 1px solid currentColor;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  line-height: 1.2;
-}
-
-.status-processing {
-  color: var(--champagne);
-}
-
-.status-in-transit {
-  color: var(--accent);
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(20, 16, 13, 0.06);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .status-delivered {
-  color: var(--success);
+  background: var(--iron);
+  color: #fff;
 }
 
 .status-cancelled {
-  color: var(--error);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--soft);
 }
 
 /* ---------- Empty, loading and error states ---------- */
@@ -408,85 +422,45 @@ p {
   bottom: 24px;
   transform: translateX(-50%);
   z-index: 1000;
-  max-width: calc(100% - 48px);
-  padding: 12px 24px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  color: var(--text);
-  font-size: 14px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  width: max-content;
+  max-width: min(520px, calc(100% - 32px));
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #fcfbfa;
+  color: var(--ink);
+  font-size: 15px;
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-card);
 }
 
 .toast-success {
-  border-color: rgba(141, 181, 128, 0.5);
+  border-left: 3px solid var(--iron);
 }
 
 .toast-error {
-  border-color: var(--error);
+  border-left: 3px solid var(--error);
 }
 
-/* ---------- Cart count in the header (SCRUM-71, handbook 9.6) ---------- */
+/* ---------- Cart count in the header ---------- */
 .site-cart-button {
   position: relative;
 }
 
 .site-cart-count {
   position: absolute;
-  top: -4px;
-  right: -4px;
+  top: 4px;
+  right: 2px;
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
   border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--bg);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  background: var(--black);
+  color: #fff;
+  font-size: 11px;
   line-height: 18px;
   text-align: center;
 }
 
-/* ---------- Motion (SCRUM-94 new look part 1) ---------- */
-/* Buttons lift a little on hover, the primary one gets a soft caramel glow. */
-.btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-}
-
-.btn-primary:hover:not(:disabled) {
-  box-shadow: var(--glow-accent);
-}
-
-.btn:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-/* Cards rise on hover. Add hover-lift to any card that is clickable. */
-.card {
-  transition: transform var(--speed) var(--ease-out), box-shadow var(--speed) var(--ease-out),
-    border-color var(--speed) var(--ease-out);
-}
-
-.hover-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-card);
-  border-color: rgba(211, 152, 88, 0.35);
-}
-
-/* Product photos zoom slowly inside their panel. */
-.photo-panel {
-  overflow: hidden;
-}
-
-.photo-panel img {
-  transition: transform var(--speed-slow) var(--ease-out);
-}
-
-.hover-lift:hover .photo-panel img,
-.photo-panel:hover img {
-  transform: scale(1.05);
-}
-
+/* ---------- Motion ---------- */
 /* Fade up when a page or section appears: <section className="section fade-up"> */
 @keyframes fade-up {
   from {
@@ -527,7 +501,7 @@ p {
 
 .skeleton {
   border-radius: var(--radius-card);
-  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background: linear-gradient(90deg, #eeece9 25%, #f8f7f5 50%, #eeece9 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }
