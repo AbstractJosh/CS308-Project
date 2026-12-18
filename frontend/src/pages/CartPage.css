@@ -108,7 +108,7 @@
 /* ---------- Summary ---------- */
 .cart-summary {
   position: sticky;
-  top: calc(var(--header-height) - 24px);
+  top: calc(var(--header-height) + 8px);
   padding: 20px;
 }
 

@@ -11,7 +11,7 @@
 }
 
 .star-rating-empty {
-  color: var(--muted);
+  color: var(--soft);
 }
 
 /* The filled star is cut to the right width, so 4.5 shows four and a half gold stars. */
@@ -19,11 +19,11 @@
   position: absolute;
   inset: 0 auto 0 0;
   overflow: hidden;
-  color: var(--accent);
+  color: var(--iron);
 }
 
 .star-rating-fill svg {
-  fill: var(--accent);
+  fill: var(--iron);
 }
 
 /* ---------- Picking a rating ---------- */
@@ -47,7 +47,7 @@
   position: relative;
   display: inline-flex;
   cursor: pointer;
-  color: var(--muted);
+  color: var(--soft);
   transition: color 0.15s;
 }
 
@@ -62,15 +62,15 @@
 }
 
 .star-input-on {
-  color: var(--accent);
+  color: var(--iron);
 }
 
 .star-input-on svg {
-  fill: var(--accent);
+  fill: var(--iron);
 }
 
 .star-input-star:hover {
-  color: var(--accent-hover);
+  color: var(--brown);
 }
 
 .star-input-star:has(input:focus-visible) {

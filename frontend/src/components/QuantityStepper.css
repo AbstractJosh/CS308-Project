@@ -6,7 +6,7 @@
   padding: 0 4px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
-  background: var(--surface);
+  background: var(--paper);
 }
 
 .qty-stepper-btn {
@@ -18,31 +18,31 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--champagne);
+  color: var(--soft);
   transition: background-color 0.15s, color 0.15s;
 }
 
 .qty-stepper-btn:hover {
-  background: var(--surface-2);
-  color: var(--accent);
+  background: var(--porcelain);
+  color: var(--iron);
 }
 
 .qty-stepper-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
   background: transparent;
-  color: var(--champagne);
+  color: var(--soft);
 }
 
 .qty-stepper-value {
   min-width: 36px;
   text-align: center;
   font-weight: 600;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .qty-stepper-disabled .qty-stepper-value {
-  color: var(--muted);
+  color: var(--soft);
 }
 
 /* SCRUM-145: more in the cart than is left in stock; the number and the border turn --error. */

@@ -14,10 +14,8 @@
 
 .catalog-count {
   margin: 0 0 8px;
-  font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.3em;
-  color: var(--muted);
+  color: var(--soft);
   white-space: nowrap;
 }
 
@@ -55,17 +53,17 @@
 }
 
 .catalog-chips .chip:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--iron);
   outline-offset: -2px;
   box-shadow: none;
 }
 
 .catalog-chips .chip-active:focus-visible {
-  outline-color: var(--bg);
+  outline-color: var(--porcelain);
 }
 
 .catalog-message .btn:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--iron);
   outline-offset: 2px;
   box-shadow: none;
 }

@@ -31,7 +31,7 @@
   align-items: center;
   gap: 10px;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--soft);
 }
 
 .checkout-step-number {
@@ -42,18 +42,17 @@
   height: 28px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--line);
-  font-family: var(--font-mono);
   font-size: 12px;
 }
 
 .checkout-step-active {
-  color: var(--text);
+  color: var(--ink);
 }
 
 .checkout-step-active .checkout-step-number {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--bg);
+  background: var(--iron);
+  border-color: var(--iron);
+  color: var(--porcelain);
 }
 
 /* Form panel on the left, order summary on the right; they stack below 768 px (9.5). */
@@ -77,7 +76,7 @@
 }
 
 .checkout-panel-title svg {
-  color: var(--champagne);
+  color: var(--soft);
 }
 
 /* Groups the payment fields so they can all be locked while paying (SCRUM-107).
@@ -119,11 +118,8 @@
 
 /* DM Mono label (9.4). */
 .checkout-label {
-  font-family: var(--font-mono);
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
-  color: var(--muted);
+  color: var(--soft);
   margin: 0 0 6px;
 }
 
@@ -137,7 +133,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--iron);
   font-size: 14px;
 }
 
@@ -162,7 +158,7 @@
   padding: 14px 16px;
   border: 1px solid var(--error);
   border-radius: var(--radius-input);
-  background: var(--surface-2);
+  background: var(--porcelain);
 }
 
 .checkout-alert svg {
@@ -174,13 +170,13 @@
 .checkout-alert-title {
   margin: 0 0 4px;
   font-weight: 700;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .checkout-alert-text {
   margin: 0 0 4px;
   font-size: 14px;
-  color: var(--champagne);
+  color: var(--soft);
 }
 
 /* ---------- Processing state ---------- */
@@ -216,7 +212,7 @@
   flex-wrap: wrap;
   gap: 8px;
   margin: 0;
-  color: var(--champagne);
+  color: var(--soft);
 }
 
 .checkout-confirmation-lead > svg {
@@ -314,7 +310,6 @@
 }
 
 .checkout-invoice-number {
-  font-family: var(--font-mono);
   font-size: 20px;
   letter-spacing: 0.08em;
   margin: 4px 0 0;
@@ -357,12 +352,9 @@
 }
 
 .checkout-invoice-table thead th {
-  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: var(--muted);
+  color: var(--soft);
 }
 
 .checkout-invoice-model {

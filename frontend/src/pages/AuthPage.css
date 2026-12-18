@@ -22,7 +22,7 @@
 
 .auth-lead {
   max-width: 440px;
-  color: var(--champagne);
+  color: var(--soft);
   margin-top: 24px;
 }
 
@@ -40,12 +40,12 @@
   align-items: center;
   gap: 12px;
   font-size: 14px;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .auth-perks svg {
   flex: 0 0 auto;
-  color: var(--champagne);
+  color: var(--soft);
 }
 
 .auth-card {
@@ -62,9 +62,9 @@
   padding: 12px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-input);
-  background: var(--surface-2);
+  background: var(--porcelain);
   font-size: 14px;
-  color: var(--champagne);
+  color: var(--soft);
 }
 
 /* textarea uses the shared .input class; keep it from being dragged wider than the card. */

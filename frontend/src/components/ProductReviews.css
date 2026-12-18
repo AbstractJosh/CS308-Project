@@ -23,7 +23,6 @@
 }
 
 .product-reviews-average {
-  font-family: var(--font-serif);
   font-size: 56px;
   line-height: 1;
   margin: 0 0 8px;
@@ -54,11 +53,8 @@
 
 /* DM Mono label (9.4), like the other small labels. */
 .product-reviews-mine-label {
-  font-family: var(--font-mono);
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
-  color: var(--muted);
+  color: var(--soft);
   margin: 0 0 8px;
 }
 
@@ -86,12 +82,12 @@
 
 .product-review-name {
   font-weight: 600;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .product-review-text {
   margin: 0;
-  color: var(--champagne);
+  color: var(--soft);
 }
 
 .product-reviews-empty {

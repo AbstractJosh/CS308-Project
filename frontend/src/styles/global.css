@@ -44,7 +44,7 @@
   --radius-photo: 10px;
   --radius-input: 10px;
   --radius-pill: 999px;
-  --header-height: 120px; /* space the floating glass bar takes at the top */
+  --header-height: 88px; /* space the floating glass bar takes at the top (14 + 58 + 16) */
   --focus-ring: 0 0 0 2px var(--porcelain), 0 0 0 4px var(--brown);
 
   /* Motion and depth */

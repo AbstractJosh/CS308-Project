@@ -8,19 +8,16 @@
 
 .profile-card {
   padding: 24px;
-  background: var(--surface);
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
 }
 
 .profile-card-title {
   margin: 0 0 8px;
-  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 400;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--muted);
+  color: var(--soft);
 }
 
 .profile-list {
@@ -42,7 +39,7 @@
 
 .profile-list dt {
   font-size: 14px;
-  color: var(--champagne);
+  color: var(--soft);
 }
 
 .profile-list dd {
@@ -64,7 +61,7 @@
 }
 
 .profile-actions .btn:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--iron);
   outline-offset: 2px;
 }
 

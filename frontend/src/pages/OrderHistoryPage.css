@@ -17,18 +17,18 @@
   justify-content: space-between;
   gap: 24px;
   padding: 20px 24px;
-  background: var(--surface);
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   transition: border-color 0.15s;
 }
 
 .order-row:hover {
-  border-color: rgba(211, 152, 88, 0.4);
+  border-color: var(--line);
 }
 
 .order-row:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--iron);
   outline-offset: 2px;
 }
 
@@ -38,11 +38,8 @@
 
 .order-row-meta {
   margin: 0 0 6px;
-  font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--accent);
+  color: var(--iron);
 }
 
 .order-row-title {
@@ -51,7 +48,7 @@
   font-size: 16px;
   font-weight: 500;
   line-height: 1.5;
-  color: var(--text);
+  color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -72,7 +69,7 @@
 }
 
 .order-row-arrow {
-  color: var(--champagne);
+  color: var(--soft);
 }
 
 /* SCRUM-82: cancel controls under a PROCESSING order's row. */
@@ -86,7 +83,7 @@
 }
 
 .order-cancel-question {
-  color: var(--champagne);
+  color: var(--soft);
   font-size: 13px;
 }
 

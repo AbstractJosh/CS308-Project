@@ -24,11 +24,8 @@
 
 /* DM Mono count, like "51 PRODUCTS" on the catalog. */
 .wishlist-count {
-  font-family: var(--font-mono);
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
-  color: var(--muted);
+  color: var(--soft);
   margin: 0;
 }
 
@@ -57,7 +54,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--iron);
   font-size: 14px;
 }
 

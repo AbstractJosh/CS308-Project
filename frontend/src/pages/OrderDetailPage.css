@@ -7,7 +7,7 @@
 }
 
 .order-back:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--iron);
   outline-offset: 4px;
 }
 
@@ -42,25 +42,22 @@
 
 .order-step-done,
 .order-step-current {
-  border-top-color: var(--accent);
+  border-top-color: var(--iron);
 }
 
 .order-step-label {
-  font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--muted);
+  color: var(--soft);
 }
 
 .order-step-done .order-step-label,
 .order-step-current .order-step-label {
-  color: var(--text);
+  color: var(--ink);
 }
 
 .order-step-date {
   font-size: 14px;
-  color: var(--champagne);
+  color: var(--soft);
 }
 
 .order-cancel-box {
@@ -73,12 +70,12 @@
 
 .order-cancel-question {
   font-size: 14px;
-  color: var(--champagne);
+  color: var(--soft);
 }
 
 .order-cancelled-note {
   margin: 0 0 32px;
-  color: var(--champagne);
+  color: var(--soft);
 }
 
 .order-item-review {
@@ -96,12 +93,9 @@
 
 .order-section-title {
   margin: 0 0 16px;
-  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 400;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--muted);
+  color: var(--soft);
 }
 
 .order-item-list {
@@ -121,33 +115,30 @@
 }
 
 .order-item-name {
-  font-family: var(--font-serif);
   font-size: 20px;
   font-weight: 600;
   line-height: 1.25;
 }
 
 .order-item-name:hover {
-  color: var(--accent);
+  color: var(--iron);
 }
 
 .order-item-name:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--iron);
   outline-offset: 2px;
 }
 
 .order-item-model {
   margin: 4px 0 0;
-  font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.1em;
-  color: var(--muted);
+  color: var(--soft);
 }
 
 .order-item-qty {
   margin: 0;
   font-size: 14px;
-  color: var(--champagne);
+  color: var(--soft);
   white-space: nowrap;
 }
 
@@ -161,7 +152,7 @@
   position: sticky;
   top: 96px;
   padding: 24px;
-  background: var(--surface);
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
 }
@@ -185,7 +176,7 @@
 
 .order-summary-list dt {
   font-size: 14px;
-  color: var(--champagne);
+  color: var(--soft);
 }
 
 .order-summary-list dd {

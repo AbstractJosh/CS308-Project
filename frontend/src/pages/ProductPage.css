@@ -49,7 +49,7 @@
 }
 
 .product-thumb-active {
-  border-color: var(--accent);
+  border-color: var(--iron);
   opacity: 1;
 }
 
@@ -62,11 +62,8 @@
 
 /* Model code: DM Mono, small, uppercase, --muted (9.4). */
 .product-model {
-  font-family: var(--font-mono);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
-  color: var(--muted);
+  color: var(--soft);
   margin-bottom: 24px;
 }
 
@@ -104,7 +101,7 @@
 }
 
 .product-stock-low {
-  color: var(--accent);
+  color: var(--iron);
 }
 
 .product-stock-out {
@@ -112,7 +109,7 @@
 }
 
 .product-description {
-  color: var(--champagne);
+  color: var(--soft);
   margin-bottom: 32px;
 }
 
@@ -131,7 +128,7 @@
 .product-soldout-note {
   margin: 12px 0 0;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--soft);
 }
 
 /* ---------- Specs list with --line separators ---------- */
@@ -149,17 +146,14 @@
 }
 
 .product-spec dt {
-  font-family: var(--font-mono);
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
-  color: var(--muted);
+  color: var(--soft);
   padding-top: 3px;
 }
 
 .product-spec dd {
   margin: 0;
-  color: var(--text);
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 

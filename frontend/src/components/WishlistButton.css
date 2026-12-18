@@ -15,22 +15,22 @@
   border-radius: var(--radius-pill);
   border: 1px solid var(--line);
   background: transparent;
-  color: var(--champagne);
+  color: var(--soft);
   transition: border-color 0.15s, color 0.15s;
 }
 
 .wishlist-button:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--iron);
+  color: var(--iron);
 }
 
 .wishlist-button-on {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--iron);
+  color: var(--iron);
 }
 
 .wishlist-button-on svg {
-  fill: var(--accent);
+  fill: var(--iron);
 }
 
 .wishlist-button:disabled {
