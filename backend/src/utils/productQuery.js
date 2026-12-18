@@ -113,6 +113,7 @@ export function toCategory(row) {
     id: row.id,
     name: row.name,
     slug: row.slug,
+    section: row.section, // SCRUM-154: one of the five shop menu sections
     description: row.description ?? null,
     productCount: Number(row.productCount), // COUNT() comes back as a string in pg
   };
