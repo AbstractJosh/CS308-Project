@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import App from '../src/App.jsx';
@@ -97,7 +97,7 @@ describe('checkout needs login', () => {
     const user = userEvent.setup();
     renderSite('/checkout');
 
-    await user.click(await screen.findByRole('link', { name: 'Create an account' }));
+    await user.click(within(await screen.findByRole('main')).getByRole('link', { name: 'Create an account' }));
     expect(address()).toHaveTextContent('/register?redirect=%2Fcheckout');
 
     await user.type(screen.getByLabelText('Full name'), 'Demo Customer');
