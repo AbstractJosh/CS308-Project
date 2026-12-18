@@ -3,6 +3,7 @@
 // The routes already checked the role and the body, so this file only talks to the database.
 import db from '../db/knex.js';
 import { badRequest, conflict, notFound } from '../utils/httpError.js';
+import { findCategory } from './categories.service.js';
 import { PRODUCT_COLUMNS, foldTurkish, ratingColumns, toCategory, toProduct } from '../utils/productQuery.js';
 
 // PostgreSQL error codes we turn into friendly answers.
@@ -135,7 +136,7 @@ export async function setStock(id, quantityInStock) {
 }
 
 // POST /admin/categories. Answers the same category object as GET /categories.
-export async function createCategory({ name, slug, description }) {
+export async function createCategory({ name, slug, section, description }) {
   const finalSlug = slug || slugify(name);
   if (!finalSlug) {
     throw badRequest('Add a slug: the name has no letters or digits to make one from', [
@@ -144,13 +145,21 @@ export async function createCategory({ name, slug, description }) {
   }
   try {
     const [row] = await db('categories')
-      .insert({ name, slug: finalSlug, description })
-      .returning(['id', 'name', 'slug', 'description']);
+      .insert({ name, slug: finalSlug, section, description })
+      .returning(['id', 'name', 'slug', 'section', 'description']);
     return toCategory({ ...row, productCount: 0 });
   } catch (err) {
     if (err.code === UNIQUE_VIOLATION) throw conflict('A category with this name or slug already exists');
     throw err;
   }
+}
+
+// PATCH /admin/categories/:id (SCRUM-154): moves the category to another menu section.
+// Answers the category with its product count, like GET /categories.
+export async function updateCategorySection(id, section) {
+  const changed = await db('categories').where({ id }).update({ section });
+  if (!changed) throw notFound('Category not found');
+  return findCategory(id);
 }
 
 // DELETE /admin/categories/:id: only an empty category. Removed products still point to their

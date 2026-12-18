@@ -376,9 +376,23 @@ export const productUpdateSchema = z
 // PATCH /admin/products/:id/stock: the new stock number.
 export const productStockSchema = z.object({ quantityInStock: stockNumber });
 
+// SCRUM-154: the five shop menu sections, in menu order (same list as migration 009
+// and frontend/src/utils/sections.js).
+export const CATEGORY_SECTIONS = ['machines', 'brewers', 'grinders', 'coffee', 'accessories'];
+const SECTION_MESSAGE = `Section must be one of: ${CATEGORY_SECTIONS.join(', ')}`;
+const categorySection = z.enum(CATEGORY_SECTIONS, {
+  errorMap: (issue) => ({
+    message: issue.code === 'invalid_type' && issue.received === 'undefined' ? 'Choose a section' : SECTION_MESSAGE,
+  }),
+});
+
+// PATCH /admin/categories/:id (SCRUM-154): moves a category to another section.
+export const categorySectionSchema = z.object({ section: categorySection });
+
 // POST /admin/categories. slug is made from the name when it is left out.
 export const categoryCreateSchema = z.object({
   name: requiredText('Name', 80),
+  section: categorySection,
   slug: z
     .string({ invalid_type_error: 'Slug must be text' })
     .trim()

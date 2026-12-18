@@ -66,6 +66,7 @@ import { deliveryListQuerySchema, orderStatusSchema } from '../utils/validators.
 import * as adminCatalogController from '../controllers/adminCatalog.controller.js';
 import {
   categoryCreateSchema,
+  categorySectionSchema,
   invoiceListQuerySchema,
   productCreateSchema,
   productStockSchema,
@@ -243,6 +244,14 @@ router.patch(
   adminCatalogController.setStock,
 );
 router.post('/admin/categories', requireAuth, requireRole('PRODUCT_MANAGER'), validate(categoryCreateSchema), adminCatalogController.createCategory);
+// SCRUM-154 (Murat): move a category to another shop menu section.
+router.patch(
+  '/admin/categories/:id',
+  requireAuth, requireRole('PRODUCT_MANAGER'),
+  validate(idParamSchema, 'params'),
+  validate(categorySectionSchema),
+  adminCatalogController.updateCategorySection,
+);
 router.delete(
   '/admin/categories/:id',
   requireAuth, requireRole('PRODUCT_MANAGER'),

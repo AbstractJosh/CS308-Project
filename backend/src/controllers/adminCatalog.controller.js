@@ -57,6 +57,16 @@ export async function createCategory(req, res, next) {
   }
 }
 
+// SCRUM-154: PATCH /admin/categories/:id { section } -> 200 { category }.
+export async function updateCategorySection(req, res, next) {
+  try {
+    const category = await adminCatalogService.updateCategorySection(req.params.id, req.body.section);
+    res.json({ category });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function deleteCategory(req, res, next) {
   try {
     await adminCatalogService.deleteCategory(req.params.id);
