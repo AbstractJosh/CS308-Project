@@ -53,9 +53,12 @@ describe('Top bar links per role', () => {
 
   it('shows a customer the same menu, with the wishlist and cart icons', async () => {
     renderHeader('CUSTOMER');
-    expect(menuLinks()).toEqual(['Home', ...SECTION_LABELS]);
+    // The Wishlist link in the menu only shows on phones (CSS); wider screens use the heart icon.
+    expect(menuLinks()).toEqual(['Home', ...SECTION_LABELS, 'Wishlist']);
+    expect(menuLink('Wishlist')).toHaveClass('site-nav-wishlist');
     expect(screen.getByRole('link', { name: 'Cart' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Wishlist' })).toHaveAttribute('href', '/wishlist');
+    const heart = screen.getAllByRole('link', { name: 'Wishlist' }).find((link) => link.classList.contains('site-icon-button'));
+    expect(heart).toHaveAttribute('href', '/wishlist');
     // Wait for the wishlist count request, so it does not finish after the test.
     await vi.waitFor(() => expect(wishlistApi.list).toHaveBeenCalled());
   });

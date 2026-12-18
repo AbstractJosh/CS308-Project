@@ -45,6 +45,7 @@
 
 .site-nav-link {
   color: var(--champagne);
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 500;
 }
@@ -90,6 +91,11 @@
   display: none;
 }
 
+/* The Wishlist link in the menu is only for the phone menu; wider screens have the heart icon. */
+.site-nav-wishlist {
+  display: none;
+}
+
 .site-wishlist-button {
   position: relative;
 }
@@ -120,22 +126,12 @@
   gap: 12px;
 }
 
-@media (max-width: 640px) {
+/* SCRUM-135: Home and five sections need about 1100px in one line, so below that the menu
+   folds into the menu button (Sidar's review of #97). */
+@media (max-width: 1100px) {
   .site-header-inner.container {
     grid-template-columns: 1fr auto;
     gap: 12px;
-  }
-
-  .site-logo-name {
-    font-size: 18px;
-  }
-
-  .site-logo-tagline {
-    display: none;
-  }
-
-  .site-actions {
-    gap: 4px;
   }
 
   .site-menu-button {
@@ -161,6 +157,29 @@
 
   .site-nav-open .site-nav-link {
     padding: 12px 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-logo-name {
+    font-size: 18px;
+  }
+
+  .site-logo-tagline {
+    display: none;
+  }
+
+  .site-actions {
+    gap: 4px;
+  }
+
+  /* Phones: four icons fit next to the logo, so Wishlist moves into the menu. */
+  .site-wishlist-button {
+    display: none;
+  }
+
+  .site-nav-open .site-nav-wishlist {
+    display: block;
   }
 }
 

@@ -99,6 +99,11 @@ export default function Header() {
                   {section.label}
                 </Link>
               ))}
+              {user && (
+                <NavLink to="/wishlist" className="site-nav-link site-nav-wishlist" onClick={closeMenu}>
+                  Wishlist
+                </NavLink>
+              )}
             </>
           )}
         </nav>
