@@ -25,6 +25,16 @@ const EMPTY_TEXT = {
   undefined: 'No deliveries yet. They are created when a customer places an order.',
 };
 
+// One card per order (look sample, page 3): the rows of an order, in the order the API sent them.
+function groupByOrder(deliveries) {
+  const orders = new Map();
+  for (const delivery of deliveries) {
+    if (!orders.has(delivery.orderId)) orders.set(delivery.orderId, []);
+    orders.get(delivery.orderId).push(delivery);
+  }
+  return [...orders.values()];
+}
+
 export default function DeliveriesPage() {
   const [filter, setFilter] = useState(FILTERS[0]);
   const [state, setState] = useState({ status: 'loading', deliveries: [], error: '' });
@@ -105,56 +115,67 @@ export default function DeliveriesPage() {
       )}
 
       {state.status === 'ready' && state.deliveries.length > 0 && (
-        <div className="deliveries-table-wrap">
-          <table className="deliveries-table">
-            <thead>
-              <tr>
-                <th scope="col">Delivery</th>
-                <th scope="col">Order</th>
-                <th scope="col">Customer</th>
-                <th scope="col">Product</th>
-                <th scope="col">Qty</th>
-                <th scope="col">Total</th>
-                <th scope="col">Address</th>
-                <th scope="col">Order status</th>
-                <th scope="col">Completed</th>
-                <th scope="col">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {state.deliveries.map((delivery) => (
-                <tr key={delivery.id}>
-                  <td className="mono">#{delivery.id}</td>
-                  <td className="mono">#{delivery.orderId}</td>
-                  <td className="mono">#{delivery.customerId}</td>
-                  <td>
-                    {delivery.productName}
-                    <span className="deliveries-sub mono">Product #{delivery.productId}</span>
-                  </td>
-                  <td>{delivery.quantity}</td>
-                  <td>{formatPrice(delivery.totalPrice)}</td>
-                  <td className="deliveries-address">{delivery.deliveryAddress}</td>
-                  <td>
-                    <OrderStatusPill status={delivery.orderStatus} />
-                  </td>
-                  <td>{delivery.completed ? 'Yes' : 'No'}</td>
-                  <td>
-                    {NEXT_ACTION[delivery.orderStatus] && (
+        <div className="deliveries-orders">
+          {groupByOrder(state.deliveries).map(([first, ...rest]) => {
+            const next = NEXT_ACTION[first.orderStatus];
+            return (
+              <article key={first.orderId} className="card delivery-order">
+                <header className="delivery-order-head">
+                  <div>
+                    <h3 className="delivery-order-title">Order #{first.orderId}</h3>
+                    <p className="muted delivery-order-who">
+                      <span>Customer #{first.customerId}</span>, <span>{first.deliveryAddress}</span>
+                    </p>
+                  </div>
+                  <div className="delivery-order-actions">
+                    <OrderStatusPill status={first.orderStatus} />
+                    {next && (
                       <button
                         type="button"
-                        className="btn btn-secondary deliveries-action"
-                        disabled={moving === delivery.orderId}
-                        aria-label={`${NEXT_ACTION[delivery.orderStatus].label}: order #${delivery.orderId}`}
-                        onClick={() => moveOrder(delivery.orderId, NEXT_ACTION[delivery.orderStatus].status)}
+                        className="btn btn-primary btn-sm deliveries-action"
+                        disabled={moving === first.orderId}
+                        aria-label={`${next.label}: order #${first.orderId}`}
+                        onClick={() => moveOrder(first.orderId, next.status)}
                       >
-                        {moving === delivery.orderId ? 'Saving…' : NEXT_ACTION[delivery.orderStatus].label}
+                        {moving === first.orderId ? 'Saving…' : next.label}
                       </button>
                     )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </div>
+                </header>
+                <div className="deliveries-table-wrap">
+                  <table className="deliveries-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Delivery</th>
+                        <th scope="col">Product</th>
+                        <th scope="col" className="deliveries-num">
+                          Qty
+                        </th>
+                        <th scope="col" className="deliveries-num">
+                          Total
+                        </th>
+                        <th scope="col">Completed</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[first, ...rest].map((delivery) => (
+                        <tr key={delivery.id}>
+                          <td className="mono">#{delivery.id}</td>
+                          <td>
+                            {delivery.productName}
+                            <span className="deliveries-sub mono">Product #{delivery.productId}</span>
+                          </td>
+                          <td className="deliveries-num">{delivery.quantity}</td>
+                          <td className="deliveries-num">{formatPrice(delivery.totalPrice)}</td>
+                          <td>{delivery.completed ? 'Yes' : 'No'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

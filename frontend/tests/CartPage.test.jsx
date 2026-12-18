@@ -77,6 +77,15 @@ describe('CartPage', () => {
     expect(within(summary()).getByText('₺110,196.00')).toBeInTheDocument();
   });
 
+  it('lists each item with its line total in the summary, then the total', async () => {
+    renderCart();
+    await screen.findByRole('link', { name: 'Zassenhaus Manaos Hand Grinder' });
+    const line = within(summary()).getByText('Zassenhaus Manaos Hand Grinder × 2').closest('div');
+    expect(within(line).getByText('₺8,398.00')).toBeInTheDocument();
+    const total = within(summary()).getByText('Total').closest('div');
+    expect(within(total).getByText('₺110,196.00')).toBeInTheDocument();
+  });
+
   it('updates the line total and subtotal when the quantity changes, up to the stock', async () => {
     const user = userEvent.setup();
     renderCart();

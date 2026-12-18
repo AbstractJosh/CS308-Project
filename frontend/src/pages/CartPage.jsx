@@ -106,13 +106,22 @@ export function CartView({ cart, loggedIn, onQuantityChange, onRemove }) {
           {/* ----- Right: the summary ----- */}
           <aside className="card cart-summary" aria-label="Order summary">
             <h2 className="cart-summary-title">Summary</h2>
+            {/* One line per item, then the total (look sample, page 3) */}
             <dl className="cart-summary-rows">
-              <div>
+              {cart.items.map((item) => (
+                <div key={item.productId} className="cart-summary-line">
+                  <dt>
+                    {item.product.name} × {item.quantity}
+                  </dt>
+                  <dd>{formatPrice(item.product.price * item.quantity)}</dd>
+                </div>
+              ))}
+              <div className="cart-summary-count">
                 <dt>Items</dt>
                 <dd>{cart.itemCount}</dd>
               </div>
               <div className="cart-summary-total">
-                <dt>Subtotal</dt>
+                <dt>Total</dt>
                 <dd>{formatPrice(cart.subtotal)}</dd>
               </div>
             </dl>

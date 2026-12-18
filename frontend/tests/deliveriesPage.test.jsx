@@ -28,8 +28,13 @@ describe('DeliveriesPage', () => {
     expect(list).toHaveBeenCalledWith(false);
 
     const row = (await screen.findByText('Zassenhaus Manaos Hand Grinder')).closest('tr');
-    for (const text of ['#7', '#3', '#1', 'Product #40', '2', '₺8,398.00', 'Orta Mahalle, Tuzla, Istanbul', 'In transit', 'No']) {
+    for (const text of ['#7', 'Product #40', '2', '₺8,398.00', 'No']) {
       expect(within(row).getByText(text)).toBeInTheDocument();
+    }
+    // The order's own fields sit once in the head of its card (look sample, page 3).
+    const order = row.closest('article');
+    for (const text of ['Order #3', 'Customer #1', 'Orta Mahalle, Tuzla, Istanbul', 'In transit']) {
+      expect(within(order).getByText(text)).toBeInTheDocument();
     }
     expect(screen.getByRole('button', { name: 'To deliver' })).toHaveAttribute('aria-pressed', 'true');
   });
@@ -47,11 +52,11 @@ describe('DeliveriesPage', () => {
     await user.click(screen.getByRole('button', { name: 'Completed' }));
     const row = (await screen.findByText('Bialetti Thermos 750 ml Grey')).closest('tr');
     expect(within(row).getByText('Yes')).toBeInTheDocument();
-    expect(within(row).getByText('Delivered')).toBeInTheDocument();
+    expect(within(row.closest('article')).getByText('Delivered')).toBeInTheDocument();
     expect(list).toHaveBeenLastCalledWith(true);
 
     await user.click(screen.getByRole('button', { name: 'All' }));
-    expect(await screen.findAllByRole('row')).toHaveLength(3); // header + 2
+    expect(await screen.findAllByRole('article')).toHaveLength(2); // one card per order
     expect(list).toHaveBeenLastCalledWith(undefined);
   });
 
@@ -87,6 +92,15 @@ describe('DeliveriesPage order status buttons', () => {
     expect(await screen.findByRole('button', { name: 'Mark in transit: order #5' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mark delivered: order #3' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /order #2/ })).not.toBeInTheDocument();
+  });
+
+  it('groups the rows of one order in one card with one button', async () => {
+    const sameOrder = { ...open, id: 8, productId: 41, productName: 'Hola Sol Turkish Coffee 250 g', quantity: 1, totalPrice: 279 };
+    vi.spyOn(adminApi, 'deliveries').mockResolvedValue({ deliveries: [open, sameOrder] });
+    render(<DeliveriesPage />);
+    await screen.findByText('Hola Sol Turkish Coffee 250 g');
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Mark delivered: order #3' })).toHaveLength(1);
   });
 
   it('moves the whole order and reloads the list', async () => {

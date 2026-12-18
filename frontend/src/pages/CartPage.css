@@ -1,90 +1,82 @@
-/* Cart page (handbook 9.6 "Cart and checkout"). Uses only the variables and classes
-   from global.css. .cart-page is not also a .container: global.css loads after this
-   file, and its .container padding would reset the padding-top below to 0. */
+/* Cart page: white item panels on the left, the summary card on the right (prototype R.cart,
+   look sample page 3). */
 .cart-page {
-  padding-top: 56px;
+  padding-top: 32px;
   padding-bottom: var(--section-gap);
 }
 
 .cart-header {
-  margin-bottom: 40px;
+  margin-bottom: 32px;
 }
 
 .cart-title {
-  font-size: 44px;
-  line-height: 1.1;
   margin: 0;
 }
 
-/* Items on the left, summary on the right; they stack below 768 px (9.5). */
 .cart-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 32px;
   align-items: start;
 }
 
 /* ---------- Items ---------- */
 .cart-items {
+  display: grid;
+  gap: 12px;
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--line);
 }
 
 .cart-item {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) auto;
-  gap: 24px;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 20px;
   align-items: start;
-  padding: 24px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: 0 1px 0 var(--line);
 }
 
-/* Thumb on --photo-bg (9.6). */
 .cart-item-photo {
   display: block;
-  width: 112px;
-  height: 112px;
-  padding: 10px;
-  border-radius: var(--radius-card);
+  width: 96px;
+  height: 96px;
+  padding: 8px;
 }
 
 .cart-item-name {
   display: inline-block;
-  font-family: var(--font-serif);
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--text);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .cart-item-name:hover {
-  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-/* Model code: DM Mono, small, uppercase, --muted (9.4). */
 .cart-item-model {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
-  color: var(--muted);
-  margin: 6px 0 4px;
+  margin: 4px 0;
+  font-size: 13px;
+  color: var(--soft);
 }
 
 .cart-item-unit {
-  margin: 0 0 14px;
+  margin: 0 0 12px;
+  font-size: 14px;
 }
 
 .cart-item-actions {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
   flex-wrap: wrap;
 }
 
-/* "Remove" is a text link (9.6): --accent, underline on hover. */
 .cart-item-remove {
   display: inline-flex;
   align-items: center;
@@ -92,31 +84,37 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--ink);
   font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .cart-item-remove:hover {
-  text-decoration: underline;
+  color: var(--brown);
 }
 
 .cart-item-total {
-  font-weight: 700;
-  font-size: 17px;
   margin: 0;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-/* ---------- Summary card: --surface, radius 16, sticky (9.6) ---------- */
+.cart-item-note {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+/* ---------- Summary ---------- */
 .cart-summary {
   position: sticky;
-  top: calc(var(--header-height) + 24px);
-  padding: 32px;
+  top: calc(var(--header-height) - 24px);
+  padding: 20px;
 }
 
 .cart-summary-title {
-  font-size: 28px;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
+  font-size: 18px;
 }
 
 .cart-summary-rows {
@@ -126,77 +124,59 @@
 .cart-summary-rows > div {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.cart-summary-rows dt {
-  color: var(--champagne);
+  gap: 12px;
+  padding: 4px 0;
 }
 
 .cart-summary-rows dd {
   margin: 0;
-  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-.cart-summary-total dd {
-  font-size: 22px;
-  font-weight: 700;
+.cart-summary-count {
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.cart-summary-total {
+  margin-top: 10px;
+  padding-top: 14px !important;
+  border-top: 1px solid var(--line);
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .cart-summary-note {
   margin: 14px 0 0;
+  font-size: 14px;
 }
 
 .cart-checkout {
   width: 100%;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 
-/* ---------- Mobile ---------- */
 @media (max-width: 768px) {
-  .cart-page {
-    padding-top: 32px;
-  }
-
-  .cart-title {
-    font-size: 34px;
-  }
-
   .cart-layout {
     grid-template-columns: 1fr;
-    gap: 32px;
   }
 
   .cart-summary {
     position: static;
-    padding: 24px 20px;
   }
 
-  /* Photo and text side by side, the line total under the text. */
   .cart-item {
-    grid-template-columns: 80px minmax(0, 1fr);
-    gap: 16px;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 14px;
   }
 
   .cart-item-photo {
-    width: 80px;
-    height: 80px;
-    padding: 6px;
-  }
-
-  .cart-item-name {
-    font-size: 19px;
+    width: 72px;
+    height: 72px;
   }
 
   .cart-item-total {
     grid-column: 2;
   }
-}
-
-/* SCRUM-145: "Only 1 left" under a row that holds more than the stock. */
-.cart-item-note {
-  margin: 8px 0 0;
-  font-size: 14px;
 }

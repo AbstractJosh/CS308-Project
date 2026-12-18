@@ -1,6 +1,6 @@
-/* Delivery list (SCRUM-57). Admin table style from handbook 9.6; only global.css variables. */
+/* Delivery list: one white card per order, its delivery rows in a table (look sample, page 3). */
 .deliveries-page h2 {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .deliveries-filters {
@@ -10,29 +10,65 @@
   margin-bottom: 24px;
 }
 
+/* The filter buttons look like the prototype's chips. */
 .deliveries-filter {
-  padding: 8px 16px;
+  min-height: 36px;
+  padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--champagne);
-  font-family: var(--font-sans);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
   font-size: 14px;
-  cursor: pointer;
 }
 
 .deliveries-filter:hover {
-  border-color: var(--accent);
+  background: #fbfaf8;
 }
 
 .deliveries-filter.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--bg);
+  background: var(--iron);
+  border-color: var(--iron);
+  color: #fff;
 }
 
 .deliveries-message {
   padding: 48px 0;
+}
+
+.deliveries-orders {
+  display: grid;
+  gap: 16px;
+}
+
+.delivery-order {
+  overflow: hidden;
+}
+
+.delivery-order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.delivery-order-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.delivery-order-who {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+.delivery-order-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .deliveries-table-wrap {
@@ -42,54 +78,41 @@
 .deliveries-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .deliveries-table th {
-  padding: 12px;
+  padding: 10px 20px;
   border-bottom: 1px solid var(--line);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.3em;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
   text-align: left;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .deliveries-table td {
-  padding: 14px 12px;
+  padding: 12px 20px;
   border-bottom: 1px solid var(--line);
-  color: var(--text);
   vertical-align: top;
 }
 
-.deliveries-table .mono,
-.deliveries-sub {
-  font-family: var(--font-mono);
-  font-size: 12px;
+.deliveries-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.deliveries-table .deliveries-num {
+  text-align: right;
+  white-space: nowrap;
 }
 
 .deliveries-sub {
   display: block;
-  margin-top: 4px;
-  color: var(--muted);
-}
-
-.deliveries-address {
-  min-width: 200px;
-  color: var(--champagne);
-}
-
-/* SCRUM-60: the move button in each row and the message when a move fails */
-.deliveries-action {
-  white-space: nowrap;
-  font-size: 0.8rem;
-  padding: 0.35rem 0.75rem;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: 12px;
 }
 
 .deliveries-move-error {
+  margin: 0 0 16px;
   color: var(--error);
-  margin: 0 0 1rem;
 }
