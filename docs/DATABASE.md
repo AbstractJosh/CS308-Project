@@ -36,6 +36,7 @@ erDiagram
         varchar name UK "80, not null"
         varchar slug UK "80, not null"
         text description
+        category_section section "not null, migration 009"
     }
 
     products {
@@ -124,6 +125,7 @@ review tables first.
 | 10: four roles | `users.role` (`user_role` enum) |
 | 14: customer ID, name, tax ID, email, home address, password | `users.id`, `name`, `tax_id`, `email`, `home_address`, `password_hash` |
 | 1: products in categories | `products.category_id` → `categories.id` |
+| Shop menu: five sections | `categories.section` (`category_section` enum, SCRUM-154) |
 | 3: stock shown, goes down on purchase | `products.quantity_in_stock` with `CHECK >= 0` |
 | 7: sort by popularity | `products.popularity` (units sold) |
 | 11: cost defaults to 50% of the price | `products.cost` (null means 50% of `price`) |
@@ -143,6 +145,7 @@ review tables first.
 - **`image_count`**: how many photos the product has (`01.jpg` to `NN.jpg`), so the product page knows how many thumbnails to show without asking the server.
 - **`popularity`**: units sold; checkout adds the bought quantity. Sorting by popularity reads this one column.
 - **`is_active` instead of deleting**: a removed product is hidden (`is_active = false`) but stays in the table, so old orders and invoices still point to a real product. Every list query filters `is_active = true`.
+- **`categories.section` enum (SCRUM-154)**: the shop menu has five sections (`machines`, `brewers`, `grinders`, `coffee`, `accessories`) and every category shows under one. A native enum, like `user_role`, so no other value can be stored. Migration 009 fills the existing rows by slug (unknown ones go to `accessories`) and only then makes the column NOT NULL, so it also runs on a database that already has data.
 - **`products.category_id` index**: the catalog filters by category on every page, so the index makes that fast.
 - **`products.category_id` without cascade**: a category that still has products cannot be deleted by accident; the products would be orphaned otherwise.
 - **`carts.user_id` unique**: each logged-in user has exactly one cart. Guests have no row; their cart is in the browser (`crema_guest_cart`).
@@ -181,6 +184,7 @@ erDiagram
 | `20261129_006_reviews.js` | Luis | reviews: rating 1 to 5 (`CHECK`), comment up to 1000, `comment_status` enum PENDING / APPROVED / REJECTED (null without a comment), `order_item_id` of the delivered item, unique (user_id, product_id), cascade on user delete |
 | `20261208_007_chat.js` | Ulukan (SCRUM-123) | chat_conversations: `customer_id` (null for a guest), `guest_token` (SHA-256 of the guest's token, unique), `agent_id`, `chat_status` enum WAITING / ACTIVE / CLOSED, exactly one owner (`CHECK`), one open chat per customer (partial unique index); chat_messages: `sender_type` enum CUSTOMER / AGENT, `sender_id` (null for a guest), body; cascade on user and conversation delete |
 | `20261210_008_refunds.js` | Luis (SCRUM-116) | refund_requests: `order_item_id` (unique: one request per item), `user_id` (cascade on user delete), quantity > 0, amount = unit price paid × quantity, `status` enum PENDING / APPROVED / REJECTED default PENDING, `decided_by` and `decided_at` (both set only once decided, `CHECK`). Number 008 because the chat migration is 007 |
+| `20261218_009_category_sections.js` | Murat (SCRUM-154) | categories gets `section`: `category_section` enum machines / brewers / grinders / coffee / accessories, not null. Existing rows are filled by slug first; down drops the column and the type |
 | Sprint 3 to 5 | set at sprint planning | reviews, wishlist_items, notifications, refund_requests, chat tables |
 
 Never edit a migration that is already on `develop`; add a new one instead (handbook 1.1).
