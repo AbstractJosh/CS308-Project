@@ -25,6 +25,10 @@ import OrderHistoryPage from './pages/OrderHistoryPage.jsx';
 import OrderDetailPage from './pages/OrderDetailPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import WishlistPage from './pages/WishlistPage.jsx';
+import HelpPage from './pages/HelpPage.jsx';
+import AboutPage from './pages/AboutPage.jsx';
+import TermsPage from './pages/TermsPage.jsx';
+import PrivacyPage from './pages/PrivacyPage.jsx';
 
 // ----- imports: ADMIN (Neslihan: layout; page owners add their admin page imports here) -----
 import RoleRoute from './components/RoleRoute.jsx';
@@ -37,6 +41,9 @@ import ProductsPage from './pages/admin/ProductsPage.jsx';
 import StockPage from './pages/admin/StockPage.jsx';
 import CommentsPage from './pages/admin/CommentsPage.jsx';
 import SupportHome from './pages/admin/SupportHome.jsx';
+
+// ----- imports: CHAT (SCRUM-128: live support chat in the corner of every page) -----
+import SupportChat from './components/SupportChat.jsx';
 
 export default function App() {
   return (
@@ -96,6 +103,12 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/help" element={<HelpPage topic="delivery" />} />
+          <Route path="/help/returns" element={<HelpPage topic="returns" />} />
+          <Route path="/help/payment" element={<HelpPage topic="payment" />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
 
           {/* ===== ADMIN: only product and sales managers (SCRUM-56) ===== */}
           <Route
@@ -131,6 +144,8 @@ export default function App() {
       </main>
       {/* LAYOUT: Sidar puts <Footer /> here */}
       <Footer />
+      {/* CHAT (SCRUM-128): always on top, bottom right; hidden for staff */}
+      <SupportChat />
     </>
   );
 }

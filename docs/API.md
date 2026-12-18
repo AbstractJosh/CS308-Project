@@ -145,6 +145,52 @@ Only the last 4 digits and a salted hash of the number are saved, never the full
 - One row per user and product: adding a product that is already there is not an error.
 - POST with a missing or removed product: 404. DELETE of a product that is not there is not an error.
 
+## Chat (Ulukan)
+
+Live chat between a customer or guest and a support agent (req 13, handbook 7.7, SCRUM-123 to
+125). It runs on **Socket.IO** on the API's port, path `/api/socket.io` (through Vite in
+development, so the client connects to the page's own origin):
+
+```js
+import { io } from 'socket.io-client';
+const socket = io({ path: '/api/socket.io', auth: { token } }); // customer or support agent
+const socket = io({ path: '/api/socket.io', auth: { guestToken } }); // guest; leave it out before the first chat
+```
+
+A bad or expired login token, or a product or sales manager, gets `connect_error` with the error text as `err.message`.
+
+Every event the client sends takes an acknowledgement callback, which gets the answer like an HTTP response: the data on success, or `{ error, status, details? }` (`status` is the HTTP code it would have had).
+
+| Client sends | Who | Payload | Answer | Errors |
+|---|---|---|---|---|
+| `chat:start` | customer, guest | `{}` | `{ conversation, messages }` of the current chat, or `{ conversation: null, messages: [] }` | 403 (agent) |
+| `chat:start` | customer, guest | `{ body }` | `{ conversation, messages, guestToken? }` | 400, 403 (agent), 429 |
+| `message:send` | the chat's customer or guest, the agent who claimed it | `{ conversationId, body }` | `{ message }` | 400, 401, 403, 404, 409 `This chat is closed` |
+| `chat:claim` | support agent | `{ conversationId }` | `{ conversation, messages }` with status `ACTIVE` | 400, 403, 404, 409 `This chat is no longer waiting` |
+| `chat:close` | the chat's customer or guest, the agent who claimed it | `{ conversationId }` | `{ conversation }` with status `CLOSED` | 400, 401, 403, 404 |
+| `context:get` | support agent | `{ conversationId }` | `{ customer, orders, cart, wishlist }` | 400, 403, 404 |
+| `queue:update` | support agent | `{}` | `{ conversations }` | 403 |
+
+| Server sends | To | Payload |
+|---|---|---|
+| `message:send` | everyone in the chat | `{ conversation, message }` (the sender gets it too) |
+| `chat:claim` | everyone in the chat | `{ conversation }`: an agent took it |
+| `chat:close` | everyone in the chat | `{ conversation }`: it ended |
+| `queue:update` | every support agent | `{ conversations }`: every chat that is not closed, oldest first |
+
+"Everyone in the chat" is the customer or guest sockets that ran `chat:start` for it and the agent who claimed it.
+
+`conversation` is `{ id, status, customerId, customerName, agentId, createdAt, updatedAt }`: `status` is `WAITING`, `ACTIVE` or `CLOSED`, and a guest's chat has `customerId: null` and `customerName: "Guest"`. `message` is `{ id, conversationId, senderType, senderId, body, createdAt }`: `senderType` is `CUSTOMER` (customer or guest) or `AGENT`, `senderId` is `null` for a guest.
+
+- `body` is trimmed text of 1 to 2000 characters (400 `Write a message`).
+- Guests: the first `chat:start { body }` answers a `guestToken` once. Keep it (for example in `localStorage`) and connect with `auth: { guestToken }` after a reload; `chat:start {}` then brings the chat back, also when it has ended. Only the token's SHA-256 is stored, so a lost token cannot be recovered. A guest whose chat ended gets a new token with their next chat.
+- A customer has at most one chat that is not closed: `chat:start { body }` while one is open adds the message to it.
+- Call `chat:start {}` again after every reconnect (the `connect` event): the server forgets the socket's chats when it disconnects, and live events are not replayed. Agents rejoin the chats they claimed by themselves.
+- Agents: `queue:update` lists every chat that is not closed, so an agent shows the `WAITING` ones as the queue and the `ACTIVE` ones whose `agentId` is theirs as their chats. They reply after `chat:claim`. Two agents claiming the same chat: the second gets 409.
+- `context:get` (SCRUM-125) is read only, for the agent's side panel: `customer` is `{ id, name, email, homeAddress }`, `orders` are the Order objects of GET /orders (newest first, with their delivery status), `cart` is the cart of GET /cart and `wishlist` the Product objects of GET /wishlist. A guest's chat answers `{ customer: null, orders: [], cart: null, wishlist: [] }`.
+- Starting chats is limited to 20 per 15 minutes per IP (429).
+- File attachments (`POST /chat/attachments`, `chat_attachments`) come in Sprint 5.
+
 ## Reviews (Luis)
 
 Ratings and comments, Sprint 3 (req 5, handbook 7.7, 8.4).
@@ -181,9 +227,9 @@ SCRUM-116 adds the table and the customer routes; SCRUM-117 adds the sales manag
 `amount` is a number: the `unitPrice` paid at checkout × `quantity`, so a product bought with a discount is refunded at the discounted price even after the campaign ends. `status` is `PENDING`, `APPROVED` or `REJECTED`. `decidedAt` is `null` while `PENDING`.
 `adminRefund` is `refund` plus `customerName` and `customerEmail`, for the sales manager's page.
 
-- **What can be refunded**: one item of the customer's own order (`orderItemId` is `order.items[].id` from GET /orders), only when the order is `DELIVERED` and at most 30 days after `deliveredAt`. Otherwise 400, with one of these messages:
+- **What can be refunded**: one item of the customer's own order (`orderItemId` is `order.items[].id` from GET /orders), only when the order is `DELIVERED` and at most 30 days after the purchase (`createdAt`, handbook 7.5), not after delivery. Otherwise 400, with one of these messages:
   - `This order is IN_TRANSIT, so it cannot be refunded yet. Only delivered products can be returned`
-  - `Refunds are only possible within 30 days of delivery`
+  - `Refunds are only possible within 30 days of purchase`
   - `You bought only 2 of this product`
 - **Body**: `orderItemId` is a whole number (a number, not `"41"`). `quantity` is optional, 1 to 99; without it every unit of the item is returned.
 - **Someone else's item** gives 404, the same as a missing one, so other customers' order item ids stay hidden.
@@ -192,7 +238,7 @@ SCRUM-116 adds the table and the customer routes; SCRUM-117 adds the sales manag
 - **Decision (SCRUM-117)**: only a `PENDING` request can be decided, and the decision is final; deciding again gives 400 `This refund request is already APPROVED` (or `REJECTED`). Two managers deciding at the same time: one gets 200, the other 400, so the stock goes back only once.
 - **On approval**, in one transaction: the returned units go back into `quantityInStock` and come off `popularity` (never below 0), and the sales manager and the time are saved. The refund is the `amount` saved with the request, so the price paid with any discount. The order keeps its status.
 - **Email**: after an approval the customer gets "Your Crema & Co. refund of ₺… was approved" with the amount, the product and the card's last 4 digits. A failed email is logged and does not undo the approval; the answer then has `emailSent: false`. A rejection sends no email (`emailSent: false`).
-- **Order history button (Sezin, SCRUM-127)**: show "Request refund" for an item when the order is `DELIVERED`, `deliveredAt` is less than 30 days ago and GET /refunds has no request with that `orderItemId`; otherwise show the request's status. The backend checks the same rules again.
+- **Order history button (Sezin, SCRUM-127)**: show "Request refund" for an item when the order is `DELIVERED`, its `createdAt` is less than 30 days ago and GET /refunds has no request with that `orderItemId`; otherwise show the request's status. The backend checks the same rules again.
 
 ## Invoices (Murat)
 

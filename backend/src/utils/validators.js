@@ -232,6 +232,29 @@ export const commentDecisionSchema = z.object({
   }),
 });
 
+// ===== CHAT (Ulukan) =====
+// SCRUM-123: payloads of the live chat's Socket.IO events (docs/API.md "Chat").
+const CHAT_MESSAGE_MAX = 2000;
+const chatBody = z
+  .string({ required_error: 'Write a message', invalid_type_error: 'Write a message' })
+  .trim()
+  .min(1, { message: 'Write a message' })
+  .max(CHAT_MESSAGE_MAX, { message: `A message can be at most ${CHAT_MESSAGE_MAX} characters` });
+const conversationId = z
+  .number({ required_error: 'Invalid conversation', invalid_type_error: 'Invalid conversation' })
+  .int({ message: 'Invalid conversation' })
+  .positive({ message: 'Invalid conversation' })
+  .max(2147483647, { message: 'Invalid conversation' });
+
+// chat:start {} resumes the current chat; chat:start { body } starts or continues one.
+export const chatStartSchema = z.object({ body: chatBody.optional() });
+// message:send { conversationId, body }.
+export const chatMessageSchema = z.object({ conversationId, body: chatBody });
+// chat:claim, chat:close and context:get { conversationId }.
+export const chatTargetSchema = z.object({ conversationId });
+// queue:update {} (SCRUM-124): nothing to send.
+export const chatEmptySchema = z.object({});
+
 // ===== REFUNDS (Luis) =====
 // Sprint 4, SCRUM-116: a customer asks for a refund of a delivered order item (req 16).
 

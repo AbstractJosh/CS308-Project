@@ -4,7 +4,8 @@ import { formatTRY } from './invoicePdf.js';
 
 export const REFUND_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'];
 
-// A refund can be asked for until 30 days after the order was delivered (SCRUM-116).
+// A refund can be asked for until 30 days after the purchase, counted from orders.created_at
+// (handbook 7.5: "within 30 days of purchase"). The order must also be DELIVERED.
 export const REFUND_WINDOW_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -32,12 +33,12 @@ export const ADMIN_REFUND_COLUMNS = [
   'o.card_last4',
 ];
 
-// The last moment a refund can be asked for, or null when the order has no delivery time.
-export function refundDeadline(deliveredAt) {
-  if (!deliveredAt) return null;
-  const delivered = new Date(deliveredAt);
-  if (Number.isNaN(delivered.getTime())) return null;
-  return new Date(delivered.getTime() + REFUND_WINDOW_DAYS * DAY_MS);
+// The last moment a refund can be asked for, or null when the purchase time is missing.
+export function refundDeadline(orderedAt) {
+  if (!orderedAt) return null;
+  const ordered = new Date(orderedAt);
+  if (Number.isNaN(ordered.getTime())) return null;
+  return new Date(ordered.getTime() + REFUND_WINDOW_DAYS * DAY_MS);
 }
 
 // The money given back: the unit price paid at checkout x quantity, rounded to cents.
@@ -47,15 +48,15 @@ export function refundAmount(unitPrice, quantity) {
 }
 
 // The rule check for one order item, before anything is saved. item is
-// { orderStatus, deliveredAt, quantity } from the database; requested is the quantity asked for.
+// { orderStatus, orderedAt, quantity } from the database; requested is the quantity asked for.
 // Returns null when the refund may be asked for, or the error message for a 400.
 export function refundProblem(item, requested, now = new Date()) {
   if (item.orderStatus !== 'DELIVERED') {
     return `This order is ${item.orderStatus}, so it cannot be refunded yet. Only delivered products can be returned`;
   }
-  const deadline = refundDeadline(item.deliveredAt);
+  const deadline = refundDeadline(item.orderedAt);
   if (!deadline || now.getTime() > deadline.getTime()) {
-    return `Refunds are only possible within ${REFUND_WINDOW_DAYS} days of delivery`;
+    return `Refunds are only possible within ${REFUND_WINDOW_DAYS} days of purchase`;
   }
   if (requested > item.quantity) {
     return `You bought only ${item.quantity} of this product`;
