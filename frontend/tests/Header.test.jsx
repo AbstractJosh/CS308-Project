@@ -96,6 +96,17 @@ describe('Header', () => {
     expect(screen.getByRole('navigation', { name: 'Main' })).not.toHaveClass('site-nav-open');
   });
 
+  it('keeps the menu and the search box from opening on top of each other', async () => {
+    const user = userEvent.setup();
+    renderLayout();
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    expect(screen.getByRole('searchbox', { name: 'Search products' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Main' })).not.toHaveClass('site-nav-open');
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+    expect(screen.queryByRole('searchbox', { name: 'Search products' })).not.toBeInTheDocument();
+  });
+
   it('closes the mobile menu after a search', async () => {
     const user = userEvent.setup();
     renderLayout();

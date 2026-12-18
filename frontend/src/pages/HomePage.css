@@ -2,6 +2,7 @@
 .home-hero {
   position: relative;
   height: 100vh;
+  height: 100svh; /* the visible height on phones, under the browser bars */
   min-height: 560px;
   margin-top: calc(-1 * var(--header-height));
   overflow: hidden;
@@ -38,7 +39,8 @@
 }
 
 .home-hero-box {
-  --glass-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.18));
+  /* Dark, not white: white text must stay readable over the bright slides (latte art). */
+  --glass-tint: linear-gradient(180deg, rgba(20, 16, 13, 0.38), rgba(20, 16, 13, 0.5));
   max-width: 560px;
   box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
 }
@@ -46,6 +48,17 @@
 .home-hero-text {
   padding: 36px;
   color: #fff;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+
+.home-hero-text .btn {
+  text-shadow: none;
+}
+
+/* Over the dark video the brown focus ring would vanish. */
+.home-hero :focus-visible,
+.home-band :focus-visible {
+  outline-color: #fff;
 }
 
 .home-hero-text h1 {
@@ -71,9 +84,10 @@
 
 .home-hero-pause {
   --glass-tint: rgba(255, 255, 255, 0.16);
+  /* Top right, under the bar: the chat button owns the bottom right corner. */
   position: absolute;
   right: var(--side-padding);
-  bottom: calc(9vh + 16px);
+  top: calc(var(--header-height) + 8px);
 }
 
 .home-hero-pause-button {
@@ -160,13 +174,6 @@
   background: var(--black);
 }
 
-.home-band-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 
 .home-band::after {
   content: '';
@@ -274,9 +281,8 @@
     padding: 24px;
   }
 
-  /* On a phone the box fills the bottom, so the pause button moves under the bar. */
-  .home-hero-pause {
-    top: calc(var(--header-height) + 8px);
-    bottom: auto;
+  /* Room for the chat button under the box. */
+  .home-hero {
+    padding-bottom: 96px;
   }
 }

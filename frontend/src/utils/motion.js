@@ -4,3 +4,8 @@ export function prefersReducedMotion() {
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false;
 }
+
+// play() rejects when the browser blocks autoplay (Safari Low Power Mode); the poster then stays.
+export function playQuietly(video) {
+  video.play()?.catch(() => {});
+}

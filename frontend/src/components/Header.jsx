@@ -105,7 +105,10 @@ export default function Header() {
               className="site-icon-button"
               aria-label="Search"
               aria-expanded={searchOpen}
-              onClick={() => setSearchOpen((open) => !open)}
+              onClick={() => {
+                setSearchOpen((open) => !open);
+                setMenuOpen(false); // on a phone both panels open under the bar
+              }}
             >
               <Search {...ICON_PROPS} />
             </button>
@@ -143,7 +146,10 @@ export default function Header() {
               className="site-icon-button site-menu-button"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((open) => !open)}
+              onClick={() => {
+                setMenuOpen((open) => !open);
+                setSearchOpen(false);
+              }}
             >
               {menuOpen ? <X {...ICON_PROPS} /> : <Menu {...ICON_PROPS} />}
             </button>

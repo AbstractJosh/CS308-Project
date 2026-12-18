@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { prefersReducedMotion } from '../utils/motion.js';
+import BackgroundVideo from './BackgroundVideo.jsx';
 import './Footer.css';
 
 const COLUMNS = [
@@ -44,17 +44,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="site-footer-band">
-        <video
-          className="site-footer-video"
-          src="/videos/home-bottom-beans.mp4"
-          poster="/videos/home-bottom-beans.jpg"
-          autoPlay={!prefersReducedMotion()}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-hidden="true"
-        />
+        <BackgroundVideo name="home-bottom-beans" label="footer video" />
         <span className="site-footer-wordmark">Crema &amp; Co.</span>
       </div>
     </footer>

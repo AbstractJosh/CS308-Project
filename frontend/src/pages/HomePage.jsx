@@ -4,7 +4,8 @@ import { Pause, Play } from 'lucide-react';
 import GlassPane from '../components/GlassPane.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { productsApi } from '../api/endpoints.js';
-import { prefersReducedMotion } from '../utils/motion.js';
+import BackgroundVideo from '../components/BackgroundVideo.jsx';
+import { playQuietly, prefersReducedMotion } from '../utils/motion.js';
 import './HomePage.css';
 
 // The home page follows the Crema prototype (R.home): a full-screen video hero under the glass
@@ -31,11 +32,6 @@ const SECTIONS = [
 
 function byPopularity(first, second) {
   return second.popularity - first.popularity || first.id - second.id;
-}
-
-// play() returns a promise that rejects when the browser blocks autoplay; the poster then stays.
-function playQuietly(video) {
-  video.play()?.catch(() => {});
 }
 
 function HeroVideos({ moving }) {
@@ -95,7 +91,7 @@ function Hero() {
   return (
     <section ref={hero} className="home-hero" aria-label="Welcome">
       <HeroVideos moving={!reduced && !paused && onScreen} />
-      <GlassPane radius={18} wobble className="home-hero-box">
+      <GlassPane radius={18} wobble={!reduced} className="home-hero-box">
         <div className="home-hero-text">
           <h1>Make the coffee you&apos;d queue for.</h1>
           <p>Espresso machines, grinders, manual brewers and fresh beans. Everything between the bean and the cup.</p>
@@ -131,7 +127,6 @@ export default function HomePage() {
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
-  const [reduced] = useState(prefersReducedMotion);
 
   useEffect(() => {
     let stale = false;
@@ -174,17 +169,7 @@ export default function HomePage() {
       </section>
 
       <section className="home-band" aria-label="Brewing at home">
-        <video
-          className="home-band-video"
-          src="/videos/milk-pour.mp4"
-          poster="/videos/milk-pour.jpg"
-          autoPlay={!reduced}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-hidden="true"
-        />
+        <BackgroundVideo name="milk-pour" label="band video" />
         <div className="home-band-text">
           <h2>Café quality, at your counter.</h2>
           <p>

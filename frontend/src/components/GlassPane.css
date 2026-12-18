@@ -8,6 +8,7 @@
 .glass-pane-layer {
   position: absolute;
   inset: 0;
+  line-height: 0; /* the library's inline-flex glass would otherwise sit 3px high */
   pointer-events: none;
 }
 
