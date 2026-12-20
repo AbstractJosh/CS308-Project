@@ -29,6 +29,7 @@ import HelpPage from './pages/HelpPage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import TermsPage from './pages/TermsPage.jsx';
 import PrivacyPage from './pages/PrivacyPage.jsx';
+import SearchPage from './pages/SearchPage.jsx';
 
 // ----- imports: ADMIN (Neslihan: layout; page owners add their admin page imports here) -----
 import RoleRoute from './components/RoleRoute.jsx';
@@ -109,6 +110,7 @@ export default function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/search" element={<SearchPage />} />
 
           {/* ===== ADMIN: only product and sales managers (SCRUM-56) ===== */}
           <Route
