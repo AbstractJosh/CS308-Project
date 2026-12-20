@@ -23,6 +23,7 @@ import CheckoutPage from './pages/CheckoutPage.jsx';
 import CartPage from './pages/CartPage.jsx';
 import OrderHistoryPage from './pages/OrderHistoryPage.jsx';
 import OrderDetailPage from './pages/OrderDetailPage.jsx';
+import RefundsPage from './pages/RefundsPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import WishlistPage from './pages/WishlistPage.jsx';
 import HelpPage from './pages/HelpPage.jsx';
@@ -100,6 +101,15 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <WishlistPage />
+              </ProtectedRoute>
+            }
+          />
+          {/* SCRUM-127 (Sezin): refund requests and their status (req 16). */}
+          <Route
+            path="/refunds"
+            element={
+              <ProtectedRoute>
+                <RefundsPage />
               </ProtectedRoute>
             }
           />
