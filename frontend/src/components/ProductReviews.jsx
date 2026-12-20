@@ -154,7 +154,7 @@ function ReviewAction({ product, eligibility, myReview, onReviewed }) {
   if (eligibility === 'guest') {
     return (
       <p className="muted">
-        <Link to={`/login?redirect=${encodeURIComponent(`/products/${product.id}`)}`} className="text-link">
+        <Link to={`/login?redirect=${encodeURIComponent(`/products/${product.id}`)}&reason=review`} className="text-link">
           Log in
         </Link>{' '}
         to rate a product you bought.
