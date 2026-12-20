@@ -134,6 +134,13 @@
   color: var(--muted);
 }
 
+/* SCRUM-161: "up to N more" and the staff note under the buy row. */
+.product-buy-note {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
 /* ---------- Specs list with --line separators ---------- */
 .product-specs {
   margin: 40px 0 0;
