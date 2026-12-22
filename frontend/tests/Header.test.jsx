@@ -36,35 +36,26 @@ afterEach(() => vi.restoreAllMocks());
 describe('Header', () => {
   afterEach(() => useAuth.mockReturnValue({ user: null }));
 
+  // SCRUM-135: the menu per role is tested in staffHeader.test.jsx.
   it('links to the main pages', () => {
     renderLayout();
-    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
-    expect(screen.getByRole('link', { name: 'Shop' })).toHaveAttribute('href', '/shop');
-    expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/login');
-    expect(screen.getByRole('link', { name: 'Cart' })).toHaveAttribute('href', '/cart');
+    const header = within(screen.getByRole('banner'));
+    expect(header.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    expect(header.getByRole('link', { name: 'Coffee Machines' })).toHaveAttribute('href', '/shop?section=machines');
+    expect(header.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/login');
+    expect(header.getByRole('link', { name: 'Cart' })).toHaveAttribute('href', '/cart');
   });
 
-  it('hides Orders and Admin from guests', () => {
-    renderLayout();
-    expect(screen.queryByRole('link', { name: 'Orders' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
-  });
-
-  it('shows Orders but not Admin to a customer', () => {
+  it('keeps Orders out of the top bar; customers find it in the footer and their profile', () => {
     useAuth.mockReturnValue({ user: { role: 'CUSTOMER' } });
     renderLayout();
-    expect(screen.getByRole('link', { name: 'Orders' })).toHaveAttribute('href', '/orders');
-    expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/profile');
-    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
-  });
-
-  it.each([
-    ['PRODUCT_MANAGER', '/admin/deliveries'],
-    ['SALES_MANAGER', '/admin/pricing'],
-  ])('sends %s to their own admin page', (role, path) => {
-    useAuth.mockReturnValue({ user: { role } });
-    renderLayout();
-    expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('href', path);
+    const header = within(screen.getByRole('banner'));
+    expect(header.queryByRole('link', { name: 'Orders' })).not.toBeInTheDocument();
+    expect(header.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/profile');
+    expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Orders' })).toHaveAttribute(
+      'href',
+      '/orders'
+    );
   });
 
   it('opens the search bar and submits to the shop page', async () => {
@@ -91,7 +82,8 @@ describe('Header', () => {
     await user.click(screen.getByRole('button', { name: 'Open menu' }));
     expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('navigation', { name: 'Main' })).toHaveClass('site-nav-open');
-    await user.click(screen.getByRole('link', { name: 'Shop' }));
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    await user.click(within(nav).getByRole('link', { name: 'Coffee' }));
     expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByRole('navigation', { name: 'Main' })).not.toHaveClass('site-nav-open');
   });
@@ -118,8 +110,6 @@ describe('Header wishlist link', () => {
     wishlistApi.list.mockResolvedValue({ products: [{ id: 1 }, { id: 2 }, { id: 3 }] });
     renderLayout();
     expect(wishlistIcon()).toHaveAttribute('href', '/wishlist');
-    const nav = within(screen.getByRole('navigation', { name: 'Main' }));
-    expect(nav.getByRole('link', { name: 'Wishlist' })).toHaveAttribute('href', '/wishlist');
     expect(await screen.findByTestId('wishlist-count')).toHaveTextContent('3');
   });
 
@@ -166,7 +156,7 @@ describe('Header wishlist link', () => {
     });
     renderLayout();
     expect(await screen.findByTestId('wishlist-count')).toHaveTextContent('1');
-    await user.click(screen.getByRole('link', { name: 'Shop' }));
+    await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Coffee' }));
     await waitFor(() => expect(screen.getByTestId('wishlist-count')).toHaveTextContent('2'));
     expect(wishlistApi.list).toHaveBeenCalledTimes(2);
   });
@@ -182,22 +172,54 @@ describe('Header wishlist link', () => {
     expect(screen.queryByTestId('wishlist-count')).not.toBeInTheDocument();
     expect(wishlistApi.list).toHaveBeenCalledTimes(1);
   });
-
-  it('closes the mobile menu from the Wishlist link', async () => {
-    const user = userEvent.setup();
-    useAuth.mockReturnValue({ user: { role: 'CUSTOMER' } });
-    renderLayout();
-    await user.click(screen.getByRole('button', { name: 'Open menu' }));
-    const nav = screen.getByRole('navigation', { name: 'Main' });
-    await user.click(within(nav).getByRole('link', { name: 'Wishlist' }));
-    expect(screen.getByLabelText('location')).toHaveTextContent('/wishlist');
-    expect(nav).not.toHaveClass('site-nav-open');
-  });
 });
 
 describe('Footer', () => {
+  afterEach(() => useAuth.mockReturnValue({ user: null }));
+
+  function columnLinks(name) {
+    const column = within(screen.getByRole('contentinfo')).getByRole('navigation', { name });
+    return within(column)
+      .getAllByRole('link')
+      .map((link) => [link.textContent, link.getAttribute('href')]);
+  }
+
   it('shows the course and team line', () => {
     renderLayout();
     expect(screen.getByText('CS308 Software Engineering · Team 10 · Sabancı University')).toBeInTheDocument();
+  });
+
+  it('shows a guest the five sections, the account links and help', () => {
+    renderLayout();
+    expect(columnLinks('Shop').map(([text]) => text)).toEqual([
+      'Coffee Machines',
+      'Manual Brewers',
+      'Grinders',
+      'Coffee',
+      'Accessories',
+    ]);
+    expect(columnLinks('Your account')).toEqual([
+      ['Log in', '/login'],
+      ['Create an account', '/register'],
+      ['Cart', '/cart'],
+    ]);
+    expect(columnLinks('Help').map(([, href]) => href)).toEqual(['/help', '/help/returns', '/help/payment', '/about']);
+  });
+
+  it("shows a customer their orders, wishlist and profile", async () => {
+    useAuth.mockReturnValue({ user: { role: 'CUSTOMER' } });
+    renderLayout();
+    expect(columnLinks('Your account')).toEqual([
+      ['Orders', '/orders'],
+      ['Wishlist', '/wishlist'],
+      ['Profile', '/profile'],
+    ]);
+    await waitFor(() => expect(wishlistApi.list).toHaveBeenCalled());
+  });
+
+  it.each(['PRODUCT_MANAGER', 'SALES_MANAGER', 'SUPPORT_AGENT'])('is hidden for %s', (role) => {
+    useAuth.mockReturnValue({ user: { role } });
+    renderLayout();
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
   });
 });
