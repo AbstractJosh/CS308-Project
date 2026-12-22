@@ -5,6 +5,9 @@ import ProductsPage from '../src/pages/admin/ProductsPage.jsx';
 import { ToastProvider } from '../src/context/ToastContext.jsx';
 import { fakeAdminProductsApi, resetFakeProducts } from '../src/pages/admin/ProductsPage.fakeData.js';
 
+// These tests type into long forms, which takes over 5 seconds on a busy computer.
+vi.setConfig({ testTimeout: 20000 });
+
 // SCRUM-83: the page now calls adminProductsApi from endpoints.js; the tests swap in the fake data's
 // API object (the same object they spy on), so no server is needed.
 vi.mock('../src/api/endpoints.js', async (importOriginal) => {

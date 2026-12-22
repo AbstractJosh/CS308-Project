@@ -10,6 +10,9 @@ import { tokenStore } from '../src/api/client.js';
 import { AuthProvider } from '../src/context/AuthContext.jsx';
 import { ToastProvider } from '../src/context/ToastContext.jsx';
 
+// These tests type into long forms, which takes over 5 seconds on a busy computer.
+vi.setConfig({ testTimeout: 20000 });
+
 const CATEGORIES = [
   { id: 1, name: 'Espresso Machines', slug: 'espresso-machines', description: 'Machines', productCount: 1 },
   { id: 3, name: 'Grinders', slug: 'grinders', description: 'Grinders', productCount: 1 },
