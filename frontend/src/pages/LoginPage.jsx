@@ -10,12 +10,26 @@ import './AuthPage.css';
 
 // Login page, route /login (handbook 9.8). Owner: Sezin (SCRUM-20).
 // /login?redirect=/checkout&reason=checkout sends the user back after logging in (handbook 7.3).
+// SCRUM-163: ?reason says why the user was sent here, so the page can tell them.
+const REASONS = {
+  checkout: 'Please log in to continue to checkout.',
+  expired: 'Your login has expired. Please log in again to continue.',
+  wishlist: 'Please log in to save products to your wishlist.',
+  review: 'Please log in to rate and review a product you bought.',
+};
+
+// The message for ?reason; a page that sent the user here without a known reason gets a general one.
+export function loginReason(reason, redirect) {
+  if (Object.hasOwn(REASONS, reason)) return REASONS[reason];
+  return redirect === '/' ? '' : 'Please log in to continue.';
+}
+
 export default function LoginPage() {
   const { user, login } = useAuth();
   const { notify } = useToast();
   const [params] = useSearchParams();
   const redirect = safeRedirect(params.get('redirect'));
-  const fromCheckout = params.get('reason') === 'checkout';
+  const notice = loginReason(params.get('reason'), redirect);
 
   const [form, setForm] = useState({ email: '', password: '' });
   const [submitted, setSubmitted] = useState(false);
@@ -82,9 +96,9 @@ export default function LoginPage() {
 
         <div className="card auth-card">
           <h2 className="auth-title">Log in</h2>
-          {fromCheckout && (
+          {notice && (
             <p className="auth-notice" role="status">
-              Please log in to continue to checkout.
+              {notice}
             </p>
           )}
 
