@@ -9,16 +9,16 @@ const official = (brand) => `${brand} official distributor`;
 
 // 13.1: insert in this order.
 export const categories = [
-  { name: 'Espresso Machines', slug: 'espresso-machines', description: 'Barista-style espresso machines where you grind, tamp and steam milk yourself.' },
-  { name: 'Fully Automatic Machines', slug: 'automatic-machines', description: 'Bean-to-cup machines that grind, brew and froth milk at the press of a button.' },
-  { name: 'Filter Coffee Machines', slug: 'filter-machines', description: 'Drip brewers for easy batch coffee, some with a built-in grinder or thermal jug.' },
-  { name: 'Turkish Coffee Machines', slug: 'turkish-coffee-machines', description: 'Machines that brew Turkish coffee with foam.' },
-  { name: 'French Press & Moka Pot', slug: 'french-press-moka', description: 'Manual brewers for the stove top or the kettle.' },
-  { name: 'Professional Machines', slug: 'professional-machines', description: 'High-capacity machines for offices, cafes and restaurants.' },
-  { name: 'Coffee', slug: 'coffee', description: 'Espresso, filter and Turkish coffee, as beans or ground.' },
-  { name: 'Grinders', slug: 'grinders', description: 'Electric and manual grinders for espresso, filter and Turkish coffee.' },
-  { name: 'Coffee Serving', slug: 'coffee-serving', description: 'Glasses, milk jugs, frothers and thermoses.' },
-  { name: 'Care & Accessories', slug: 'care-accessories', description: 'Cleaning and descaling products, water filters, tampers and milk jugs.' },
+  { name: 'Espresso Machines', slug: 'espresso-machines', section: 'machines', description: 'Barista-style espresso machines where you grind, tamp and steam milk yourself.' },
+  { name: 'Fully Automatic Machines', slug: 'automatic-machines', section: 'machines', description: 'Bean-to-cup machines that grind, brew and froth milk at the press of a button.' },
+  { name: 'Filter Coffee Machines', slug: 'filter-machines', section: 'machines', description: 'Drip brewers for easy batch coffee, some with a built-in grinder or thermal jug.' },
+  { name: 'Turkish Coffee Machines', slug: 'turkish-coffee-machines', section: 'machines', description: 'Machines that brew Turkish coffee with foam.' },
+  { name: 'French Press & Moka Pot', slug: 'french-press-moka', section: 'brewers', description: 'Manual brewers for the stove top or the kettle.' },
+  { name: 'Professional Machines', slug: 'professional-machines', section: 'machines', description: 'High-capacity machines for offices, cafes and restaurants.' },
+  { name: 'Coffee', slug: 'coffee', section: 'coffee', description: 'Espresso, filter and Turkish coffee, as beans or ground.' },
+  { name: 'Grinders', slug: 'grinders', section: 'grinders', description: 'Electric and manual grinders for espresso, filter and Turkish coffee.' },
+  { name: 'Coffee Serving', slug: 'coffee-serving', section: 'accessories', description: 'Glasses, milk jugs, frothers and thermoses.' },
+  { name: 'Care & Accessories', slug: 'care-accessories', section: 'accessories', description: 'Cleaning and descaling products, water filters, tampers and milk jugs.' },
 ];
 
 // One product per line, in the column order of Appendix A:

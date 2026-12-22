@@ -17,6 +17,7 @@ vi.mock('../../src/services/adminCatalog.service.js', () => ({
   setStock: vi.fn(),
   createCategory: vi.fn(),
   deleteCategory: vi.fn(),
+  updateCategorySection: vi.fn(),
 }));
 vi.mock('../../src/services/invoice.service.js', () => ({ listInvoices: vi.fn(), getInvoicePdf: vi.fn() }));
 
@@ -47,6 +48,7 @@ describe('product manager role (req 17)', () => {
     ['delete', '/api/admin/products/52'],
     ['patch', '/api/admin/products/52/stock'],
     ['post', '/api/admin/categories'],
+    ['patch', '/api/admin/categories/11'],
     ['delete', '/api/admin/categories/11'],
     ['get', '/api/admin/invoices'],
   ];
@@ -173,16 +175,16 @@ describe('stock', () => {
 
 describe('categories', () => {
   it('POST creates a category: 201 { category }', async () => {
-    const category = { id: 11, name: 'Milk Frothers', slug: 'milk-frothers', description: null, productCount: 0 };
+    const category = { id: 11, name: 'Milk Frothers', slug: 'milk-frothers', section: 'accessories', description: null, productCount: 0 };
     adminCatalogService.createCategory.mockResolvedValue(category);
-    const res = await request(app).post('/api/admin/categories').set(PM).send({ name: 'Milk Frothers' });
+    const res = await request(app).post('/api/admin/categories').set(PM).send({ name: 'Milk Frothers', section: 'accessories' });
     expect(res.status).toBe(201);
     expect(res.body).toEqual({ category });
-    expect(adminCatalogService.createCategory).toHaveBeenCalledWith({ name: 'Milk Frothers', description: null });
+    expect(adminCatalogService.createCategory).toHaveBeenCalledWith({ name: 'Milk Frothers', section: 'accessories', description: null });
   });
 
   it('POST with a bad slug answers 400', async () => {
-    const res = await request(app).post('/api/admin/categories').set(PM).send({ name: 'X', slug: 'Bad Slug' });
+    const res = await request(app).post('/api/admin/categories').set(PM).send({ name: 'X', section: 'coffee', slug: 'Bad Slug' });
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('Slug can only have lowercase letters, digits and single dashes');
   });
