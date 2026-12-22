@@ -2,6 +2,10 @@
   margin-bottom: 32px;
 }
 
+.orders-head-note {
+  margin: 12px 0 0;
+}
+
 .order-filters {
   display: flex;
   flex-wrap: wrap;

@@ -87,6 +87,14 @@ export default function OrderHistoryPage() {
           <h1>
             Order <em>history</em>
           </h1>
+          {status === 'ready' && orders.length > 0 && (
+            <p className="muted orders-head-note">
+              Need to return something?{' '}
+              <Link to="/refunds" className="text-link">
+                Refund requests
+              </Link>
+            </p>
+          )}
         </div>
 
         {status === 'loading' && <PageMessage title="Loading orders" text="This only takes a moment." />}

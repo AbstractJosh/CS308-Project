@@ -190,3 +190,24 @@ describe('OrderHistoryPage status filter', () => {
     expect(screen.queryByRole('group', { name: 'Filter orders by status' })).not.toBeInTheDocument();
   });
 });
+
+describe('OrderHistoryPage refunds link', () => {
+  beforeEach(() => {
+    vi.spyOn(ordersApi, 'list').mockImplementation(() => fakeOrdersApi.list());
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('links to the refund requests page when there are orders', async () => {
+    renderAt('/orders');
+    await screen.findAllByRole('link', { name: /Order #/ });
+    expect(screen.getByRole('link', { name: 'Refund requests' })).toHaveAttribute('href', '/refunds');
+  });
+
+  it('shows no refunds link when there are no orders', async () => {
+    vi.spyOn(ordersApi, 'list').mockResolvedValueOnce({ orders: [] });
+    renderAt('/orders');
+    expect(await screen.findByText('No orders yet')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Refund requests' })).not.toBeInTheDocument();
+  });
+});
