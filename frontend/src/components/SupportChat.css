@@ -17,7 +17,21 @@
   pointer-events: auto;
 }
 
-/* ---------- Round button ---------- */
+/* ---------- Round button: a drop of dark glass ---------- */
+.support-chat-glass {
+  --glass-tint: rgba(58, 50, 44, 0.68);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.5s var(--ease-spring);
+}
+
+.support-chat-glass:hover {
+  transform: translateY(-2px) scale(1.06);
+}
+
+.support-chat-glass:active {
+  transform: scale(0.94);
+}
+
 .support-chat-toggle {
   position: relative;
   display: inline-flex;
@@ -28,21 +42,8 @@
   padding: 0;
   border: 1px solid transparent;
   border-radius: 50%;
-  background: var(--iron);
-  color: var(--porcelain);
-  box-shadow: var(--shadow-card);
-  transition: background-color var(--speed-fast), transform var(--speed) var(--ease-out),
-    box-shadow var(--speed) var(--ease-out);
-}
-
-.support-chat-toggle:hover {
-  background: var(--brown);
-  box-shadow: var(--shadow-card);
-  transform: translateY(-2px);
-}
-
-.support-chat-toggle:active {
-  transform: translateY(0);
+  background: none;
+  color: #fff;
 }
 
 .support-chat-toggle:focus-visible,

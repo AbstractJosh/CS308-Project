@@ -1,0 +1,29 @@
+/* The drop's rim is this background, seen between the old and the new page (utils/liquid.js). */
+::view-transition {
+  background: linear-gradient(160deg, #e2bd8f, #a8713f 55%, #6b4426);
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Until its first keyframe the new page must not flash over the old one. */
+::view-transition-new(root) {
+  clip-path: circle(0);
+}
+
+/* The wipe is the entrance: the page's own one (global.css, HomePage.css) would blur it. */
+[data-wiped] .app-main > *,
+[data-wiped] .home-hero-box,
+[data-wiped] .home-hero-text > * {
+  animation: none;
+}
+
+/* Bending what is behind the glass costs too many frames here: only blur it during the wipe. */
+[data-wiped='running'] .glass-pane-layer {
+  -webkit-backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(1.5) !important;
+  backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(1.5) !important;
+}

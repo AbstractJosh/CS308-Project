@@ -49,6 +49,7 @@
 
   /* Motion and depth */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.5, 1); /* goes a little too far, then settles */
   --speed-fast: 0.15s;
   --speed: 0.3s;
   --speed-slow: 0.6s;
@@ -225,17 +226,21 @@ td {
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
-  transition: background var(--speed-fast), box-shadow var(--speed-fast), transform var(--speed-fast);
+  transition: background-color var(--speed-fast), background-position 0.7s var(--ease-out),
+    box-shadow var(--speed-fast), transform var(--speed) var(--ease-spring);
 }
 
+/* The first layer is a streak of light that waits beside the button and crosses it on hover. */
 .btn-primary {
   color: var(--porcelain);
-  background: linear-gradient(180deg, #5c5652, #3a3430);
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.28) 50%, transparent 58%) 100% 0 / 300%
+      100% no-repeat,
+    linear-gradient(180deg, #5c5652, #3a3430);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 18px -10px rgba(20, 16, 13, 0.5);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #6e6762, #423b37);
+  background-position: 0 0, 0 0;
 }
 
 .btn-secondary {
@@ -299,7 +304,8 @@ td {
 }
 
 .hover-lift:hover {
-  transform: translateY(-3px);
+  transform: translateY(-5px);
+  box-shadow: 0 0 0 1px var(--line), 0 26px 44px -22px rgba(20, 16, 13, 0.45);
 }
 
 /* White-to-porcelain tile behind product photos (their white backgrounds then look intentional). */
@@ -424,20 +430,21 @@ td {
   z-index: 1000;
   width: max-content;
   max-width: min(520px, calc(100% - 32px));
-  padding: 12px 18px;
-  border-radius: 12px;
-  background: #fcfbfa;
   color: var(--ink);
   font-size: 15px;
+  animation: toast-in 0.5s var(--ease-spring) backwards;
+}
+
+.toast-glass {
+  --glass-tint: rgba(255, 255, 255, 0.66);
+  --glass-blur: 4px;
+  padding: 14px 20px;
   box-shadow: 0 0 0 1px var(--line), var(--shadow-card);
 }
 
-.toast-success {
-  border-left: 3px solid var(--iron);
-}
-
-.toast-error {
-  border-left: 3px solid var(--error);
+.toast-error .toast-glass {
+  color: var(--error);
+  font-weight: 500;
 }
 
 /* ---------- Cart count in the header ---------- */
@@ -460,7 +467,98 @@ td {
   text-align: center;
 }
 
+.site-cart-count,
+.site-wishlist-count {
+  animation: pop 0.45s var(--ease-spring) backwards;
+}
+
 /* ---------- Motion ---------- */
+/* Panes of glass move without fading: see GlassPane.jsx. */
+@keyframes glass-in {
+  from {
+    transform: translateY(36px) scale(0.94);
+  }
+}
+
+@keyframes drop-in {
+  from {
+    transform: translateY(-14px) scale(0.97);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    translate: 0 90px;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.3);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+/* Every page but the home page (its hero has its own entrance) rises in when it opens. */
+.app-main > :not(.home) {
+  animation: page-in 0.55s var(--ease-out) backwards;
+}
+
+/* Scroll animations: tiles, cards and headings rise as they enter the window, and the band
+   videos and photos drift behind their frames. Browsers without view() simply show everything. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 48px;
+    scale: 0.96;
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: 0 -5%;
+  }
+  to {
+    translate: 0 5%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .product-card,
+    .home-tile,
+    .home-section h2,
+    .home-band-text > *,
+    .site-footer-columns > * {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+
+    /* Neighbours follow one after another. */
+    .home-tile:nth-child(2),
+    .product-card:nth-child(4n + 2) { animation-range: entry 4% entry 52%; }
+    .home-tile:nth-child(3),
+    .product-card:nth-child(4n + 3) { animation-range: entry 8% entry 59%; }
+    .home-tile:nth-child(4),
+    .product-card:nth-child(4n + 4) { animation-range: entry 12% entry 66%; }
+    .home-tile:nth-child(5) { animation-range: entry 16% entry 73%; }
+
+    .background-video,
+    .home-cups-photo {
+      scale: 1.12;
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
 /* Fade up when a page or section appears: <section className="section fade-up"> */
 @keyframes fade-up {
   from {

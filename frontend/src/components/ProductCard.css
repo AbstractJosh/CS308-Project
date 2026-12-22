@@ -51,6 +51,9 @@
 
 .product-card {
   position: relative;
+  /* Cards far below the window are not laid out or drawn until they come near. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 404px;
 }
 
 .product-card-meta {
@@ -72,7 +75,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
+  gap: 8px;
   margin-top: auto;
   padding-top: 24px;
 }
@@ -80,16 +83,4 @@
 .product-card-price {
   font-size: 17px;
   font-weight: 600;
-}
-
-.product-card-add {
-  position: relative;
-  z-index: 1;
-}
-
-.product-card-add:disabled {
-  opacity: 1;
-  background: #e6e7e9;
-  color: var(--soft);
-  box-shadow: none;
 }

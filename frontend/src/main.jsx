@@ -1,9 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
+import './styles/global.css'; // before App: the pages' own CSS must be able to override it
 import App from './App.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
-import './styles/global.css';
 
 // Provider order (handbook 5): BrowserRouter > ToastProvider > AuthProvider > CartProvider.
 // Shared file: Ulukan adds AuthProvider (Sprint 1) and Sezin adds CartProvider (Sprint 2)

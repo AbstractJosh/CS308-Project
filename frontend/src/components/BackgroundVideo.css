@@ -11,22 +11,19 @@
   left: var(--side-padding);
   bottom: 16px;
   z-index: 2;
+}
+
+.background-video-pause-button {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 0;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  background: none;
   color: #fff;
 }
 
-.background-video-pause:hover {
-  background: rgba(255, 255, 255, 0.28);
-}
-
-.background-video-pause:focus-visible {
+.background-video-pause-button:focus-visible {
   outline-color: #fff;
 }

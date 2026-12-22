@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard.jsx';
 import { categoriesApi, productsApi } from '../api/endpoints.js';
+import { useAfterWipe } from '../hooks/useAfterWipe.js';
 import './CatalogPage.css';
 
 const SORT_OPTIONS = [
@@ -65,7 +66,10 @@ function PageMessage({ title, text, children }) {
   );
 }
 
+const FIRST_CARDS = 12; // more than a window shows; the others follow after the liquid wipe
+
 export default function CatalogPage() {
+  const afterWipe = useAfterWipe();
   const { category: slug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('q')?.trim() ?? '';
@@ -127,7 +131,7 @@ export default function CatalogPage() {
   if (query) eyebrow = 'Search';
 
   return (
-    <section className="section">
+    <section className="section" aria-busy={status === 'loading'}>
       <div className="container">
         <div className="catalog-head">
           <div>
@@ -219,7 +223,7 @@ export default function CatalogPage() {
 
         {status === 'ready' && !unknownCategory && products.length > 0 && (
           <div className="product-grid">
-            {products.map((product) => (
+            {(afterWipe ? products : products.slice(0, FIRST_CARDS)).map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>

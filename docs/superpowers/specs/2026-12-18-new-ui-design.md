@@ -121,7 +121,27 @@ Prices use `tabular-nums`. The old italic gold `<em>` in headings becomes plain 
 - Tables = prototype `table`/`th`/`td`, numbers right-aligned. Timeline = prototype `.tl`.
 - Toasts, dialog and chat box = the prototype's.
 
-### Glass (liquid-glass-react)
+### Glass (changed on 18 Dec, after the first version)
+
+**liquid-glass-react is out.** In Chromium it only blurred: its displacement filter sits on `filter`,
+which did not bend the page behind it (checked on one video frame, also at 4x strength). The
+tints on top, up to 90% white, hid the rest. `GlassPane` now draws the glass itself:
+
+- `utils/lens.js` makes a displacement map for the pane's size: flat in the middle, bending
+  towards the middle along the rim. `GlassPane` uses it inside `backdrop-filter`.
+- Chrome, Edge and Opera show the bending. Safari and Firefox show frosted glass.
+- Tints are light (`--glass-tint`), the rim light follows the pointer, and the header turns to dark
+  glass with white text over sections marked `data-dark`.
+- Glass is also used for the section names on the home tiles, all video pause buttons, the search
+  panel, the chat button and the toasts.
+- Never animate `opacity` on a parent of a pane: the glass then loses sight of the page.
+
+Motion: entrances on page load, tiles and cards that rise as they scroll in (CSS `view()`
+timelines), a nav pill that slides, drifting videos, and hover and press effects. All of it stops under
+`prefers-reduced-motion`.
+
+The rest of this section is the first version, kept for the record.
+
 
 Glass is used only where it sits over a photo or video, which is where the effect shows:
 

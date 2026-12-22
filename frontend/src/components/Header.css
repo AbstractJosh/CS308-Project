@@ -13,24 +13,24 @@
 }
 
 .site-bar {
-  --glass-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.78));
+  --bar-ink: var(--ink);
+  --bar-quiet: var(--ink); /* not --soft: photos pass under the glass */
+  --glass-tint: rgba(255, 255, 255, 0.55);
+  --glass-blur: 7px; /* page text must not read through the links */
   width: min(1120px, 100%);
   height: 58px;
   pointer-events: auto;
 }
 
-/* A small highlight on the top edge, like light catching the glass. */
-.site-bar::before {
-  content: '';
-  position: absolute;
-  left: 12%;
-  top: -2px;
-  z-index: 2;
-  width: 120px;
-  height: 6px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #fff, transparent);
-  pointer-events: none;
+/* Over the hero video, the bands and the footer: clear dark glass with white text. */
+.site-bar-dark {
+  --bar-ink: #fff;
+  --bar-quiet: rgba(255, 255, 255, 0.86);
+  --glass-tint: rgba(20, 16, 13, 0.42);
+}
+
+.site-bar-dark :focus-visible {
+  outline-color: #fff;
 }
 
 .site-header-inner {
@@ -38,18 +38,35 @@
   align-items: center;
   gap: 20px;
   height: 100%;
-  padding: 0 10px 0 24px;
+  padding: 0 8px 0 24px; /* right: as much as above and below the round buttons */
 }
 
 .site-logo {
   flex-shrink: 0;
+  color: var(--bar-ink);
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  transition: color var(--speed);
   white-space: nowrap;
 }
 
+/* The pill behind the active link: Header.jsx sets its place and it slides there. */
+.site-nav-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(240, 238, 235, 0.86));
+  box-shadow: inset 0 1px 1px #fff, 0 2px 8px -3px rgba(20, 16, 13, 0.3);
+  opacity: 0;
+  transition: left 0.5s var(--ease-spring), width 0.5s var(--ease-spring), opacity var(--speed);
+}
+
 .site-nav {
+  position: relative;
   display: flex;
   gap: 2px;
   margin-right: auto;
@@ -58,20 +75,19 @@
 .site-nav-link {
   padding: 8px 14px;
   border-radius: var(--radius-pill);
-  color: var(--iron); /* not --soft: the bar can sit over the dark hero video */
+  position: relative;
+  color: var(--bar-quiet);
   font-size: 15px;
   white-space: nowrap;
   transition: color var(--speed-fast), background var(--speed-fast);
 }
 
 .site-nav-link:hover {
-  color: var(--ink);
+  color: var(--bar-ink);
 }
 
 .site-nav-link.active {
   color: var(--ink);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(232, 230, 227, 0.9));
-  box-shadow: inset 0 1px 1px #fff, 0 2px 8px -3px rgba(20, 16, 13, 0.25);
 }
 
 .site-actions {
@@ -84,17 +100,23 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: 50%;
   background: none;
-  color: var(--ink);
+  color: var(--bar-ink);
+  transition: background var(--speed-fast), color var(--speed), scale var(--speed) var(--ease-spring);
 }
 
 .site-icon-button:hover {
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.24);
+  scale: 1.08;
+}
+
+.site-icon-button:active {
+  scale: 0.94;
 }
 
 .site-menu-button {
@@ -124,15 +146,16 @@
   text-align: center;
 }
 
-/* The search box opens in a white panel under the bar. */
+/* The search box opens in a glass panel under the bar. */
 .site-search {
+  --glass-tint: rgba(255, 255, 255, 0.45);
+  --glass-blur: 3px;
   width: min(1120px, 100%);
   margin-top: 8px;
   padding: 12px;
-  border-radius: 16px;
-  background: #fcfbfa;
-  box-shadow: 0 0 0 1px var(--line), var(--shadow-card);
+  box-shadow: var(--shadow-card);
   pointer-events: auto;
+  animation: drop-in 0.45s var(--ease-spring) backwards;
 }
 
 .site-search-form.container {
@@ -160,6 +183,10 @@
     margin-right: 0;
   }
 
+  .site-nav-pill {
+    display: none;
+  }
+
   /* The open menu drops down under the bar as a white panel. */
   .site-nav-open {
     display: flex;
@@ -173,6 +200,7 @@
     border-radius: 16px;
     background: #fcfbfa;
     box-shadow: 0 0 0 1px var(--line), var(--shadow-card);
+    animation: drop-in 0.4s var(--ease-spring) backwards;
   }
 
   .site-nav-open .site-nav-link {
@@ -211,5 +239,6 @@
 
   .site-icon-button {
     width: 36px;
+    height: 36px;
   }
 }

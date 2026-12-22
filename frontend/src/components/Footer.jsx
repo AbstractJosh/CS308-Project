@@ -43,7 +43,7 @@ export default function Footer() {
           <span>Türkiye (₺), English</span>
         </div>
       </div>
-      <div className="site-footer-band">
+      <div className="site-footer-band" data-dark>
         <BackgroundVideo name="home-bottom-beans" label="footer video" />
         <span className="site-footer-wordmark">Crema &amp; Co.</span>
       </div>

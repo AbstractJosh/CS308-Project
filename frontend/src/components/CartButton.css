@@ -1,0 +1,105 @@
+/* One size in both states, so the card never moves. */
+.cart-button {
+  position: relative;
+  z-index: 1; /* above the card's link */
+  flex-shrink: 0;
+  width: 104px; /* a six-digit price still fits next to it */
+  height: 38px;
+  border-radius: var(--radius-input);
+}
+
+/* The trash can and the number. Hidden only once the button has covered them again. */
+.cart-button-under {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--steel-light);
+  visibility: hidden;
+  transition: visibility 0s 0.45s;
+}
+
+.cart-button-open .cart-button-under {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* The button lies over the rest and shrinks to the right. */
+.cart-button-add {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  transition: width 0.45s var(--ease-out), background-position 0.7s var(--ease-out),
+    transform var(--speed) var(--ease-spring);
+}
+
+.cart-button-open .cart-button-add {
+  width: 38px;
+}
+
+.cart-button:not(.cart-button-open) .cart-button-add:disabled {
+  opacity: 1;
+  background: #e6e7e9;
+  color: var(--soft);
+  box-shadow: none;
+}
+
+/* No more in stock: solid grey, not see-through. */
+.cart-button-open .cart-button-add:disabled {
+  opacity: 1;
+  background: var(--steel-light);
+  box-shadow: none;
+}
+
+.cart-button-remove {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-input);
+  background: none;
+  color: var(--soft);
+  transition: color var(--speed-fast), background var(--speed-fast);
+}
+
+.cart-button-remove:hover {
+  background: rgba(138, 43, 32, 0.08);
+  color: var(--error);
+}
+
+.cart-button-count {
+  position: absolute;
+  inset: 0 38px 0 27px; /* from the edge of the trash icon to the edge of the plus */
+  pointer-events: none; /* it overlaps the trash can's button */
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-button-number {
+  animation: cart-button-pop 0.35s var(--ease-spring);
+}
+
+/* Read out by screen readers only. */
+.cart-button-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes cart-button-pop {
+  from {
+    scale: 0.6;
+  }
+}

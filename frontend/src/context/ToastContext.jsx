@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import GlassPane from '../components/GlassPane.jsx';
 
 // Small pop-up messages at the bottom of the screen.
 // Usage: const { notify } = useToast(); notify('Added to cart'); notify('Out of stock', 'error');
@@ -21,7 +22,9 @@ export function ToastProvider({ children }) {
       {children}
       {toast && (
         <div className={`toast toast-${toast.tone}`} role="status">
-          {toast.message}
+          <GlassPane radius={14} className="toast-glass">
+            {toast.message}
+          </GlassPane>
         </div>
       )}
     </ToastContext.Provider>

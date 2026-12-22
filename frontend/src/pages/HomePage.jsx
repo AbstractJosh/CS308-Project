@@ -89,7 +89,7 @@ function Hero() {
   }, []);
 
   return (
-    <section ref={hero} className="home-hero" aria-label="Welcome">
+    <section ref={hero} className="home-hero" aria-label="Welcome" data-dark>
       <HeroVideos moving={!reduced && !paused && onScreen} />
       <GlassPane radius={18} wobble={!reduced} className="home-hero-box">
         <div className="home-hero-text">
@@ -151,7 +151,7 @@ export default function HomePage() {
   const bestSellers = [...products].sort(byPopularity).slice(0, BEST_SELLER_COUNT);
 
   return (
-    <div className="home">
+    <div className="home" aria-busy={status === 'loading'}>
       <Hero />
 
       <section className="container home-section">
@@ -162,13 +162,15 @@ export default function HomePage() {
               <span className="home-tile-photo">
                 <img src={`/images/home/${section.image}.jpg`} alt="" loading="lazy" />
               </span>
-              <h3 className="home-tile-name">{section.name}</h3>
+              <GlassPane radius={12} className="home-tile-label">
+                <h3 className="home-tile-name">{section.name}</h3>
+              </GlassPane>
             </Link>
           ))}
         </div>
       </section>
 
-      <section className="home-band" aria-label="Brewing at home">
+      <section className="home-band" aria-label="Brewing at home" data-dark>
         <BackgroundVideo name="milk-pour" label="band video" />
         <div className="home-band-text">
           <h2>Café quality, at your counter.</h2>

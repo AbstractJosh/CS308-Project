@@ -7,6 +7,7 @@ import { io } from 'socket.io-client';
 import { MessageCircle, Minus, SendHorizontal, X } from 'lucide-react';
 import { tokenStore } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import GlassPane from './GlassPane.jsx';
 import './SupportChat.css';
 
 // A guest's chat survives a reload: the guest token from chat:start (it is sent only once).
@@ -242,17 +243,19 @@ export default function SupportChat() {
         </section>
       )}
 
-      <button
-        type="button"
-        className="support-chat-toggle"
-        aria-expanded={open}
-        aria-controls="support-chat-panel"
-        aria-label={open ? 'Minimise support chat' : unread ? 'Open support chat, new reply' : 'Open support chat'}
-        onClick={() => setOpen((value) => !value)}
-      >
-        {open ? <X {...ICON_PROPS} size={22} /> : <MessageCircle {...ICON_PROPS} size={22} />}
-        {unread && !open && <span className="support-chat-unread" title="New reply" />}
-      </button>
+      <GlassPane radius={28} className="support-chat-glass">
+        <button
+          type="button"
+          className="support-chat-toggle"
+          aria-expanded={open}
+          aria-controls="support-chat-panel"
+          aria-label={open ? 'Minimise support chat' : unread ? 'Open support chat, new reply' : 'Open support chat'}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? <X {...ICON_PROPS} size={22} /> : <MessageCircle {...ICON_PROPS} size={22} />}
+          {unread && !open && <span className="support-chat-unread" title="New reply" />}
+        </button>
+      </GlassPane>
     </div>
   );
 }

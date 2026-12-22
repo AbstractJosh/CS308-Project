@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { playQuietly, prefersReducedMotion } from '../utils/motion.js';
+import GlassPane from './GlassPane.jsx';
 import './BackgroundVideo.css';
 
 // A muted, looping video behind a band (home page, footer). It plays only while on screen,
@@ -40,14 +41,16 @@ export default function BackgroundVideo({ name, label = 'video', className = '' 
         aria-hidden="true"
       />
       {!reduced && (
-        <button
-          type="button"
-          className="background-video-pause"
-          aria-label={`${paused ? 'Play' : 'Pause'} the ${label}`}
-          onClick={() => setPaused((value) => !value)}
-        >
-          {paused ? <Play size={18} strokeWidth={1.6} /> : <Pause size={18} strokeWidth={1.6} />}
-        </button>
+        <GlassPane radius={12} className="background-video-pause">
+          <button
+            type="button"
+            className="background-video-pause-button"
+            aria-label={`${paused ? 'Play' : 'Pause'} the ${label}`}
+            onClick={() => setPaused((value) => !value)}
+          >
+            {paused ? <Play size={18} strokeWidth={1.6} /> : <Pause size={18} strokeWidth={1.6} />}
+          </button>
+        </GlassPane>
       )}
     </>
   );

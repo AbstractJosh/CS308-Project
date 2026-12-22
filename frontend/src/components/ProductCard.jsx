@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import { useAddToCart } from '../hooks/useAddToCart.js';
 import { formatPrice, stockLabel } from '../utils/format.js';
 import { productImage } from '../utils/images.js';
+import CartButton from './CartButton.jsx';
 import ProductBadge from './ProductBadge.jsx';
 import './ProductCard.css';
 
@@ -11,14 +11,13 @@ import './ProductCard.css';
 const LOW_STOCK_LIMIT = 5;
 
 export default function ProductCard({ product }) {
-  const addToCart = useAddToCart();
   const stock = stockLabel(product.quantityInStock);
   const showBadge = product.quantityInStock > LOW_STOCK_LIMIT;
 
   return (
-    <article className="card product-card">
+    <article className="card hover-lift product-card">
       <div className="photo-panel product-card-photo">
-        <img src={productImage(product)} alt={product.name} loading="lazy" />
+        <img src={productImage(product)} alt={product.name} loading="lazy" decoding="async" />
         {showBadge && <ProductBadge product={product} className="product-card-badge" />}
       </div>
       <div className="product-card-body">
@@ -33,15 +32,7 @@ export default function ProductCard({ product }) {
         </p>
         <div className="product-card-footer">
           <span className="product-card-price">{formatPrice(product.price)}</span>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm product-card-add"
-            aria-label={`Add ${product.name} to cart`}
-            disabled={!product.inStock}
-            onClick={() => addToCart(product, 1)}
-          >
-            {product.inStock ? 'Add to cart' : 'Sold out'}
-          </button>
+          <CartButton product={product} />
         </div>
       </div>
     </article>
