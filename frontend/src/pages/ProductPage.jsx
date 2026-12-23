@@ -7,6 +7,7 @@ import ProductReviews from '../components/ProductReviews.jsx';
 import { productsApi } from '../api/endpoints.js';
 import { useAddToCart } from '../hooks/useAddToCart.js';
 import { useCart } from '../context/CartContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { formatPrice, stockLabel } from '../utils/format.js';
 import { productImage } from '../utils/images.js';
 import WishlistButton from '../components/WishlistButton.jsx';
@@ -99,9 +100,12 @@ function ProductDetails({ product }) {
   const left = Math.max(0, product.quantityInStock - inCart);
   const allInCart = !soldOut && left === 0;
   const photoNumbers = Array.from({ length: product.imageCount }, (_, i) => i + 1);
+  // SCRUM-161: staff accounts cannot buy (the header has no cart for them), so they get a note, not the buttons.
+  const { user } = useAuth();
+  const isStaff = Boolean(user) && user.role !== 'CUSTOMER';
 
   function handleAddToCart() {
-    if (soldOut || allInCart) return;
+    if (isStaff || soldOut || allInCart) return;
     const qty = clampQuantity(quantity, left);
     // SCRUM-71: adds to the real cart and shows the toast (or the stock error).
     addToCart(product, qty);
@@ -149,33 +153,46 @@ function ProductDetails({ product }) {
 
           <p className="product-description">{product.description}</p>
 
-          <div className="product-buy">
-            <QuantityStepper
-              value={quantity}
-              max={left}
-              onChange={setQuantity}
-              disabled={soldOut || allInCart}
-            />
-            {allInCart ? (
-              <Link to="/cart" className="btn btn-primary product-add">
-                <ShoppingBag size={18} strokeWidth={1.5} />
-                All {product.quantityInStock} in your cart
-              </Link>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-primary product-add"
-                disabled={soldOut}
-                onClick={handleAddToCart}
-              >
-                <ShoppingBag size={18} strokeWidth={1.5} />
-                Add to cart
-              </button>
-            )}
-            <WishlistButton product={product} />
-          </div>
+          {isStaff ? (
+            <p className="product-buy-note" role="note">
+              Staff accounts cannot buy products. Log in with a customer account to shop.
+            </p>
+          ) : (
+            <div className="product-buy">
+              <QuantityStepper
+                value={quantity}
+                max={left}
+                onChange={setQuantity}
+                disabled={soldOut || allInCart}
+              />
+              {allInCart ? (
+                <Link to="/cart" className="btn btn-primary product-add">
+                  <ShoppingBag size={18} strokeWidth={1.5} />
+                  All {product.quantityInStock} in your cart
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primary product-add"
+                  disabled={soldOut}
+                  onClick={handleAddToCart}
+                >
+                  <ShoppingBag size={18} strokeWidth={1.5} />
+                  Add to cart
+                </button>
+              )}
+              <WishlistButton product={product} />
+            </div>
+          )}
 
-          {soldOut && (
+          {/* SCRUM-161: some units are already in the cart, so say how many more can be added. */}
+          {!isStaff && inCart > 0 && left > 0 && (
+            <p className="product-buy-note">
+              You already have {inCart} in your cart, so you can add up to {left} more.
+            </p>
+          )}
+
+          {!isStaff && soldOut && (
             <p className="product-soldout-note">
               This product is sold out, so it cannot be added to the cart right now. You can still
               find it in search.

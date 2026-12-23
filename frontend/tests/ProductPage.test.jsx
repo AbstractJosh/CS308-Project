@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import ProductPage from '../src/pages/ProductPage.jsx';
 import { ToastProvider } from '../src/context/ToastContext.jsx';
-import { productsApi } from '../src/api/endpoints.js';
+import { authApi, cartApi, productsApi, wishlistApi } from '../src/api/endpoints.js';
+import { tokenStore } from '../src/api/client.js';
 import { AuthProvider } from '../src/context/AuthContext.jsx';
 import { CartProvider } from '../src/context/CartContext.jsx';
 import { saveGuestItems } from '../src/utils/cartStorage.js';
@@ -192,5 +193,88 @@ describe('ProductPage with items already in the cart', () => {
     expect(toCart).toHaveAttribute('href', '/cart');
     expect(screen.queryByRole('button', { name: /add to cart/i })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Increase quantity' })).toBeDisabled();
+  });
+});
+
+// SCRUM-161: the product page says what the user can buy: sold out, up to N more, or nothing for staff.
+describe('ProductPage buying messages (SCRUM-161)', () => {
+  const fourLeft = { ...product, quantityInStock: 4 };
+
+  function renderAs({ role, inCart = 0, shown = fourLeft }) {
+    if (role) {
+      tokenStore.set('test-token');
+      vi.spyOn(authApi, 'me').mockResolvedValue({ user: { id: 9, name: 'Staff', email: 's@crema.com', role } });
+    }
+    if (inCart) {
+      const { id, name, model, serialNumber, price, imageCount, quantityInStock } = shown;
+      saveGuestItems([
+        { productId: id, quantity: inCart, product: { id, name, model, serialNumber, price, imageCount, quantityInStock } },
+      ]);
+    }
+    vi.spyOn(productsApi, 'get').mockResolvedValue({ product: shown });
+    return render(
+      <MemoryRouter initialEntries={['/products/3']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <ToastProvider>
+          <AuthProvider>
+            <CartProvider>
+              <Routes>
+                <Route path="/products/:id" element={<ProductPage />} />
+              </Routes>
+            </CartProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </MemoryRouter>
+    );
+  }
+
+  afterEach(() => {
+    tokenStore.clear();
+    saveGuestItems([]);
+  });
+
+  it('says how many more can be added when some are already in the cart', async () => {
+    renderAs({ inCart: 1 });
+    expect(await screen.findByText('You already have 1 in your cart, so you can add up to 3 more.')).toBeInTheDocument();
+  });
+
+  it('shows no "up to" message when the cart has none of this product', async () => {
+    renderAs({});
+    await screen.findByRole('button', { name: /add to cart/i });
+    expect(screen.queryByText(/you can add up to/i)).not.toBeInTheDocument();
+  });
+
+  it('shows no "up to" message when the cart already holds all of them', async () => {
+    renderAs({ inCart: 4 });
+    await screen.findByRole('link', { name: 'All 4 in your cart' });
+    expect(screen.queryByText(/you can add up to/i)).not.toBeInTheDocument();
+  });
+
+  it('shows the sold out note and a disabled button for a guest', async () => {
+    renderAs({ shown: soldOutProduct });
+    expect(await screen.findByText(/This product is sold out/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /add to cart/i })).toBeDisabled();
+  });
+
+  it.each(['PRODUCT_MANAGER', 'SALES_MANAGER'])('tells a %s that staff cannot buy and hides the buttons', async (role) => {
+    renderAs({ role });
+    expect(await screen.findByRole('note')).toHaveTextContent(
+      'Staff accounts cannot buy products. Log in with a customer account to shop.'
+    );
+    expect(screen.queryByRole('button', { name: /add to cart/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Increase quantity' })).not.toBeInTheDocument();
+  });
+
+  it('shows the staff note instead of the sold out note', async () => {
+    renderAs({ role: 'SALES_MANAGER', shown: soldOutProduct });
+    expect(await screen.findByRole('note')).toBeInTheDocument();
+    expect(screen.queryByText(/This product is sold out, so/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the buttons for a customer', async () => {
+    vi.spyOn(cartApi, 'get').mockResolvedValue({ cart: { items: [], subtotal: 0, itemCount: 0 } });
+    vi.spyOn(wishlistApi, 'list').mockResolvedValue({ products: [] });
+    renderAs({ role: 'CUSTOMER' });
+    expect(await screen.findByRole('button', { name: /add to cart/i })).toBeEnabled();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 });
