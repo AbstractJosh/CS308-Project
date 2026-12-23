@@ -92,3 +92,52 @@ describe('ProfilePage', () => {
     expect(wishlistApi.list).not.toHaveBeenCalled();
   });
 });
+
+describe('ProfilePage customer ID and staff view', () => {
+  it('shows a customer their customer ID and no Role row', async () => {
+    logInAs(customer);
+    renderAt('/profile');
+    await screen.findByRole('heading', { level: 1, name: 'Hello, Demo' });
+    expect(within(screen.getByText('Customer ID').closest('div')).getByText('1')).toBeInTheDocument();
+    expect(screen.queryByText('Role')).not.toBeInTheDocument();
+  });
+
+  it('shows a product manager their role and no Customer ID row', async () => {
+    logInAs({ ...customer, name: 'Demo Manager', role: 'PRODUCT_MANAGER' });
+    renderAt('/profile');
+    await screen.findByRole('heading', { level: 1, name: 'Hello, Demo' });
+    expect(within(screen.getByText('Role').closest('div')).getByText('Product manager')).toBeInTheDocument();
+    expect(screen.queryByText('Customer ID')).not.toBeInTheDocument();
+  });
+
+  it('shows the role name of a sales manager', async () => {
+    logInAs({ ...customer, name: 'Demo Manager', role: 'SALES_MANAGER' });
+    renderAt('/profile');
+    await screen.findByRole('heading', { level: 1, name: 'Hello, Demo' });
+    expect(within(screen.getByText('Role').closest('div')).getByText('Sales manager')).toBeInTheDocument();
+  });
+
+  it('shows the role name of a support agent', async () => {
+    logInAs({ ...customer, name: 'Demo Agent', role: 'SUPPORT_AGENT' });
+    renderAt('/profile');
+    await screen.findByRole('heading', { level: 1, name: 'Hello, Demo' });
+    expect(within(screen.getByText('Role').closest('div')).getByText('Support agent')).toBeInTheDocument();
+  });
+
+  it('shows staff no orders or wishlist link but still the log out button', async () => {
+    logInAs({ ...customer, name: 'Demo Manager', role: 'PRODUCT_MANAGER' });
+    renderAt('/profile');
+    await screen.findByRole('heading', { level: 1, name: 'Hello, Demo' });
+    expect(screen.queryByRole('link', { name: 'Your orders' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Your wishlist' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
+  });
+
+  it('still links a customer to their orders', async () => {
+    logInAs(customer);
+    renderAt('/profile');
+    await screen.findByRole('heading', { level: 1, name: 'Hello, Demo' });
+    const main = within(screen.getByRole('main'));
+    expect(main.getByRole('link', { name: 'Your orders' })).toHaveAttribute('href', '/orders');
+  });
+});

@@ -7,6 +7,8 @@ import './DeliveriesPage.css';
 // /admin/deliveries: the product manager's delivery list (req 12). Owner: Neslihan (SCRUM-57).
 // One row per order item, with the fields of handbook 8.3. SCRUM-60: the product manager moves
 // an order forward (in transit, then delivered); delivered orders mark their rows completed.
+// SCRUM-139: the rows are grouped under their order, with one status button per order, because
+// the status belongs to the order and the button always moved every row of it together.
 const FILTERS = [
   { label: 'To deliver', completed: false },
   { label: 'Completed', completed: true },
@@ -24,6 +26,26 @@ const EMPTY_TEXT = {
   true: 'No completed deliveries yet.',
   undefined: 'No deliveries yet. They are created when a customer places an order.',
 };
+
+// Groups the rows by order, keeping the order the API sent them in (open ones first, newest first).
+export function groupByOrder(deliveries) {
+  const groups = new Map();
+  for (const delivery of deliveries) {
+    if (!groups.has(delivery.orderId)) {
+      groups.set(delivery.orderId, {
+        orderId: delivery.orderId,
+        customerId: delivery.customerId,
+        deliveryAddress: delivery.deliveryAddress,
+        orderStatus: delivery.orderStatus,
+        rows: [],
+      });
+    }
+    groups.get(delivery.orderId).rows.push(delivery);
+  }
+  return [...groups.values()];
+}
+
+const productCount = (count) => `${count} ${count === 1 ? 'product' : 'products'}`;
 
 export default function DeliveriesPage() {
   const [filter, setFilter] = useState(FILTERS[0]);
@@ -110,50 +132,57 @@ export default function DeliveriesPage() {
             <thead>
               <tr>
                 <th scope="col">Delivery</th>
-                <th scope="col">Order</th>
-                <th scope="col">Customer</th>
                 <th scope="col">Product</th>
                 <th scope="col">Qty</th>
                 <th scope="col">Total</th>
-                <th scope="col">Address</th>
-                <th scope="col">Order status</th>
                 <th scope="col">Completed</th>
-                <th scope="col">Action</th>
               </tr>
             </thead>
-            <tbody>
-              {state.deliveries.map((delivery) => (
-                <tr key={delivery.id}>
-                  <td className="mono">#{delivery.id}</td>
-                  <td className="mono">#{delivery.orderId}</td>
-                  <td className="mono">#{delivery.customerId}</td>
-                  <td>
-                    {delivery.productName}
-                    <span className="deliveries-sub mono">Product #{delivery.productId}</span>
-                  </td>
-                  <td>{delivery.quantity}</td>
-                  <td>{formatPrice(delivery.totalPrice)}</td>
-                  <td className="deliveries-address">{delivery.deliveryAddress}</td>
-                  <td>
-                    <OrderStatusPill status={delivery.orderStatus} />
-                  </td>
-                  <td>{delivery.completed ? 'Yes' : 'No'}</td>
-                  <td>
-                    {NEXT_ACTION[delivery.orderStatus] && (
-                      <button
-                        type="button"
-                        className="btn btn-secondary deliveries-action"
-                        disabled={moving === delivery.orderId}
-                        aria-label={`${NEXT_ACTION[delivery.orderStatus].label}: order #${delivery.orderId}`}
-                        onClick={() => moveOrder(delivery.orderId, NEXT_ACTION[delivery.orderStatus].status)}
-                      >
-                        {moving === delivery.orderId ? 'Saving…' : NEXT_ACTION[delivery.orderStatus].label}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
+            {groupByOrder(state.deliveries).map((order) => {
+              const next = NEXT_ACTION[order.orderStatus];
+              return (
+                <tbody key={order.orderId} className="deliveries-order" aria-label={`Order #${order.orderId}`}>
+                  <tr className="deliveries-order-row">
+                    <th scope="rowgroup" colSpan={5}>
+                      <div className="deliveries-order-head">
+                        <div className="deliveries-order-info">
+                          <span className="deliveries-order-title">Order #{order.orderId}</span>
+                          <span className="mono">Customer #{order.customerId}</span>
+                          <span className="muted">{productCount(order.rows.length)}</span>
+                          <span className="deliveries-address">{order.deliveryAddress}</span>
+                        </div>
+                        <div className="deliveries-order-status">
+                          <OrderStatusPill status={order.orderStatus} />
+                          {next && (
+                            <button
+                              type="button"
+                              className="btn btn-secondary deliveries-action"
+                              disabled={moving === order.orderId}
+                              aria-label={`${next.label}: order #${order.orderId}`}
+                              onClick={() => moveOrder(order.orderId, next.status)}
+                            >
+                              {moving === order.orderId ? 'Saving…' : next.label}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </th>
+                  </tr>
+                  {order.rows.map((delivery) => (
+                    <tr key={delivery.id}>
+                      <td className="mono">#{delivery.id}</td>
+                      <td>
+                        {delivery.productName}
+                        <span className="deliveries-sub mono">Product #{delivery.productId}</span>
+                      </td>
+                      <td>{delivery.quantity}</td>
+                      <td>{formatPrice(delivery.totalPrice)}</td>
+                      <td>{delivery.completed ? 'Yes' : 'No'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              );
+            })}
           </table>
         </div>
       )}

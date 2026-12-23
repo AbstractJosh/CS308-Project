@@ -91,7 +91,7 @@ describe('WishlistButton (product page)', () => {
     const user = userEvent.setup();
     renderButton();
     await user.click(await screen.findByRole('button', { name: 'Save to wishlist' }));
-    expect(screen.getByTestId('address')).toHaveTextContent('/login?redirect=%2Fproducts%2F3');
+    expect(screen.getByTestId('address')).toHaveTextContent('/login?redirect=%2Fproducts%2F3&reason=wishlist');
   });
 
   it('is not shown to staff, who have no wishlist', async () => {

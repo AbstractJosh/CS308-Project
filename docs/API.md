@@ -40,7 +40,8 @@ section, never rewrite or delete other people's lines.
 | GET /products?q= | - | query `q` (search, optional, up to 100 characters), works with `category` | 200 `{ products }` | 400 (search too long) |
 | GET /products?sort= | - | query `sort`: `price_asc`, `price_desc`, `popularity` or `newest` (optional), works with `category` and `q` | 200 `{ products }` | 400 (bad sort) |
 
-`category` is `{ id, name, slug, description, productCount }` (productCount counts active products only).
+`category` is `{ id, name, slug, section, description, productCount }` (productCount counts active products only).
+`section` (SCRUM-154) is the shop menu section the category shows under: `machines`, `brewers`, `grinders`, `coffee` or `accessories`. Every category has one.
 `product` is `{ id, name, model, serialNumber, description, quantityInStock, price, warrantyStatus, distributor, imageCount, popularity, categoryId, createdAt, updatedAt, inStock, category: { id, name, slug } }`, never `cost` or `isActive`.
 Sprint 3 (Luis): every Product object (catalog, cart, wishlist, admin) also has `averageRating` (every rating of the product, rounded to 1 decimal, `0` with no ratings) and `ratingCount`. Ratings count at once; comments do not change them.
 Only active products are returned; out-of-stock products are still listed with `inStock: false`. An unknown category slug gives `{ "products": [] }`. Products come in id order.
@@ -266,7 +267,8 @@ The frontend opens it with the login token, for example `fetch('/api/invoices/7/
 | `PATCH /admin/products/:id` | product manager | any fields of `productBody`, at least one | 200 `{ product: adminProduct }` | 400, 401, 403, 404 `Product not found`, 409 (serial number taken) |
 | `DELETE /admin/products/:id` | product manager | - | 204 (no body) | 400 (bad id), 401, 403, 404 `Product not found` |
 | `PATCH /admin/products/:id/stock` | product manager | `{ quantityInStock }` | 200 `{ product: adminProduct }` | 400, 401, 403, 404 `Product not found` |
-| `POST /admin/categories` | product manager | `{ name, slug?, description? }` | 201 `{ category }` | 400, 401, 403, 409 (name or slug taken) |
+| `POST /admin/categories` | product manager | `{ name, section, slug?, description? }` | 201 `{ category }` | 400, 401, 403, 409 (name or slug taken) |
+| `PATCH /admin/categories/:id` | product manager | `{ section }` | 200 `{ category }` | 400 (bad id, missing or wrong section), 401, 403, 404 `Category not found` |
 | `DELETE /admin/categories/:id` | product manager | - | 204 (no body) | 400 (bad id), 401, 403, 404 `Category not found`, 409 `This category still has products` |
 | `GET /admin/invoices` | product manager | query `from`, `to` (`YYYY-MM-DD`, both optional) | 200 `{ invoices: [adminInvoice] }` | 400 (bad date, `from` after `to`), 401, 403 |
 
@@ -331,7 +333,8 @@ A serial number that is already used gives 409 `A product with this serial numbe
 - `DELETE /admin/products/:id` does not delete the row: it sets `is_active = false`, so the product disappears from the shop, carts can no longer add it, and old orders and invoices still point to it (handbook 6.1). A removed product answers 404 on every admin route.
 - `PATCH /admin/products/:id/stock` sets the new stock number (not an amount to add), for example `{ "quantityInStock": 20 }`. The shop shows the new stock right away; `inStock` follows it.
 
-`POST /admin/categories` body: `name` (1 to 80 characters), `slug` (optional, 1 to 80 characters, lowercase letters, digits and `-`; made from the name when left out, `Milk Frothers` -> `milk-frothers`), `description` (optional text). Answers 201 with the same `category` object as `GET /categories`, with `productCount: 0`.
+`POST /admin/categories` body: `name` (1 to 80 characters), `section` (required, one of `machines`, `brewers`, `grinders`, `coffee`, `accessories`; missing gives 400 `Choose a section`, anything else 400 `Section must be one of: machines, brewers, grinders, coffee, accessories`), `slug` (optional, 1 to 80 characters, lowercase letters, digits and `-`; made from the name when left out, `Milk Frothers` -> `milk-frothers`), `description` (optional text). Answers 201 with the same `category` object as `GET /categories`, with `productCount: 0`.
+`PATCH /admin/categories/:id` (SCRUM-154) moves a category to another menu section. Body `{ "section": "brewers" }`, same rules as above. Answers 200 with the same `category` object as `GET /categories`. Only the section can be changed here.
 `DELETE /admin/categories/:id` only works on an empty category: if any product, active or removed, still points to it, it answers 409 `This category still has products`. Move or remove the products first.
 The admin pages read the category list from the public `GET /categories`.
 

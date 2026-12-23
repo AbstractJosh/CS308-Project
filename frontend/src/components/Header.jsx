@@ -5,7 +5,9 @@ import { wishlistApi } from '../api/endpoints.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { homeFor } from '../utils/roleHome.js';
+import { SECTIONS, sectionPath } from '../utils/sections.js';
 import { onWishlistChanged } from '../utils/wishlistEvents.js';
+import { staffMenu } from '../pages/admin/adminMenu.js';
 import './Header.css';
 
 const ICON_PROPS = { size: 20, strokeWidth: 1.5 };
@@ -13,16 +15,14 @@ const ICON_PROPS = { size: 20, strokeWidth: 1.5 };
 export default function Header() {
   const { user } = useAuth();
   const { cart } = useCart();
-  // SCRUM-150: staff get one link to their own area (Admin for managers, Support for the agent)
-  // and no shopping links, because they cannot buy. Guests and customers keep the cart.
+  // SCRUM-135: guests and customers get Home and the five shop sections. Staff get their own
+  // work pages in the same bar (staffMenu) and no shopping links, because they cannot buy.
   const isStaff = Boolean(user) && user.role !== 'CUSTOMER';
-  const staffLabel = user?.role === 'SUPPORT_AGENT' ? 'Support' : 'Admin';
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const inAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
+  const { pathname, search } = useLocation();
   const isCustomer = user?.role === 'CUSTOMER';
   const [wishlistCount, setWishlistCount] = useState(0);
 
@@ -62,39 +62,49 @@ export default function Header() {
     setMenuOpen(false);
   }
 
+  // A section is active on its own page: /shop/<key> (SCRUM-158) or /shop?section=<key> until then.
+  function sectionActive(key) {
+    if (pathname === `/shop/${key}`) return true;
+    return pathname === '/shop' && new URLSearchParams(search).get('section') === key;
+  }
+
   return (
     <header className="site-header">
       <div className="container site-header-inner">
-        <Link to="/" className="site-logo" onClick={closeMenu}>
+        <Link to={isStaff ? homeFor(user.role) : '/'} className="site-logo" onClick={closeMenu}>
           <span className="site-logo-name">CREMA &amp; CO.</span>
           <span className="site-logo-tagline">COFFEE · MACHINES · CARE</span>
         </Link>
 
         <nav className={`site-nav${menuOpen ? ' site-nav-open' : ''}`} aria-label="Main">
-          <NavLink to="/" end className="site-nav-link" onClick={closeMenu}>
-            Home
-          </NavLink>
-          <NavLink to="/shop" className="site-nav-link" onClick={closeMenu}>
-            Shop
-          </NavLink>
-          {isCustomer && (
-            <NavLink to="/orders" className="site-nav-link" onClick={closeMenu}>
-              Orders
-            </NavLink>
-          )}
-          {isCustomer && (
-            <NavLink to="/wishlist" className="site-nav-link site-nav-wishlist" onClick={closeMenu}>
-              Wishlist
-            </NavLink>
-          )}
-          {isStaff && (
-            <NavLink
-              to={homeFor(user.role)}
-              className={({ isActive }) => `site-nav-link${isActive || inAdmin ? ' active' : ''}`}
-              onClick={closeMenu}
-            >
-              {staffLabel}
-            </NavLink>
+          {isStaff ? (
+            staffMenu(user.role).map((item) => (
+              <NavLink key={item.to} to={item.to} className="site-nav-link" onClick={closeMenu}>
+                {item.label}
+              </NavLink>
+            ))
+          ) : (
+            <>
+              <NavLink to="/" end className="site-nav-link" onClick={closeMenu}>
+                Home
+              </NavLink>
+              {SECTIONS.map((section) => (
+                <Link
+                  key={section.key}
+                  to={sectionPath(section.key)}
+                  className={`site-nav-link${sectionActive(section.key) ? ' active' : ''}`}
+                  aria-current={sectionActive(section.key) ? 'page' : undefined}
+                  onClick={closeMenu}
+                >
+                  {section.label}
+                </Link>
+              ))}
+              {user && (
+                <NavLink to="/wishlist" className="site-nav-link site-nav-wishlist" onClick={closeMenu}>
+                  Wishlist
+                </NavLink>
+              )}
+            </>
           )}
         </nav>
 

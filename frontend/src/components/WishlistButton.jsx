@@ -35,7 +35,7 @@ export default function WishlistButton({ product }) {
 
   async function handleClick() {
     if (!user) {
-      navigate(`/login?redirect=${encodeURIComponent(`/products/${product.id}`)}`);
+      navigate(`/login?redirect=${encodeURIComponent(`/products/${product.id}`)}&reason=wishlist`);
       return;
     }
     setSending(true);

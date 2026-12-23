@@ -66,7 +66,7 @@ describe('ProductReviews', () => {
   it('asks a guest to log in, and comes back to this product after', async () => {
     renderReviews();
     const link = await screen.findByRole('link', { name: 'Log in' });
-    expect(link).toHaveAttribute('href', '/login?redirect=%2Fproducts%2F3');
+    expect(link).toHaveAttribute('href', '/login?redirect=%2Fproducts%2F3&reason=review');
     expect(screen.queryByRole('button', { name: 'Send review' })).not.toBeInTheDocument();
   });
 

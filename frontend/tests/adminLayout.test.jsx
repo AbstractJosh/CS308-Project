@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import App from '../src/App.jsx';
 import { tokenStore } from '../src/api/client.js';
 import { AuthProvider } from '../src/context/AuthContext.jsx';
 import { ToastProvider } from '../src/context/ToastContext.jsx';
-import { ADMIN_MENU, menuItem, isAdminPage } from '../src/pages/admin/adminMenu.js';
+import { ADMIN_MENU, menuItem, isAdminPage, staffMenu } from '../src/pages/admin/adminMenu.js';
 
 // SCRUM-56: /admin is only for product and sales managers (req 8, 17).
 // Only fetch is fake: GET /auth/me answers with the user of each test, so the real
@@ -63,21 +63,27 @@ describe('admin area', () => {
     expect(await screen.findByRole('heading', { name: 'No access' })).toBeInTheDocument();
   });
 
+  // SCRUM-135: the page links are in the top bar now, there is no side menu.
+  function topBarLinks() {
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    return within(nav)
+      .getAllByRole('link')
+      .map((link) => link.textContent);
+  }
+
   it('opens the first product manager page from /admin, with only product manager links', async () => {
     renderAt('/admin', 'PRODUCT_MANAGER');
-    expect(await screen.findByText('Product manager')).toBeInTheDocument();
     // The redirect from /admin happens just after the first render, so wait for it.
     await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent(/^\/admin\/deliveries$/));
-    const links = screen.getAllByRole('link').filter((link) => link.className.includes('admin-menu-link'));
-    expect(links.map((link) => link.textContent)).toEqual(['Deliveries', 'Products', 'Stock', 'Comments', 'Invoices']);
+    await waitFor(() => expect(topBarLinks()).toEqual(['Deliveries', 'Products', 'Stock', 'Comments', 'Invoices']));
+    expect(screen.queryByRole('navigation', { name: 'Admin pages' })).not.toBeInTheDocument();
     // Deliveries is a real page since SCRUM-57.
     expect(await screen.findByRole('heading', { name: 'Delivery list' })).toBeInTheDocument();
   });
 
   it('shows the sales manager their own pages', async () => {
     renderAt('/admin/reports', 'SALES_MANAGER');
-    expect(await screen.findByText('Sales manager')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Pricing' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Pricing' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Deliveries' })).not.toBeInTheDocument();
     expect(await screen.findByText('This page is built in Sprint 4.')).toBeInTheDocument();
   });
@@ -85,7 +91,7 @@ describe('admin area', () => {
   it("blocks a manager from the other manager's page", async () => {
     renderAt('/admin/pricing', 'PRODUCT_MANAGER');
     expect(await screen.findByRole('heading', { name: 'No access' })).toBeInTheDocument();
-    // The menu stays, so the product manager can go back to their own pages.
+    // The top bar stays, so the product manager can go back to their own pages.
     expect(screen.getByRole('link', { name: 'Deliveries' })).toBeInTheDocument();
   });
 
@@ -102,6 +108,19 @@ describe('adminMenu', () => {
       expect(new Set(paths).size).toBe(paths.length);
       for (const item of items) expect(item.label && item.sprint).toBeTruthy();
     }
+  });
+
+  it('gives the top bar links of each staff role (SCRUM-135)', () => {
+    expect(staffMenu('PRODUCT_MANAGER')[0]).toEqual({ to: '/admin/deliveries', label: 'Deliveries' });
+    expect(staffMenu('SALES_MANAGER').map((item) => item.to)).toEqual([
+      '/admin/pricing',
+      '/admin/invoices',
+      '/admin/reports',
+      '/admin/refunds',
+    ]);
+    expect(staffMenu('SUPPORT_AGENT')).toEqual([{ to: '/support', label: 'Chat queue' }]);
+    expect(staffMenu('CUSTOMER')).toEqual([]);
+    expect(staffMenu(undefined)).toEqual([]);
   });
 
   it('lets both managers open invoices but only the sales manager open pricing', () => {
