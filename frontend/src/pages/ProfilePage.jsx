@@ -5,6 +5,12 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import './ProfilePage.css';
 
+const ROLE_NAMES = {
+  PRODUCT_MANAGER: 'Product manager',
+  SALES_MANAGER: 'Sales manager',
+  SUPPORT_AGENT: 'Support agent',
+};
+
 export default function ProfilePage() {
   const { user, logout } = useAuth();
   const { notify } = useToast();
@@ -30,6 +36,12 @@ export default function ProfilePage() {
           <div className="profile-card">
             <h2 className="profile-card-title">Profile</h2>
             <dl className="profile-list">
+              {user.role === 'CUSTOMER' && (
+                <div>
+                  <dt>Customer ID</dt>
+                  <dd>{user.id}</dd>
+                </div>
+              )}
               <div>
                 <dt>Name</dt>
                 <dd>{user.name}</dd>
@@ -42,14 +54,22 @@ export default function ProfilePage() {
                 <dt>Home address</dt>
                 <dd>{user.homeAddress}</dd>
               </div>
+              {user.role !== 'CUSTOMER' && (
+                <div>
+                  <dt>Role</dt>
+                  <dd>{ROLE_NAMES[user.role] ?? user.role}</dd>
+                </div>
+              )}
             </dl>
           </div>
 
           <div className="profile-actions">
-            <Link to="/orders" className="btn btn-secondary">
-              <Package size={20} strokeWidth={1.5} aria-hidden="true" />
-              Your orders
-            </Link>
+            {user.role === 'CUSTOMER' && (
+              <Link to="/orders" className="btn btn-secondary">
+                <Package size={20} strokeWidth={1.5} aria-hidden="true" />
+                Your orders
+              </Link>
+            )}
             {user.role === 'CUSTOMER' && (
               <Link to="/wishlist" className="btn btn-secondary">
                 <Heart size={20} strokeWidth={1.5} aria-hidden="true" />

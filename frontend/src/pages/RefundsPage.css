@@ -1,0 +1,55 @@
+/* Refunds page (SCRUM-127, Sezin). Layout only: colours, fonts and pills come from global.css. */
+.refunds-head {
+  margin-bottom: 32px;
+}
+
+.refunds-block {
+  margin-bottom: 40px;
+}
+
+.refunds-title {
+  font-size: 24px;
+  margin-bottom: 16px;
+}
+
+.refunds-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.refunds-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.refunds-row-info {
+  min-width: 0;
+}
+
+.refunds-product {
+  margin: 0;
+}
+
+.refunds-meta {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.refunds-row-side,
+.refunds-ask {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.refunds-error {
+  margin: 8px 0 0;
+}
