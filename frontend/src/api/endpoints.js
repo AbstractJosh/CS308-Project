@@ -105,3 +105,11 @@ export const reviewsApi = {
   create: (productId, body) =>
     api(`/products/${encodeURIComponent(productId)}/reviews`, { method: 'POST', body }),
 };
+
+// ===== REFUNDS: refundsApi (Luis's API, Sezin's refunds page) =====
+// SCRUM-127 (Sezin): Luis's customer refund routes (SCRUM-116, docs/API.md). Customers only (staff get 403).
+// list: GET /refunds -> { refunds }, newest first. create: POST /refunds { orderItemId, quantity? } -> 201 { refund }.
+export const refundsApi = {
+  list: () => api('/refunds'),
+  create: (body) => api('/refunds', { method: 'POST', body }),
+};
