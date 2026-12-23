@@ -74,7 +74,7 @@ describe('CatalogPage search and sort together', () => {
     renderAt('/shop?q=beans&sort=price_asc');
     await screen.findByText(/PRODUCTS?$/);
     const chips = within(screen.getByRole('navigation', { name: 'Categories' }));
-    expect(chips.getByRole('link', { name: 'Coffee' })).toHaveAttribute('href', '/shop/coffee?q=beans&sort=price_asc');
+    expect(chips.getByRole('link', { name: 'Coffee' })).toHaveAttribute('href', '/shop/coffee?category=coffee&q=beans&sort=price_asc');
     expect(chips.getByRole('link', { name: 'All' })).toHaveAttribute('href', '/shop?q=beans&sort=price_asc');
   });
 

@@ -47,7 +47,7 @@ describe('CatalogPage search', () => {
     renderAt('/shop?q=beans');
     await screen.findByText(/PRODUCTS?$/);
     const chips = within(screen.getByRole('navigation', { name: 'Categories' }));
-    expect(chips.getByRole('link', { name: 'Coffee' })).toHaveAttribute('href', '/shop/coffee?q=beans');
+    expect(chips.getByRole('link', { name: 'Coffee' })).toHaveAttribute('href', '/shop/coffee?category=coffee&q=beans');
     expect(chips.getByRole('link', { name: 'All' })).toHaveAttribute('href', '/shop?q=beans');
   });
 

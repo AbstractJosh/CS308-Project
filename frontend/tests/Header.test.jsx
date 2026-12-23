@@ -58,13 +58,13 @@ describe('Header', () => {
     );
   });
 
-  it('opens the search bar and submits to the shop page', async () => {
+  it('opens the search bar and submits to the search page', async () => {
     const user = userEvent.setup();
     renderLayout();
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await user.type(screen.getByRole('searchbox'), 'moka pot{Enter}');
-    expect(screen.getByLabelText('location')).toHaveTextContent('/shop?q=moka%20pot');
+    expect(screen.getByLabelText('location')).toHaveTextContent('/search?q=moka%20pot');
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
   });
 
