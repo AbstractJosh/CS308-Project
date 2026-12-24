@@ -87,6 +87,16 @@ export const adminCommentsApi = {
   decide: (id, status) => api(`/admin/comments/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status } }),
 };
 
+export const adminInvoicesApi = {
+  list: ({ from, to } = {}) => {
+    const params = new URLSearchParams();
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    const query = params.toString();
+    return api(`/admin/invoices${query ? `?${query}` : ''}`);
+  },
+};
+
 // ===== WISHLIST: wishlistApi (Ulukan's API, Sezin's pages) =====
 // SCRUM-86 (Sezin): Ulukan's wishlist routes (SCRUM-80, docs/API.md). Customers only (staff get 403).
 // Every call answers the whole wishlist: { products } (Product objects, oldest first).
