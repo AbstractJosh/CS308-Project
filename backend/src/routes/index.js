@@ -19,7 +19,7 @@ import { validate as validateCatalog } from '../middleware/validate.js';
 import { idParamSchema, productListQuerySchema } from '../utils/validators.js';
 
 // ----- imports: CART (Luis) -----
-// Uses requireAuth and validate from the AUTH block above.
+// Uses requireAuth and validate from the AUTH block above and requireRole from the ADMIN block.
 import * as cartController from '../controllers/cart.controller.js';
 import {
   cartItemSchema,
@@ -90,11 +90,13 @@ router.get('/products', validateCatalog(productListQuerySchema, 'query'), produc
 router.get('/products/:id', validateCatalog(idParamSchema, 'params'), productsController.getById);
 
 // ===== CART (Luis) =====
-router.get('/cart', requireAuth, cartController.get);
-router.post('/cart/items', requireAuth, validate(cartItemSchema), cartController.addItem);
+// SCRUM-146: customers only, like checkout and the wishlist; staff get 403 (req 17).
+router.get('/cart', requireAuth, requireRole('CUSTOMER'), cartController.get);
+router.post('/cart/items', requireAuth, requireRole('CUSTOMER'), validate(cartItemSchema), cartController.addItem);
 router.patch(
   '/cart/items/:productId',
   requireAuth,
+  requireRole('CUSTOMER'),
   validate(cartProductParamSchema, 'params'),
   validate(cartQuantitySchema),
   cartController.updateItem,
@@ -102,11 +104,12 @@ router.patch(
 router.delete(
   '/cart/items/:productId',
   requireAuth,
+  requireRole('CUSTOMER'),
   validate(cartProductParamSchema, 'params'),
   cartController.removeItem,
 );
-router.delete('/cart', requireAuth, cartController.clear);
-router.post('/cart/merge', requireAuth, validate(cartMergeSchema), cartController.merge);
+router.delete('/cart', requireAuth, requireRole('CUSTOMER'), cartController.clear);
+router.post('/cart/merge', requireAuth, requireRole('CUSTOMER'), validate(cartMergeSchema), cartController.merge);
 
 // ===== ORDERS (Luis, Ulukan) =====
 // Order history (SCRUM-105): the user's own orders; one order for its customer or staff.

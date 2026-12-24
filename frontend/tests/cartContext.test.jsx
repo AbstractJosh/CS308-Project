@@ -104,6 +104,25 @@ describe('CartContext', () => {
     await waitFor(() => expect(state()).toHaveTextContent('0 items'));
     expect(JSON.parse(localStorage.getItem('crema_guest_cart'))[0].quantity).toBe(2);
   });
+
+  it.each(['PRODUCT_MANAGER', 'SALES_MANAGER', 'SUPPORT_AGENT'])(
+    'never calls the cart API for a %s and keeps the guest items (SCRUM-146)',
+    async (role) => {
+      saveGuestItems(addGuestItem([], grinder, 2));
+      vi.spyOn(authApi, 'login').mockResolvedValueOnce({ user: { ...customer, id: 2, role }, token: 'staff-token' });
+      const get = vi.spyOn(cartApi, 'get');
+      const merge = vi.spyOn(cartApi, 'merge');
+      const user = userEvent.setup();
+      renderCart();
+      expect(await screen.findByText('2 items, 8398')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'login' }));
+      await waitFor(() => expect(state()).toHaveTextContent('0 items'));
+      expect(get).not.toHaveBeenCalled();
+      expect(merge).not.toHaveBeenCalled();
+      expect(JSON.parse(localStorage.getItem('crema_guest_cart'))[0].quantity).toBe(2);
+    },
+  );
 });
 
 // SCRUM-142: when the cart cannot be loaded, the page must be able to tell that apart from an

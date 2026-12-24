@@ -53,16 +53,16 @@ Sort: `popularity` and `newest` put the highest first. Products with the same pr
 
 | Method and path | Auth | Request | Success | Errors |
 |---|---|---|---|---|
-| GET /cart | user | - | 200 `{ cart }` | 401 |
-| POST /cart/items | user | `{ productId, quantity }` | 200 `{ cart }` | 400, 401, 404 |
-| PATCH /cart/items/:productId | user | `{ quantity }` | 200 `{ cart }` | 400, 401, 404 |
-| DELETE /cart/items/:productId | user | - | 200 `{ cart }` | 400 (bad id), 401 |
-| DELETE /cart | user | - | 200 `{ cart }` | 401 |
-| POST /cart/merge | user | `{ items: [{ productId, quantity }] }` (max 50) | 200 `{ cart }` | 400, 401 |
+| GET /cart | customer | - | 200 `{ cart }` | 401, 403 |
+| POST /cart/items | customer | `{ productId, quantity }` | 200 `{ cart }` | 400, 401, 403, 404 |
+| PATCH /cart/items/:productId | customer | `{ quantity }` | 200 `{ cart }` | 400, 401, 403, 404 |
+| DELETE /cart/items/:productId | customer | - | 200 `{ cart }` | 400 (bad id), 401, 403 |
+| DELETE /cart | customer | - | 200 `{ cart }` | 401, 403 |
+| POST /cart/merge | customer | `{ items: [{ productId, quantity }] }` (max 50) | 200 `{ cart }` | 400, 401, 403 |
 
 `cart` is `{ items: [{ productId, quantity, product }], itemCount, subtotal }`. `product` is the Product object above, `itemCount` counts units (2 grinders = 2) and `subtotal` is rounded to 2 decimals. Every cart route answers with the whole cart, so the page can just replace its state. Lines come in the order they were added; removed products are not shown.
 
-Guests keep their cart in `localStorage` (`crema_guest_cart`); these routes are only for logged-in users.
+Guests keep their cart in `localStorage` (`crema_guest_cart`); these routes are only for logged-in customers. Staff cannot buy, so they get 403 on every cart route (SCRUM-146, req 17).
 
 - `quantity` is a whole number from 1 to 99 (400 otherwise).
 - POST /cart/items adds to what is already in the cart, capped at stock. Missing or removed product: 404 `Product not found`. No stock: 400 `This product is out of stock`. The cart already holds all the stock: 400 `Only N in stock`.

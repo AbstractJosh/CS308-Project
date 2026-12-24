@@ -51,6 +51,28 @@ describe('cart routes need login', () => {
   });
 });
 
+// SCRUM-146: staff accounts cannot buy, so the cart is closed to them (req 17).
+describe('cart routes are for customers only', () => {
+  const routes = [
+    ['get', '/api/cart', {}],
+    ['post', '/api/cart/items', { productId: 3, quantity: 1 }],
+    ['patch', '/api/cart/items/3', { quantity: 1 }],
+    ['delete', '/api/cart/items/3', {}],
+    ['delete', '/api/cart', {}],
+    ['post', '/api/cart/merge', { items: [{ productId: 3, quantity: 1 }] }],
+  ];
+  const cases = ['PRODUCT_MANAGER', 'SALES_MANAGER', 'SUPPORT_AGENT'].flatMap((role) =>
+    routes.map((route) => [role, ...route]),
+  );
+
+  it.each(cases)('%s gets 403 for %s %s', async (role, method, path, body) => {
+    const staff = { Authorization: `Bearer ${signToken({ id: 2, role })}` };
+    const res = await request(app)[method](path).set(staff).send(body);
+    expect(res.status).toBe(403);
+    expect(Object.values(cartService).every((fn) => fn.mock.calls.length === 0)).toBe(true);
+  });
+});
+
 describe('GET /api/cart', () => {
   it('answers 200 with { cart } for the logged-in user', async () => {
     cartService.getCart.mockResolvedValue(cart);
