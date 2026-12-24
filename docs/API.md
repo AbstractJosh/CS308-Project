@@ -79,7 +79,7 @@ Guests keep their cart in `localStorage` (`crema_guest_cart`); these routes are 
 | POST /checkout | customer | `{ deliveryAddress, card: { number, holderName, expiryMonth, expiryYear, cvv } }` | 201 `{ order, invoice: { id, invoiceNumber }, emailSent }` | 400, 401, 402, 403 (staff), 409 |
 | POST /orders/:id/cancel | the order's customer | - | 200 `{ order }` with status `CANCELLED` | 400 (bad id, not `PROCESSING`), 401, 403 (staff, another customer), 404 `Order not found` |
 
-`order` is the Order object of handbook 8.1: `{ id, status, total, deliveryAddress, cardLast4, createdAt, deliveredAt, items: [{ id, productId, name, model, quantity, unitPrice }] }`. `total` and `unitPrice` are numbers; `unitPrice` is the price paid at checkout, not today's price. `deliveredAt` is `null` until the order is delivered.
+`order` is the Order object of handbook 8.1: `{ id, status, total, deliveryAddress, cardLast4, createdAt, deliveredAt, items: [{ id, productId, name, model, quantity, unitPrice }], invoice: { id, invoiceNumber } }`. `total` and `unitPrice` are numbers; `unitPrice` is the price paid at checkout, not today's price. `deliveredAt` is `null` until the order is delivered. `invoice` (SCRUM-152) is the same object as in the `POST /checkout` answer, or `null` if the order has no invoice; use its `id` for `GET /invoices/:id/pdf`. A support agent sees it here but gets 403 for the PDF.
 
 - GET /orders gives only the logged-in user's own orders (staff too), each with its items. No orders: `{ "orders": [] }`. Orders with the same `createdAt` put the higher id first.
 - GET /orders/:id: any other customer gets 403, even for an order that exists.
@@ -248,7 +248,7 @@ SCRUM-116 adds the table and the customer routes; SCRUM-117 adds the sales manag
 | `GET /invoices/:id/pdf` | the order's customer, product manager, sales manager | - | 200 `application/pdf` (`Content-Disposition: inline; filename="INV-000123.pdf"`) | 400 (bad id), 401, 403, 404 `Invoice not found` |
 
 The checkout writes one invoice per order, numbered `INV-` plus the order id padded to 6 digits (order 123 is `INV-000123`).
-`POST /checkout` answers with `invoice: { id, invoiceNumber }`; use that `id` here.
+`POST /checkout` answers with `invoice: { id, invoiceNumber }`, and every Order object has the same `invoice`; use that `id` here.
 The PDF shows the invoice number, date, customer name, email and tax ID, delivery address, every item with quantity, unit price and line total, and the total (handbook 7.6). Only the last 4 card digits are printed.
 Any other customer gets 403, even for an invoice that exists.
 

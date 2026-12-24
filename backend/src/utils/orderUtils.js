@@ -65,7 +65,9 @@ export function canViewOrder(user, ownerId) {
 
 // Builds the Order object of handbook 8.1 from an orders row and its order_items rows
 // (each item row joined with its product's name and model). Keys are camelCase already.
-export function toOrder(orderRow, itemRows) {
+// invoiceRow (SCRUM-152): the order's invoices row, so the page can open GET /invoices/:id/pdf.
+// The same { id, invoiceNumber } as POST /checkout, or null if the order has no invoice.
+export function toOrder(orderRow, itemRows, invoiceRow) {
   return {
     id: orderRow.id,
     status: orderRow.status,
@@ -82,13 +84,16 @@ export function toOrder(orderRow, itemRows) {
       quantity: Number(item.quantity),
       unitPrice: Number(item.unitPrice),
     })),
+    invoice: invoiceRow ? { id: invoiceRow.id, invoiceNumber: invoiceRow.invoiceNumber } : null,
   };
 }
 
 // Builds many Order objects at once (GET /orders). orderRows keep their order; itemRows are the
 // items of all of them, each with its orderId. An order without items gets items: [].
-export function toOrders(orderRows, itemRows) {
+// invoiceRows are their invoices, each with its orderId (at most one per order).
+export function toOrders(orderRows, itemRows, invoiceRows) {
   const itemsByOrder = new Map(orderRows.map((row) => [row.id, []]));
   for (const item of itemRows) itemsByOrder.get(item.orderId)?.push(item);
-  return orderRows.map((row) => toOrder(row, itemsByOrder.get(row.id)));
+  const invoiceByOrder = new Map(invoiceRows.map((invoice) => [invoice.orderId, invoice]));
+  return orderRows.map((row) => toOrder(row, itemsByOrder.get(row.id), invoiceByOrder.get(row.id)));
 }
