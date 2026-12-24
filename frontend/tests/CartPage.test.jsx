@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import App from '../src/App.jsx';
@@ -199,6 +199,8 @@ describe('CartPage with the cart API (SCRUM-55)', () => {
     let answer;
     renderSavedCart(() => new Promise((resolve) => { answer = resolve; }));
     expect(await screen.findByText('Loading your cart…')).toBeInTheDocument();
+    // The text already shows while the login is checked, before the cart is asked for.
+    await waitFor(() => expect(answer).toBeTypeOf('function'));
     answer({ cart: buildCart(fakeCartItems) });
     expect(await screen.findByRole('link', { name: 'Zassenhaus Manaos Hand Grinder' })).toBeInTheDocument();
   });
