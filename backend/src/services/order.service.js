@@ -12,6 +12,8 @@
 // "Payment was rejected by the bank") rolls everything back.
 import db from '../db/knex.js';
 import { badRequest, conflict, forbidden, notFound } from '../utils/httpError.js';
+import { checkLoweredSeen } from '../utils/cartUtils.js';
+import { lowerCartsToStock, unseenLowered } from './cart.service.js';
 import {
   buildOrderLines,
   canViewOrder,
@@ -34,6 +36,9 @@ async function lockCartForOrder(trx, userId) {
     .where({ cart_id: cart.id })
     .orderBy('id', 'asc')
     .select('product_id', 'quantity');
+  // SCRUM-156: read after the lines, so a lowered line is never missed. Before the empty check,
+  // because the last line may have been removed at stock 0.
+  checkLoweredSeen(await unseenLowered(trx, cart.id));
   if (cartLines.length === 0) throw badRequest('Your cart is empty');
 
   // Lock in id order, like the cart merge, so two checkouts touching the same products cannot
@@ -104,6 +109,9 @@ async function writeOrder(trx, userId, { cartId, lines, total }, { deliveryAddre
 
   // Removed products the order left out go too: they can no longer be bought.
   await trx('cart_items').where({ cart_id: cartId }).del();
+
+  // SCRUM-156: other carts that hold more than what is left now are lowered too.
+  for (const line of lines) await lowerCartsToStock(trx, line.productId, line.stock - line.quantity);
   return order.id;
 }
 

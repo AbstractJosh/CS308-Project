@@ -16,6 +16,7 @@ const fake = vi.hoisted(() => {
       join: () => builder,
       select: () => builder,
       orderBy: () => builder,
+      forUpdate: () => builder,
       where: (column, value) => {
         call.wheres.push(typeof column === 'object' ? column : { [column]: value });
         return builder;
@@ -50,6 +51,7 @@ const fake = vi.hoisted(() => {
   }
   db.fn = { now: () => 'now()' };
   db.raw = (sql) => sql;
+  db.transaction = (work) => work(db); // SCRUM-156: the stock update also lowers carts
   return { state, db };
 });
 vi.mock('../../src/db/knex.js', () => ({ default: fake.db }));
@@ -179,6 +181,7 @@ describe('stock update', () => {
     fake.state.answer = (call) => {
       if (call.op === 'update') return 1;
       if (call.op === 'first') return { ...row, quantityInStock: 0 };
+      if (call.table === 'cart_items') return []; // no cart holds this product
       return undefined;
     };
     const res = await request(app).patch('/api/admin/products/52/stock').set(PM).send({ quantityInStock: 0 });

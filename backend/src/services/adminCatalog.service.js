@@ -3,6 +3,7 @@
 // The routes already checked the role and the body, so this file only talks to the database.
 import db from '../db/knex.js';
 import { badRequest, conflict, notFound } from '../utils/httpError.js';
+import { lowerCartsToStock } from './cart.service.js';
 import { findCategory } from './categories.service.js';
 import { PRODUCT_COLUMNS, foldTurkish, ratingColumns, toCategory, toProduct } from '../utils/productQuery.js';
 
@@ -108,9 +109,13 @@ export async function updateProduct(id, changes) {
   await findActiveProduct(id);
   if (changes.categoryId !== undefined) await checkCategoryExists(changes.categoryId);
   try {
-    await db('products')
-      .where({ id, is_active: true })
-      .update({ ...toProductRow(changes), updated_at: db.fn.now() });
+    await db.transaction(async (trx) => {
+      const changed = await trx('products')
+        .where({ id, is_active: true })
+        .update({ ...toProductRow(changes), updated_at: db.fn.now() });
+      // SCRUM-156 (Luis): the edit form can lower the stock too.
+      if (changed && changes.quantityInStock !== undefined) await lowerCartsToStock(trx, id, changes.quantityInStock);
+    });
   } catch (err) {
     throw serialNumberTaken(err);
   }
@@ -127,11 +132,15 @@ export async function removeProduct(id) {
 }
 
 // PATCH /admin/products/:id/stock: writes the new stock number (not an amount to add).
+// SCRUM-156 (Luis): carts holding more are lowered to it in the same transaction.
 export async function setStock(id, quantityInStock) {
-  const changed = await db('products')
-    .where({ id, is_active: true })
-    .update({ quantity_in_stock: quantityInStock, updated_at: db.fn.now() });
-  if (!changed) throw notFound('Product not found');
+  await db.transaction(async (trx) => {
+    const changed = await trx('products')
+      .where({ id, is_active: true })
+      .update({ quantity_in_stock: quantityInStock, updated_at: db.fn.now() });
+    if (!changed) throw notFound('Product not found');
+    await lowerCartsToStock(trx, id, quantityInStock);
+  });
   return findActiveProduct(id);
 }
 
