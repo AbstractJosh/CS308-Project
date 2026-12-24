@@ -84,7 +84,8 @@
   padding: 8px 12px;
 }
 
-.admin-categories-small {
+/* two classes, because global.css loads after this file and its .btn would win otherwise */
+.btn.admin-categories-small {
   padding: 0.35rem 0.75rem;
   font-size: 0.8rem;
   white-space: nowrap;

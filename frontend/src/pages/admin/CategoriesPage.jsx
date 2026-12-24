@@ -171,8 +171,26 @@ export default function CategoriesPage() {
       }));
       notify(`Category deleted: ${category.name}`);
     } catch (err) {
-      setRowError(category.id, err.message);
       setBusy(category.id, false);
+      if (err.status !== 409) {
+        setRowError(category.id, err.message);
+        return;
+      }
+      // Refused although the page showed 0: either products were added since the page loaded,
+      // or the category holds products that were removed from the shop (the server counts
+      // those too, the list does not). Reload the counts to tell which.
+      const fresh = await adminCategoriesApi
+        .list()
+        .then((data) => data.categories ?? [])
+        .catch(() => null);
+      const now = fresh?.find((item) => item.id === category.id);
+      if (fresh) setState((current) => ({ ...current, categories: fresh }));
+      setRowError(
+        category.id,
+        now && now.productCount > 0
+          ? `This category still has ${productText(now.productCount)}. Move or remove them first.`
+          : 'This category still holds products that were removed from the shop, so it cannot be deleted.'
+      );
     }
   }
 

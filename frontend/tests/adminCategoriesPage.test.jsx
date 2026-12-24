@@ -181,8 +181,25 @@ describe('Admin CategoriesPage', () => {
 
     await user.click(within(row).getByRole('button', { name: 'Delete Milk Frothers' }));
 
-    expect(await within(row).findByRole('alert')).toHaveTextContent('This category still has products');
-    expect(screen.getByText('Milk Frothers')).toBeInTheDocument();
+    // the page reloads the counts and says how many there are now
+    expect(await within(row).findByRole('alert')).toHaveTextContent(
+      'This category still has 1 product. Move or remove them first.'
+    );
+    expect(within(row).getByText('1 product')).toBeInTheDocument();
+  });
+
+  it('explains a refused delete when only removed products are left', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const row = await rowOf('Milk Frothers');
+    // the page says 0 products, but the server still counts a product removed from the shop
+    fake.api.remove.mockRejectedValueOnce(Object.assign(new Error('This category still has products'), { status: 409 }));
+
+    await user.click(within(row).getByRole('button', { name: 'Delete Milk Frothers' }));
+
+    expect(await within(row).findByRole('alert')).toHaveTextContent(
+      'This category still holds products that were removed from the shop, so it cannot be deleted.'
+    );
   });
 
   it('offers to try again when the list cannot be loaded', async () => {
