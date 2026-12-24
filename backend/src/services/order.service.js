@@ -122,7 +122,8 @@ export async function getOrder(orderId, trx = db) {
     .where('oi.order_id', orderId)
     .orderBy('oi.id', 'asc')
     .select('oi.id', 'oi.product_id', 'p.name', 'p.model', 'oi.quantity', 'oi.unit_price');
-  return toOrder(order, items);
+  const invoice = await trx('invoices').where({ order_id: orderId }).first('id', 'invoice_number');
+  return toOrder(order, items, invoice);
 }
 
 // Places the user's cart as one order, all or nothing (handbook 7.4). Returns { order, paid }.
@@ -138,7 +139,7 @@ export async function placeOrder(userId, { deliveryAddress, cardLast4 }, hooks =
 }
 
 // GET /orders (SCRUM-105): the user's own orders, newest first, each as the Order object of
-// handbook 8.1. Two queries in all, not one per order. No orders: [].
+// handbook 8.1. Three queries in all, not some per order. No orders: [].
 export async function listOrders(userId) {
   const orders = await db('orders')
     .where({ user_id: userId })
@@ -149,15 +150,14 @@ export async function listOrders(userId) {
     .select(ORDER_COLUMNS);
   if (orders.length === 0) return [];
 
+  const orderIds = orders.map((order) => order.id);
   const items = await db('order_items as oi')
     .join('products as p', 'p.id', 'oi.product_id')
-    .whereIn(
-      'oi.order_id',
-      orders.map((order) => order.id),
-    )
+    .whereIn('oi.order_id', orderIds)
     .orderBy('oi.id', 'asc')
     .select('oi.id', 'oi.order_id', 'oi.product_id', 'p.name', 'p.model', 'oi.quantity', 'oi.unit_price');
-  return toOrders(orders, items);
+  const invoices = await db('invoices').whereIn('order_id', orderIds).select('id', 'order_id', 'invoice_number');
+  return toOrders(orders, items, invoices);
 }
 
 // GET /orders/:id (SCRUM-105): one order for its customer or staff.
