@@ -41,7 +41,7 @@ describe('Header', () => {
     renderLayout();
     const header = within(screen.getByRole('banner'));
     expect(header.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
-    expect(header.getByRole('link', { name: 'Coffee Machines' })).toHaveAttribute('href', '/shop?section=machines');
+    expect(header.getByRole('link', { name: 'Coffee Machines' })).toHaveAttribute('href', '/shop/machines');
     expect(header.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/login');
     expect(header.getByRole('link', { name: 'Cart' })).toHaveAttribute('href', '/cart');
   });
