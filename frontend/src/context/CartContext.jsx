@@ -36,6 +36,7 @@ const CartContext = createContext({
 export function CartProvider({ children }) {
   const { user, loading } = useAuth();
   const userId = user ? user.id : null;
+  const isStaff = Boolean(user) && user.role !== 'CUSTOMER';
   const [cart, setCart] = useState(() => buildCart(loadGuestItems()));
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState(null);
@@ -53,6 +54,14 @@ export function CartProvider({ children }) {
 
     if (!userId) {
       setCart(buildCart(loadGuestItems()));
+      setReady(true);
+      return;
+    }
+
+    // SCRUM-146: staff cannot buy and the cart API answers them 403, so nothing is loaded.
+    // A guest cart from before the login stays in localStorage for the next customer login.
+    if (isStaff) {
+      setCart(EMPTY_CART);
       setReady(true);
       return;
     }
@@ -79,7 +88,7 @@ export function CartProvider({ children }) {
       .finally(() => {
         if (stillCurrent()) setReady(true);
       });
-  }, [userId, loading, reloadKey]);
+  }, [userId, isStaff, loading, reloadKey]);
 
   // Guests: change the saved items. Users: call the API, which answers with the whole cart.
   async function change(guestChange, apiCall) {
