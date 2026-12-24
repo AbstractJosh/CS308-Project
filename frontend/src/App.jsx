@@ -43,7 +43,7 @@ import ProductsPage from './pages/admin/ProductsPage.jsx';
 import StockPage from './pages/admin/StockPage.jsx';
 import CommentsPage from './pages/admin/CommentsPage.jsx';
 import CategoriesPage from './pages/admin/CategoriesPage.jsx';
-import SupportHome from './pages/admin/SupportHome.jsx';
+import SupportPage from './pages/SupportPage.jsx';
 
 // ----- imports: CHAT (SCRUM-128: live support chat in the corner of every page) -----
 import SupportChat from './components/SupportChat.jsx';
@@ -147,7 +147,7 @@ export default function App() {
             path="/support"
             element={
               <RoleRoute roles={['SUPPORT_AGENT']}>
-                <SupportHome />
+                <SupportPage />
               </RoleRoute>
             }
           />
