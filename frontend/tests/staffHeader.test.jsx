@@ -91,7 +91,7 @@ describe('Top bar links per role', () => {
     ['SUPPORT_AGENT', '/support'],
   ])('sends the logo of %s to their first work page', (role, path) => {
     renderHeader(role);
-    expect(screen.getByRole('link', { name: /CREMA & CO\./ })).toHaveAttribute('href', path);
+    expect(screen.getByRole('link', { name: /Crema & Co\./ })).toHaveAttribute('href', path);
   });
 
   it('still shows staff the search and account buttons', () => {
