@@ -1,4 +1,5 @@
 // Sprint 2 (Luis): reads the request, calls one cart service function, sends { cart }.
+// get and merge load the cart, so they also send lowered: the lines lowered to the stock (SCRUM-156).
 // Every cart route runs after requireAuth, so req.user.id is the logged-in user.
 import * as cartService from '../services/cart.service.js';
 
@@ -7,8 +8,8 @@ import * as cartService from '../services/cart.service.js';
 
 export async function get(req, res, next) {
   try {
-    const cart = await cartService.getCart(req.user.id);
-    res.json({ cart });
+    const { cart, lowered } = await cartService.loadCart(req.user.id);
+    res.json({ cart, lowered });
   } catch (err) {
     next(err);
   }
@@ -52,8 +53,8 @@ export async function clear(req, res, next) {
 
 export async function merge(req, res, next) {
   try {
-    const cart = await cartService.mergeCart(req.user.id, req.body.items);
-    res.json({ cart });
+    const { cart, lowered } = await cartService.mergeCart(req.user.id, req.body.items);
+    res.json({ cart, lowered });
   } catch (err) {
     next(err);
   }
