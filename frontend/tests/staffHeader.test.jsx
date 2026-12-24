@@ -47,7 +47,7 @@ describe('Top bar links per role', () => {
   it('shows a guest Home and the five sections, with the cart icon', () => {
     renderHeader(null);
     expect(menuLinks()).toEqual(['Home', ...SECTION_LABELS]);
-    expect(menuLink('Coffee')).toHaveAttribute('href', '/shop?section=coffee');
+    expect(menuLink('Coffee')).toHaveAttribute('href', '/shop/coffee');
     expect(screen.getByRole('link', { name: 'Cart' })).toBeInTheDocument();
   });
 

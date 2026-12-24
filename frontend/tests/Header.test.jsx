@@ -41,7 +41,7 @@ describe('Header', () => {
     renderLayout();
     const header = within(screen.getByRole('banner'));
     expect(header.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
-    expect(header.getByRole('link', { name: 'Coffee Machines' })).toHaveAttribute('href', '/shop?section=machines');
+    expect(header.getByRole('link', { name: 'Coffee Machines' })).toHaveAttribute('href', '/shop/machines');
     expect(header.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/login');
     expect(header.getByRole('link', { name: 'Cart' })).toHaveAttribute('href', '/cart');
   });
@@ -58,13 +58,13 @@ describe('Header', () => {
     );
   });
 
-  it('opens the search bar and submits to the shop page', async () => {
+  it('opens the search bar and submits to the search page', async () => {
     const user = userEvent.setup();
     renderLayout();
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await user.type(screen.getByRole('searchbox'), 'moka pot{Enter}');
-    expect(screen.getByLabelText('location')).toHaveTextContent('/shop?q=moka%20pot');
+    expect(screen.getByLabelText('location')).toHaveTextContent('/search?q=moka%20pot');
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
   });
 

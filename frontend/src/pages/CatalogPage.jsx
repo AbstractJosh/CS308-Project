@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard.jsx';
 import { categoriesApi, productsApi } from '../api/endpoints.js';
+import { SECTION_KEYS, categoriesIn, sectionLabel, sectionOf } from '../utils/sections.js';
 import './CatalogPage.css';
 
 const SORT_OPTIONS = [
@@ -11,7 +12,16 @@ const SORT_OPTIONS = [
   { value: 'popularity', label: 'Most popular' },
 ];
 
-function PageTitle({ category, query }) {
+function shopPath({ section, category, query, sort }) {
+  const params = new URLSearchParams();
+  if (category) params.set('category', category);
+  if (query) params.set('q', query);
+  if (sort) params.set('sort', sort);
+  const search = params.toString();
+  return `/shop${section ? `/${section}` : ''}${search ? `?${search}` : ''}`;
+}
+
+function PageTitle({ name, query }) {
   if (query) {
     return (
       <h1>
@@ -19,14 +29,14 @@ function PageTitle({ category, query }) {
       </h1>
     );
   }
-  if (!category) {
+  if (!name) {
     return (
       <h1>
         Our <em>shop</em>
       </h1>
     );
   }
-  const words = category.name.split(' ');
+  const words = name.split(' ');
   const lastWord = words.pop();
   return (
     <h1>
@@ -68,10 +78,12 @@ function PageMessage({ title, text, children }) {
 export default function CatalogPage() {
   const { category: slug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+  const section = SECTION_KEYS.includes(slug) ? slug : '';
+  const pickedSlug = (section ? searchParams.get('category') : slug) ?? '';
   const query = searchParams.get('q')?.trim() ?? '';
   const sortParam = searchParams.get('sort') ?? '';
   const sort = SORT_OPTIONS.some((option) => option.value === sortParam) ? sortParam : '';
-  const requestKey = `${slug ?? ''}?${query}&${sort}`;
+  const requestKey = `${pickedSlug}?${query}&${sort}`;
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState('loading');
@@ -87,8 +99,8 @@ export default function CatalogPage() {
   useEffect(() => {
     let stale = false;
     setStatus('loading');
-    const productRequest = productsApi.browse({ category: slug, q: query, sort }).catch((err) => {
-      if (err.status === 400 && slug) return { products: [] };
+    const productRequest = productsApi.browse({ category: pickedSlug || undefined, q: query, sort }).catch((err) => {
+      if (err.status === 400 && pickedSlug) return { products: [] };
       throw err;
     });
     Promise.all([categoriesApi.list(), productRequest])
@@ -106,7 +118,7 @@ export default function CatalogPage() {
     return () => {
       stale = true;
     };
-  }, [slug, query, sort, attempt]);
+  }, [pickedSlug, query, sort, attempt]);
 
   function handleSortChange(event) {
     const next = new URLSearchParams(searchParams);
@@ -115,16 +127,21 @@ export default function CatalogPage() {
     setSearchParams(next);
   }
 
-  const category = categories.find((item) => item.slug === slug);
-  const unknownCategory = status === 'ready' && Boolean(slug) && !category;
-  const keptParams = new URLSearchParams();
-  if (query) keptParams.set('q', query);
-  if (sort) keptParams.set('sort', sort);
-  const keptQuery = keptParams.toString();
-  const searchSuffix = keptQuery ? `?${keptQuery}` : '';
-  const clearSearchPath = `${slug ? `/shop/${slug}` : '/shop'}${sort ? `?sort=${sort}` : ''}`;
-  let eyebrow = category ? 'Category' : 'Shop';
-  if (query) eyebrow = 'Search';
+  const category = categories.find((item) => item.slug === pickedSlug);
+  const unknownCategory = status === 'ready' && Boolean(pickedSlug) && !category;
+
+  if (status === 'ready' && category && sectionOf(category) !== section) {
+    return <Navigate to={shopPath({ section: sectionOf(category), category: pickedSlug, query, sort })} replace />;
+  }
+
+  const chipCategories = section ? categoriesIn(section, categories) : categories;
+  const shownProducts =
+    section && !pickedSlug
+      ? products.filter((product) => chipCategories.some((item) => item.slug === product.category.slug))
+      : products;
+  const placeName = category?.name ?? sectionLabel(section);
+  const clearSearchPath = shopPath({ section, category: pickedSlug, sort });
+  const eyebrow = query ? 'Search' : 'Shop';
 
   return (
     <section className="section">
@@ -132,11 +149,11 @@ export default function CatalogPage() {
         <div className="catalog-head">
           <div>
             <p className="eyebrow">{eyebrow}</p>
-            <PageTitle category={category} query={query} />
+            <PageTitle name={sectionLabel(section)} query={query} />
             {query && (
               <p className="muted catalog-description">
-                Results for “{query}”{category && ` in ${category.name}`}.
-                {status === 'ready' && products.length > 0 && (
+                Results for “{query}”{placeName && ` in ${placeName}`}.
+                {status === 'ready' && shownProducts.length > 0 && (
                   <>
                     {' '}
                     <Link to={clearSearchPath} className="text-link">
@@ -152,7 +169,7 @@ export default function CatalogPage() {
             <div className="catalog-tools">
               {status === 'ready' && (
                 <p className="catalog-count">
-                  {products.length} {products.length === 1 ? 'PRODUCT' : 'PRODUCTS'}
+                  {shownProducts.length} {shownProducts.length === 1 ? 'PRODUCT' : 'PRODUCTS'}
                 </p>
               )}
               <label className="catalog-sort">
@@ -170,13 +187,13 @@ export default function CatalogPage() {
         </div>
 
         <nav className="catalog-chips" aria-label="Categories">
-          <CategoryChip to={`/shop${searchSuffix}`} label="All" active={!slug} />
-          {categories.map((item) => (
+          <CategoryChip to={shopPath({ section, query, sort })} label="All" active={!pickedSlug} />
+          {chipCategories.map((item) => (
             <CategoryChip
               key={item.id}
-              to={`/shop/${item.slug}${searchSuffix}`}
+              to={shopPath({ section: sectionOf(item), category: item.slug, query, sort })}
               label={item.name}
-              active={item.slug === slug}
+              active={item.slug === pickedSlug}
             />
           ))}
         </nav>
@@ -201,7 +218,7 @@ export default function CatalogPage() {
           </PageMessage>
         )}
 
-        {status === 'ready' && !unknownCategory && products.length === 0 && query && (
+        {status === 'ready' && !unknownCategory && shownProducts.length === 0 && query && (
           <PageMessage title="No matches" text={`Nothing matches “${query}”. Try another word.`}>
             <Link to={clearSearchPath} className="btn btn-secondary">
               Clear search
@@ -209,17 +226,20 @@ export default function CatalogPage() {
           </PageMessage>
         )}
 
-        {status === 'ready' && !unknownCategory && products.length === 0 && !query && (
-          <PageMessage title="Nothing here yet" text="There are no products in this category.">
+        {status === 'ready' && !unknownCategory && shownProducts.length === 0 && !query && (
+          <PageMessage
+            title="Nothing here yet"
+            text={`There are no products in this ${category ? 'category' : 'section'}.`}
+          >
             <Link to="/shop" className="btn btn-secondary">
               Back to shop
             </Link>
           </PageMessage>
         )}
 
-        {status === 'ready' && !unknownCategory && products.length > 0 && (
+        {status === 'ready' && !unknownCategory && shownProducts.length > 0 && (
           <div className="product-grid">
-            {products.map((product) => (
+            {shownProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>

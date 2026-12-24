@@ -23,12 +23,12 @@ function renderHeader(path = '/') {
 }
 
 describe('Header search', () => {
-  it('trims the search term before going to the shop', async () => {
+  it('trims the search term before going to the search page', async () => {
     const user = userEvent.setup();
     renderHeader();
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await user.type(screen.getByRole('searchbox'), '  moka pot  {Enter}');
-    expect(screen.getByLabelText('location').textContent).toBe('/shop?q=moka%20pot');
+    expect(screen.getByLabelText('location').textContent).toBe('/search?q=moka%20pot');
   });
 
   it('encodes special characters in the address', async () => {
@@ -36,7 +36,7 @@ describe('Header search', () => {
     renderHeader();
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await user.type(screen.getByRole('searchbox'), 'café & milk{Enter}');
-    expect(screen.getByLabelText('location').textContent).toBe('/shop?q=caf%C3%A9%20%26%20milk');
+    expect(screen.getByLabelText('location').textContent).toBe('/search?q=caf%C3%A9%20%26%20milk');
   });
 
   it('searches when the Search button in the bar is clicked', async () => {
@@ -45,7 +45,7 @@ describe('Header search', () => {
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await user.type(screen.getByRole('searchbox'), 'tamper');
     await user.click(within(screen.getByRole('search')).getByRole('button', { name: 'Search' }));
-    expect(screen.getByLabelText('location').textContent).toBe('/shop?q=tamper');
+    expect(screen.getByLabelText('location').textContent).toBe('/search?q=tamper');
   });
 
   it('starts with an empty box when opened again after a search', async () => {
