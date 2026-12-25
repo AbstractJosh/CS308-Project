@@ -21,6 +21,8 @@ const PRODUCT_COLUMN_OF = {
   description: 'description',
   categoryId: 'category_id',
   price: 'price',
+  listPrice: 'list_price', // SCRUM-119: set by pricingFromForm, never read from the body
+  discountPercent: 'discount_percent',
   cost: 'cost',
   quantityInStock: 'quantity_in_stock',
   warrantyStatus: 'warranty_status',
@@ -42,6 +44,14 @@ export function toProductRow(body) {
   return row;
 }
 
+// SCRUM-119: a price from the product form is the list price, without a discount. The form always
+// sends the price back, so an unchanged price is left out: editing the name of a discounted
+// product must not end its discount.
+export function pricingFromForm(price, current) {
+  if (price === undefined || price === current?.price) return {};
+  return { price, listPrice: price, discountPercent: 0 };
+}
+
 // "Milk Frothers" -> "milk-frothers", "Türk Kahvesi" -> "turk-kahvesi".
 export function slugify(name) {
   return foldTurkish(name)
@@ -60,7 +70,8 @@ function activeProducts() {
     .where('p.is_active', true);
 }
 
-async function findActiveProduct(id) {
+// Also the answer of the sales manager's price route (pricing.service.js, SCRUM-119).
+export async function findActiveProduct(id) {
   const row = await activeProducts().andWhere('p.id', id).first();
   if (!row) throw notFound('Product not found');
   return toAdminProduct(row);
@@ -95,7 +106,7 @@ export async function createProduct(body) {
   let inserted;
   try {
     [inserted] = await db('products')
-      .insert({ ...toProductRow(body), image_count: 1, popularity: 0, is_active: true })
+      .insert({ ...toProductRow({ ...body, ...pricingFromForm(body.price) }), image_count: 1, popularity: 0, is_active: true })
       .returning('id');
   } catch (err) {
     throw serialNumberTaken(err);
@@ -104,8 +115,8 @@ export async function createProduct(body) {
 }
 
 // PATCH /admin/products/:id: changes only the fields that were sent.
-export async function updateProduct(id, changes) {
-  await findActiveProduct(id);
+export async function updateProduct(id, { price, ...fields }) {
+  const changes = { ...fields, ...pricingFromForm(price, await findActiveProduct(id)) };
   if (changes.categoryId !== undefined) await checkCategoryExists(changes.categoryId);
   try {
     await db('products')

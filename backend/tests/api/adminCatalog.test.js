@@ -64,10 +64,18 @@ describe('product manager role (req 17)', () => {
     expect(res.body).toEqual({ error: 'You do not have permission to do this' });
   });
 
-  it.each(['SALES_MANAGER', 'SUPPORT_AGENT'])('answers 403 to a %s', async (role) => {
-    const res = await request(app).get('/api/admin/products').set(bearer(role));
+  it('answers 403 to a support agent', async () => {
+    const res = await request(app).get('/api/admin/products').set(bearer('SUPPORT_AGENT'));
     expect(res.status).toBe(403);
     expect(adminCatalogService.listProducts).not.toHaveBeenCalled();
+  });
+
+  it('lets a sales manager read the product list (SCRUM-119) but not edit a product', async () => {
+    adminCatalogService.listProducts.mockResolvedValue([product]);
+    const sales = bearer('SALES_MANAGER');
+    expect((await request(app).get('/api/admin/products').set(sales)).status).toBe(200);
+    expect((await request(app).patch('/api/admin/products/52').set(sales).send({ name: 'X' })).status).toBe(403);
+    expect(adminCatalogService.updateProduct).not.toHaveBeenCalled();
   });
 });
 

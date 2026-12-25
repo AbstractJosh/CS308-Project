@@ -72,6 +72,12 @@ import {
   productStockSchema,
   productUpdateSchema,
 } from '../utils/validators.js';
+// Sales manager prices and discounts (Murat, SCRUM-119).
+import * as pricingController from '../controllers/pricing.controller.js';
+import { productPricingSchema } from '../utils/validators.js';
+// Revenue and profit report (Murat, SCRUM-121).
+import * as reportsController from '../controllers/reports.controller.js';
+import { profitReportQuerySchema } from '../utils/validators.js';
 
 const router = Router();
 
@@ -221,7 +227,8 @@ router.patch(
 );
 
 // Product manager: products, categories and stock (Murat, SCRUM-77, req 12). Contract in docs/API.md.
-router.get('/admin/products', requireAuth, requireRole('PRODUCT_MANAGER'), adminCatalogController.listProducts);
+// The sales manager reads the same list for the pricing page (SCRUM-119).
+router.get('/admin/products', requireAuth, requireRole('PRODUCT_MANAGER', 'SALES_MANAGER'), adminCatalogController.listProducts);
 router.post('/admin/products', requireAuth, requireRole('PRODUCT_MANAGER'), validate(productCreateSchema), adminCatalogController.createProduct);
 router.patch(
   '/admin/products/:id',
@@ -258,12 +265,29 @@ router.delete(
   validate(idParamSchema, 'params'),
   adminCatalogController.deleteCategory,
 );
-// Every invoice for the product manager, newest first, optional ?from=&to= (Murat, SCRUM-77, req 12).
+// Every invoice for both managers, newest first, optional ?from=&to= (Murat, SCRUM-77 and SCRUM-120, req 12, 15).
 router.get(
   '/admin/invoices',
-  requireAuth, requireRole('PRODUCT_MANAGER'),
+  requireAuth, requireRole('PRODUCT_MANAGER', 'SALES_MANAGER'),
   validate(invoiceListQuerySchema, 'query'),
   invoicesController.adminList,
+);
+
+// Sales manager: the price and the discount of a product (Murat, SCRUM-119, req 15).
+// A new discount emails the customers who have the product in their wishlist.
+router.patch(
+  '/admin/products/:id/price',
+  requireAuth, requireRole('SALES_MANAGER'),
+  validate(idParamSchema, 'params'),
+  validate(productPricingSchema),
+  pricingController.setPricing,
+);
+// Revenue, cost and profit per day between two dates (Murat, SCRUM-121, req 15).
+router.get(
+  '/admin/reports/profit',
+  requireAuth, requireRole('SALES_MANAGER'),
+  validate(profitReportQuerySchema, 'query'),
+  reportsController.profit,
 );
 
 export default router;

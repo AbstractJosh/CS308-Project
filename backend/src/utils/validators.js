@@ -426,3 +426,31 @@ export const invoiceListQuerySchema = z
     message: 'from must not be after to',
     path: ['from'],
   });
+
+// PATCH /admin/products/:id/price (SCRUM-119): the list price, the discount, or both.
+const DISCOUNT_MESSAGE = 'Discount must be a whole number from 0 to 99';
+export const productPricingSchema = z
+  .object({
+    listPrice: money('Price').refine((value) => value > 0, { message: 'Price must be more than 0' }).optional(),
+    discountPercent: z
+      .number({ invalid_type_error: DISCOUNT_MESSAGE })
+      .int({ message: DISCOUNT_MESSAGE })
+      .min(0, { message: DISCOUNT_MESSAGE })
+      .max(99, { message: DISCOUNT_MESSAGE })
+      .optional(),
+  })
+  .refine((body) => body.listPrice !== undefined || body.discountPercent !== undefined, {
+    message: 'Send a price or a discount',
+  });
+
+// GET /admin/reports/profit?from=&to= (SCRUM-121): both days are needed and included.
+export const MAX_REPORT_DAYS = 366;
+const requiredDate = (name) =>
+  dateQuery(name).refine((value) => value !== undefined, { message: `${name} is required` });
+export const profitReportQuerySchema = z
+  .object({ from: requiredDate('from'), to: requiredDate('to') })
+  .refine((query) => query.from <= query.to, { message: 'from must not be after to', path: ['from'] })
+  .refine((query) => (Date.parse(query.to) - Date.parse(query.from)) / 86400000 < MAX_REPORT_DAYS, {
+    message: `The report can cover at most ${MAX_REPORT_DAYS} days`,
+    path: ['to'],
+  });

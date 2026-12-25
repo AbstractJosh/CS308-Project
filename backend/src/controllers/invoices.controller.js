@@ -14,7 +14,7 @@ export async function pdf(req, res, next) {
   }
 }
 
-// Sprint 3, SCRUM-77: GET /admin/invoices (product manager). The query is checked before this.
+// Sprint 3, SCRUM-77: GET /admin/invoices (product manager; sales manager since SCRUM-120). The query is checked before this.
 export async function adminList(req, res, next) {
   try {
     const invoices = await invoiceService.listInvoices(req.validatedQuery);
