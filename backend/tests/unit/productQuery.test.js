@@ -39,6 +39,8 @@ describe('toProduct', () => {
       description: 'Slim pump espresso machine.',
       quantityInStock: 12,
       price: 12499,
+      listPrice: 12499, // SCRUM-119
+      discountPercent: 0,
       warrantyStatus: '2 years',
       distributor: row.distributor,
       imageCount: 4,

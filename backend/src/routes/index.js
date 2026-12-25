@@ -72,6 +72,9 @@ import {
   productStockSchema,
   productUpdateSchema,
 } from '../utils/validators.js';
+// Sales manager prices and discounts (Murat, SCRUM-119).
+import * as pricingController from '../controllers/pricing.controller.js';
+import { productPricingSchema } from '../utils/validators.js';
 
 const router = Router();
 
@@ -221,7 +224,8 @@ router.patch(
 );
 
 // Product manager: products, categories and stock (Murat, SCRUM-77, req 12). Contract in docs/API.md.
-router.get('/admin/products', requireAuth, requireRole('PRODUCT_MANAGER'), adminCatalogController.listProducts);
+// The sales manager reads the same list for the pricing page (SCRUM-119).
+router.get('/admin/products', requireAuth, requireRole('PRODUCT_MANAGER', 'SALES_MANAGER'), adminCatalogController.listProducts);
 router.post('/admin/products', requireAuth, requireRole('PRODUCT_MANAGER'), validate(productCreateSchema), adminCatalogController.createProduct);
 router.patch(
   '/admin/products/:id',
@@ -264,6 +268,16 @@ router.get(
   requireAuth, requireRole('PRODUCT_MANAGER'),
   validate(invoiceListQuerySchema, 'query'),
   invoicesController.adminList,
+);
+
+// Sales manager: the price and the discount of a product (Murat, SCRUM-119, req 15).
+// A new discount emails the customers who have the product in their wishlist.
+router.patch(
+  '/admin/products/:id/price',
+  requireAuth, requireRole('SALES_MANAGER'),
+  validate(idParamSchema, 'params'),
+  validate(productPricingSchema),
+  pricingController.setPricing,
 );
 
 export default router;

@@ -12,6 +12,8 @@ export const PRODUCT_COLUMNS = [
   'p.description',
   'p.quantity_in_stock',
   'p.price',
+  'p.list_price', // SCRUM-119: the price without the discount
+  'p.discount_percent',
   'p.warranty_status',
   'p.distributor',
   'p.image_count',
@@ -92,6 +94,9 @@ export function toProduct(row) {
     description: row.description,
     quantityInStock,
     price: Number(row.price), // pg returns DECIMAL as a string
+    // SCRUM-119: price is what the customer pays; listPrice is the price without the discount.
+    listPrice: Number(row.listPrice ?? row.price),
+    discountPercent: Number(row.discountPercent ?? 0),
     warrantyStatus: row.warrantyStatus,
     distributor: row.distributor,
     imageCount: row.imageCount,

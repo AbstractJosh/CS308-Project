@@ -48,6 +48,8 @@ erDiagram
         int quantity_in_stock "not null, default 0, CHECK >= 0"
         decimal price "10.2, not null, CHECK >= 0"
         decimal cost "10.2, null = 50 percent of price"
+        decimal list_price "10.2, not null, CHECK >= 0, migration 011"
+        int discount_percent "not null, default 0, CHECK 0 to 99, migration 011"
         varchar warranty_status "100, not null"
         varchar distributor "150, not null"
         int image_count "not null, default 1"
@@ -141,6 +143,7 @@ review tables first.
 - **`serial_number` unique**: it is our own product code (`CRM-EM-1001`) and also the photo folder name (`/images/products/CRM-EM-1001/01.jpg`), so two products must never share it.
 - **`price` and `cost` are `DECIMAL(10,2)`**: exact money with 2 decimals. A float would give rounding errors like 0.1 + 0.2 = 0.30000000000000004. `pg` returns decimals as strings, so services convert them with `Number()`.
 - **`CHECK (quantity_in_stock >= 0)` and `CHECK (price >= 0)`**: the database refuses negative stock or a negative price. This is the last safety net when two people buy the last item at the same time (req 18).
+- **`list_price` and `discount_percent` (SCRUM-119)**: `price` stays the price the customer pays, computed as `list_price` × (1 − `discount_percent` / 100) when the sales manager saves. So every query that reads `price` shows the discount without a change, and ending a discount brings the exact list price back.
 - **`cost` can be null**: until a product manager enters a cost, profit uses 50% of the price (req 11).
 - **`image_count`**: how many photos the product has (`01.jpg` to `NN.jpg`), so the product page knows how many thumbnails to show without asking the server.
 - **`popularity`**: units sold; checkout adds the bought quantity. Sorting by popularity reads this one column.
@@ -185,6 +188,7 @@ erDiagram
 | `20261208_007_chat.js` | Ulukan (SCRUM-123) | chat_conversations: `customer_id` (null for a guest), `guest_token` (SHA-256 of the guest's token, unique), `agent_id`, `chat_status` enum WAITING / ACTIVE / CLOSED, exactly one owner (`CHECK`), one open chat per customer (partial unique index); chat_messages: `sender_type` enum CUSTOMER / AGENT, `sender_id` (null for a guest), body; cascade on user and conversation delete |
 | `20261210_008_refunds.js` | Luis (SCRUM-116) | refund_requests: `order_item_id` (unique: one request per item), `user_id` (cascade on user delete), quantity > 0, amount = unit price paid × quantity, `status` enum PENDING / APPROVED / REJECTED default PENDING, `decided_by` and `decided_at` (both set only once decided, `CHECK`). Number 008 because the chat migration is 007 |
 | `20261218_009_category_sections.js` | Murat (SCRUM-154) | categories gets `section`: `category_section` enum machines / brewers / grinders / coffee / accessories, not null. Existing rows are filled by slug first; down drops the column and the type |
+| `20261225_011_product_discounts.js` | Murat (SCRUM-119) | products gets `list_price` (filled with the price, then not null) and `discount_percent` (0 to 99, default 0); down sets every price back to the list price. Number 011 because the lowered carts migration (SCRUM-156) is 010 |
 | Sprint 3 to 5 | set at sprint planning | reviews, wishlist_items, notifications, refund_requests, chat tables |
 
 Never edit a migration that is already on `develop`; add a new one instead (handbook 1.1).

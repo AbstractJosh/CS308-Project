@@ -42,7 +42,8 @@ section, never rewrite or delete other people's lines.
 
 `category` is `{ id, name, slug, section, description, productCount }` (productCount counts active products only).
 `section` (SCRUM-154) is the shop menu section the category shows under: `machines`, `brewers`, `grinders`, `coffee` or `accessories`. Every category has one.
-`product` is `{ id, name, model, serialNumber, description, quantityInStock, price, warrantyStatus, distributor, imageCount, popularity, categoryId, createdAt, updatedAt, inStock, category: { id, name, slug } }`, never `cost` or `isActive`.
+`product` is `{ id, name, model, serialNumber, description, quantityInStock, price, listPrice, discountPercent, warrantyStatus, distributor, imageCount, popularity, categoryId, createdAt, updatedAt, inStock, category: { id, name, slug } }`, never `cost` or `isActive`.
+`price` is what the customer pays now. `listPrice` is the price without the discount and `discountPercent` the running discount, 0 to 99 (SCRUM-119). Without a discount `discountPercent` is `0` and both prices are the same.
 Sprint 3 (Luis): every Product object (catalog, cart, wishlist, admin) also has `averageRating` (every rating of the product, rounded to 1 decimal, `0` with no ratings) and `ratingCount`. Ratings count at once; comments do not change them.
 Only active products are returned; out-of-stock products are still listed with `inStock: false`. An unknown category slug gives `{ "products": [] }`. Products come in id order.
 Search (`q`) matches the name or the description, without caring about upper or lower case. `%`, `_` and `\` in the term are searched as plain characters. A blank `q` is ignored. Out-of-stock products are found too, with `inStock: false`.
@@ -262,11 +263,12 @@ The frontend opens it with the login token, for example `fetch('/api/invoices/7/
 |---|---|---|---|---|
 | `GET /admin/deliveries` | product manager | query `completed=true\|false` (optional) | 200 `{ deliveries: [{ id, orderId, customerId, productId, productName, quantity, totalPrice, deliveryAddress, completed, orderStatus }] }` | 400 (bad `completed`), 401, 403 |
 | `PATCH /admin/orders/:id/status` | product manager | `{ status: "IN_TRANSIT" \| "DELIVERED" }` | 200 `{ order }` | 400 (bad id, bad status, bad move), 401, 403, 404 `Order not found` |
-| `GET /admin/products` | product manager | - | 200 `{ products: [adminProduct] }` | 401, 403 |
+| `GET /admin/products` | product manager, sales manager | - | 200 `{ products: [adminProduct] }` | 401, 403 |
 | `POST /admin/products` | product manager | `productBody` | 201 `{ product: adminProduct }` | 400 (bad field, unknown category), 401, 403, 409 (serial number taken) |
 | `PATCH /admin/products/:id` | product manager | any fields of `productBody`, at least one | 200 `{ product: adminProduct }` | 400, 401, 403, 404 `Product not found`, 409 (serial number taken) |
 | `DELETE /admin/products/:id` | product manager | - | 204 (no body) | 400 (bad id), 401, 403, 404 `Product not found` |
 | `PATCH /admin/products/:id/stock` | product manager | `{ quantityInStock }` | 200 `{ product: adminProduct }` | 400, 401, 403, 404 `Product not found` |
+| `PATCH /admin/products/:id/price` | sales manager | `{ listPrice?, discountPercent? }`, at least one | 200 `{ product: adminProduct, notified }` | 400, 401, 403, 404 `Product not found` |
 | `POST /admin/categories` | product manager | `{ name, section, slug?, description? }` | 201 `{ category }` | 400, 401, 403, 409 (name or slug taken) |
 | `PATCH /admin/categories/:id` | product manager | `{ section }` | 200 `{ category }` | 400 (bad id, missing or wrong section), 401, 403, 404 `Category not found` |
 | `DELETE /admin/categories/:id` | product manager | - | 204 (no body) | 400 (bad id), 401, 403, 404 `Category not found`, 409 `This category still has products` |
@@ -288,7 +290,7 @@ The order row is locked while it changes, so two clicks at the same time cannot 
 
 ### Products and categories for the product manager (Murat, SCRUM-76, SCRUM-77)
 
-These are the product manager's tools (req 12); every route needs the `PRODUCT_MANAGER` role, other users get 403 (req 17).
+These are the product manager's tools (req 12); every route needs the `PRODUCT_MANAGER` role, other users get 403 (req 17). Only `GET /admin/products` is also open to the sales manager, for the pricing page (SCRUM-119).
 The admin products page (Sidar, SCRUM-89) and the stock page (SCRUM-90) use these routes; their fake data in `ProductsPage.fakeData.js` already has these shapes.
 
 `productBody` is what the product form sends (`toProductBody` in `pages/admin/productForm.js`):
@@ -325,11 +327,11 @@ Text is trimmed before it is saved. A bad field gives 400 with `details`, one en
 `{ "error": "Price must be a number, 0 or more", "details": [{ "field": "price", "message": "Price must be a number, 0 or more" }] }`.
 A serial number that is already used gives 409 `A product with this serial number already exists`.
 
-`adminProduct` is the public `product` (Catalog section) plus `cost` (number or `null`): `{ id, name, model, serialNumber, description, quantityInStock, price, cost, warrantyStatus, distributor, imageCount, popularity, categoryId, createdAt, updatedAt, inStock, category: { id, name, slug } }`. `cost` is only ever sent on these admin routes.
+`adminProduct` is the public `product` (Catalog section) plus `cost` (number or `null`): `{ id, name, model, serialNumber, description, quantityInStock, price, listPrice, discountPercent, cost, warrantyStatus, distributor, imageCount, popularity, categoryId, createdAt, updatedAt, inStock, category: { id, name, slug } }`. `cost` is only ever sent on these admin routes.
 
 - `GET /admin/products` lists every active product in id order, out-of-stock ones too.
 - `POST /admin/products` starts the product with `imageCount: 1` and `popularity: 0`. It has no photos yet (`/images/products/<serialNumber>/01.jpg` does not exist), so pages show their placeholder image.
-- `PATCH /admin/products/:id` changes only the fields that are sent and sets `updatedAt`. Sending `cost: null` clears the cost.
+- `PATCH /admin/products/:id` changes only the fields that are sent and sets `updatedAt`. Sending `cost: null` clears the cost. A new `price` becomes the list price and ends a running discount; the same `price` as now changes nothing, so the discount stays (SCRUM-119).
 - `DELETE /admin/products/:id` does not delete the row: it sets `is_active = false`, so the product disappears from the shop, carts can no longer add it, and old orders and invoices still point to it (handbook 6.1). A removed product answers 404 on every admin route.
 - `PATCH /admin/products/:id/stock` sets the new stock number (not an amount to add), for example `{ "quantityInStock": 20 }`. The shop shows the new stock right away; `inStock` follows it.
 
@@ -337,6 +339,17 @@ A serial number that is already used gives 409 `A product with this serial numbe
 `PATCH /admin/categories/:id` (SCRUM-154) moves a category to another menu section. Body `{ "section": "brewers" }`, same rules as above. Answers 200 with the same `category` object as `GET /categories`. Only the section can be changed here.
 `DELETE /admin/categories/:id` only works on an empty category: if any product, active or removed, still points to it, it answers 409 `This category still has products`. Move or remove the products first.
 The admin pages read the category list from the public `GET /categories`.
+
+### Prices and discounts for the sales manager (Murat, SCRUM-119)
+
+`PATCH /admin/products/:id/price` (req 15) needs the `SALES_MANAGER` role. Examples: `{ "discountPercent": 20 }`, `{ "listPrice": 1499.90 }`, or both together.
+
+- `discountPercent` is a whole number from 0 to 99, else 400 `Discount must be a whole number from 0 to 99`. `0` ends the discount.
+- `listPrice` is a number above 0 with at most 2 decimals. A new list price keeps the running discount.
+- The API computes `price` = `listPrice` × (1 − `discountPercent` / 100), rounded to 2 decimals. The shop, search, sorting by price, the cart, the wishlist and the checkout all read `price`, so the new price shows everywhere at once. Old orders and invoices keep the price that was paid.
+- **Wishlist email**: when the discount gets bigger and the price goes down, every customer with the product in their wishlist gets an email with the old and the new price. `notified` is how many emails were sent. Saving the same discount again, a smaller one or `0` sends nothing (`notified: 0`).
+- A failed email is logged in the backend and does not undo the new price.
+- One request changes one product; the discounts page sends one per picked product.
 
 ### Invoices for the product manager (Murat, SCRUM-77)
 

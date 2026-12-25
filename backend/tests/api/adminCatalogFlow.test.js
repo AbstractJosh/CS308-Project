@@ -162,6 +162,8 @@ describe('validation', () => {
       description: 'Small stovetop milk frother.',
       category_id: 9,
       price: 1299.9,
+      list_price: 1299.9, // SCRUM-119
+      discount_percent: 0,
       cost: 650,
       quantity_in_stock: 10,
       warranty_status: 'No warranty',
