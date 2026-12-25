@@ -273,6 +273,7 @@ The frontend opens it with the login token, for example `fetch('/api/invoices/7/
 | `PATCH /admin/categories/:id` | product manager | `{ section }` | 200 `{ category }` | 400 (bad id, missing or wrong section), 401, 403, 404 `Category not found` |
 | `DELETE /admin/categories/:id` | product manager | - | 204 (no body) | 400 (bad id), 401, 403, 404 `Category not found`, 409 `This category still has products` |
 | `GET /admin/invoices` | product manager, sales manager | query `from`, `to` (`YYYY-MM-DD`, both optional) | 200 `{ invoices: [adminInvoice] }` | 400 (bad date, `from` after `to`), 401, 403 |
+| `GET /admin/reports/profit` | sales manager | query `from`, `to` (`YYYY-MM-DD`, both required) | 200 `{ days: [{ date, revenue, cost, profit }] }` | 400 (missing or bad date, `from` after `to`, more than 366 days), 401, 403 |
 
 ### Delivery list (Neslihan, SCRUM-57)
 
@@ -358,3 +359,11 @@ The admin pages read the category list from the public `GET /categories`.
 
 `adminInvoice` is `{ id, invoiceNumber, orderId, total, createdAt, customer: { id, name, email } }`. Open one with `GET /invoices/:id/pdf` (Invoices section); both managers may open every invoice. The browser shows the PDF in a tab, where it can be printed or saved.
 
+### Revenue and profit report (Murat, SCRUM-121)
+
+`GET /admin/reports/profit?from=2026-12-01&to=2026-12-31` (req 15) answers one entry per day, oldest first, both days included. Days without sales are there too, with zeros, so the chart has no gaps. The numbers are TRY; a negative `profit` is a loss.
+
+- `revenue`: price paid × quantity of the orders placed that day (Istanbul time), minus the refunds approved that day. So a day with a refund and few sales can be negative.
+- `cost`: the unit cost saved on each order item × quantity. The checkout saves the product's cost, or 50% of the price when it has none (req 11).
+- `profit`: `revenue` − `cost`.
+- Cancelled orders do not count. A refund does not lower the cost (handbook 7.7).

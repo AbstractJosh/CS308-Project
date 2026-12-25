@@ -75,6 +75,9 @@ import {
 // Sales manager prices and discounts (Murat, SCRUM-119).
 import * as pricingController from '../controllers/pricing.controller.js';
 import { productPricingSchema } from '../utils/validators.js';
+// Revenue and profit report (Murat, SCRUM-121).
+import * as reportsController from '../controllers/reports.controller.js';
+import { profitReportQuerySchema } from '../utils/validators.js';
 
 const router = Router();
 
@@ -278,6 +281,13 @@ router.patch(
   validate(idParamSchema, 'params'),
   validate(productPricingSchema),
   pricingController.setPricing,
+);
+// Revenue, cost and profit per day between two dates (Murat, SCRUM-121, req 15).
+router.get(
+  '/admin/reports/profit',
+  requireAuth, requireRole('SALES_MANAGER'),
+  validate(profitReportQuerySchema, 'query'),
+  reportsController.profit,
 );
 
 export default router;

@@ -442,3 +442,15 @@ export const productPricingSchema = z
   .refine((body) => body.listPrice !== undefined || body.discountPercent !== undefined, {
     message: 'Send a price or a discount',
   });
+
+// GET /admin/reports/profit?from=&to= (SCRUM-121): both days are needed and included.
+export const MAX_REPORT_DAYS = 366;
+const requiredDate = (name) =>
+  dateQuery(name).refine((value) => value !== undefined, { message: `${name} is required` });
+export const profitReportQuerySchema = z
+  .object({ from: requiredDate('from'), to: requiredDate('to') })
+  .refine((query) => query.from <= query.to, { message: 'from must not be after to', path: ['from'] })
+  .refine((query) => (Date.parse(query.to) - Date.parse(query.from)) / 86400000 < MAX_REPORT_DAYS, {
+    message: `The report can cover at most ${MAX_REPORT_DAYS} days`,
+    path: ['to'],
+  });
