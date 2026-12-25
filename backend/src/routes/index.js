@@ -262,10 +262,10 @@ router.delete(
   validate(idParamSchema, 'params'),
   adminCatalogController.deleteCategory,
 );
-// Every invoice for the product manager, newest first, optional ?from=&to= (Murat, SCRUM-77, req 12).
+// Every invoice for both managers, newest first, optional ?from=&to= (Murat, SCRUM-77 and SCRUM-120, req 12, 15).
 router.get(
   '/admin/invoices',
-  requireAuth, requireRole('PRODUCT_MANAGER'),
+  requireAuth, requireRole('PRODUCT_MANAGER', 'SALES_MANAGER'),
   validate(invoiceListQuerySchema, 'query'),
   invoicesController.adminList,
 );

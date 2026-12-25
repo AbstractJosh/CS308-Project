@@ -272,7 +272,7 @@ The frontend opens it with the login token, for example `fetch('/api/invoices/7/
 | `POST /admin/categories` | product manager | `{ name, section, slug?, description? }` | 201 `{ category }` | 400, 401, 403, 409 (name or slug taken) |
 | `PATCH /admin/categories/:id` | product manager | `{ section }` | 200 `{ category }` | 400 (bad id, missing or wrong section), 401, 403, 404 `Category not found` |
 | `DELETE /admin/categories/:id` | product manager | - | 204 (no body) | 400 (bad id), 401, 403, 404 `Category not found`, 409 `This category still has products` |
-| `GET /admin/invoices` | product manager | query `from`, `to` (`YYYY-MM-DD`, both optional) | 200 `{ invoices: [adminInvoice] }` | 400 (bad date, `from` after `to`), 401, 403 |
+| `GET /admin/invoices` | product manager, sales manager | query `from`, `to` (`YYYY-MM-DD`, both optional) | 200 `{ invoices: [adminInvoice] }` | 400 (bad date, `from` after `to`), 401, 403 |
 
 ### Delivery list (Neslihan, SCRUM-57)
 
@@ -351,10 +351,10 @@ The admin pages read the category list from the public `GET /categories`.
 - A failed email is logged in the backend and does not undo the new price.
 - One request changes one product; the discounts page sends one per picked product.
 
-### Invoices for the product manager (Murat, SCRUM-77)
+### Invoices for the managers (Murat, SCRUM-77, SCRUM-120)
 
-`GET /admin/invoices` lists all invoices, the newest first (req 12). The sales manager gets the same list in Sprint 4 (handbook 8.4).
+`GET /admin/invoices` lists all invoices, the newest first (req 12, 15). The product manager and the sales manager get the same list.
 `from` and `to` filter by the invoice date in Istanbul time and include both days, for example `?from=2026-11-01&to=2026-11-30`. Either one can be left out.
 
-`adminInvoice` is `{ id, invoiceNumber, orderId, total, createdAt, customer: { id, name, email } }`. Open one with `GET /invoices/:id/pdf` (Invoices section); the product manager may open every invoice.
+`adminInvoice` is `{ id, invoiceNumber, orderId, total, createdAt, customer: { id, name, email } }`. Open one with `GET /invoices/:id/pdf` (Invoices section); both managers may open every invoice. The browser shows the PDF in a tab, where it can be printed or saved.
 
