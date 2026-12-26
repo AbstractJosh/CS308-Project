@@ -1,6 +1,6 @@
 // Sprint 2 (Luis): small pure helpers for the cart rules (handbook 7.3, 8.1).
 // Nothing here runs a query, so every function can be unit tested without a database.
-import { badRequest } from './httpError.js';
+import { badRequest, conflict } from './httpError.js';
 import { toProduct } from './productQuery.js';
 
 // The most of one product a cart line can hold (handbook 7.3: quantity 1 to 99).
@@ -54,6 +54,27 @@ export function mergeLines(existing, guestItems, products) {
     if (quantity !== existing.get(productId)) lines.push({ productId, quantity });
   }
   return lines;
+}
+
+// SCRUM-156: cart_lowered rows (with the product name) -> the `lowered` list of GET /cart:
+// [{ productId, name, from, to }] in product order. to is 0 when the line was removed.
+// The name is sent along because a removed product is no longer in cart.items.
+export function toLowered(rows) {
+  return rows
+    .map((row) => ({
+      productId: row.productId,
+      name: row.name,
+      from: Number(row.fromQuantity),
+      to: Number(row.toQuantity),
+    }))
+    .sort((a, b) => a.productId - b.productId);
+}
+
+// Checkout (SCRUM-156): a cart that was lowered and not seen yet cannot be paid, because the
+// customer would get fewer items than the page shows. Same 409 as not enough stock (checkStock).
+export function checkLoweredSeen(lowered) {
+  const details = lowered.map((line) => ({ field: 'productId', message: `${line.name} has only ${line.to} left` }));
+  if (details.length > 0) throw conflict(details[0].message, details);
 }
 
 // Builds the Cart object of handbook 8.1 from cart rows joined with their products.

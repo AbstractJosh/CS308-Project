@@ -53,12 +53,12 @@ Sort: `popularity` and `newest` put the highest first. Products with the same pr
 
 | Method and path | Auth | Request | Success | Errors |
 |---|---|---|---|---|
-| GET /cart | user | - | 200 `{ cart }` | 401 |
+| GET /cart | user | - | 200 `{ cart, lowered }` | 401 |
 | POST /cart/items | user | `{ productId, quantity }` | 200 `{ cart }` | 400, 401, 404 |
 | PATCH /cart/items/:productId | user | `{ quantity }` | 200 `{ cart }` | 400, 401, 404 |
 | DELETE /cart/items/:productId | user | - | 200 `{ cart }` | 400 (bad id), 401 |
 | DELETE /cart | user | - | 200 `{ cart }` | 401 |
-| POST /cart/merge | user | `{ items: [{ productId, quantity }] }` (max 50) | 200 `{ cart }` | 400, 401 |
+| POST /cart/merge | user | `{ items: [{ productId, quantity }] }` (max 50) | 200 `{ cart, lowered }` | 400, 401 |
 
 `cart` is `{ items: [{ productId, quantity, product }], itemCount, subtotal }`. `product` is the Product object above, `itemCount` counts units (2 grinders = 2) and `subtotal` is rounded to 2 decimals. Every cart route answers with the whole cart, so the page can just replace its state. Lines come in the order they were added; removed products are not shown.
 
@@ -69,6 +69,16 @@ Guests keep their cart in `localStorage` (`crema_guest_cart`); these routes are 
 - PATCH sets the quantity. Above stock: 400 `Only N in stock`. Product not in the cart: 404 `This product is not in your cart`.
 - DELETE of a product that is not in the cart is not an error.
 - POST /cart/merge runs once after login with the guest cart. Quantities of the same product are added and capped at stock; products that are gone or out of stock are dropped. It runs in one transaction. The frontend then clears `crema_guest_cart`.
+
+**Lowered lines (SCRUM-156).** A saved cart never holds more than the stock. When the product manager lowers the stock (`PATCH /admin/products/:id/stock`, or `quantityInStock` in `PATCH /admin/products/:id`) or a purchase takes units, every cart line above the new stock is set to it, or removed at 0, in the same transaction.
+
+`lowered` tells the customer about it: `[{ productId, name, from, to }]`, for example `[{ "productId": 5, "name": "Sage The Bambino Plus", "from": 5, "to": 2 }]`. It is always there, `[]` when nothing was lowered.
+
+- Only `GET /cart` and `POST /cart/merge` send it (at login the frontend calls one or the other). **Each line is sent once**: the next call answers `[]`, so keep it in state for as long as the note is shown.
+- `to: 0` means the line was removed. It is no longer in `cart.items`, so `name` is sent here.
+- Lowered twice before the customer looked is one line: `from` is what they last saw, `to` is the latest.
+- Adding, changing or removing that product in the cart drops its unsent line.
+- A cart with unsent lines cannot be paid: `POST /checkout` answers 409 `<name> has only N left`, so nobody pays for fewer items than the page showed. Load the cart again (`GET /cart`), then pay.
 
 ## Orders (Luis, Ulukan)
 
@@ -121,7 +131,7 @@ A wrong field gives 400 with `details`, where `field` is the name below:
 
 Rejected by the bank: 402 `{ "error": "Payment was rejected by the bank" }`. Nothing is saved and the cart and stock stay the same, so the user can try another card.
 
-Checks run in this order: card fields (400), empty cart (400 `Your cart is empty`), stock (409), bank (402).
+Checks run in this order: card fields (400), lines lowered but not sent yet (409, see Cart), empty cart (400 `Your cart is empty`), stock (409), bank (402).
 
 ### Checkout (Luis, Neslihan, SCRUM-59)
 
@@ -331,7 +341,7 @@ A serial number that is already used gives 409 `A product with this serial numbe
 - `POST /admin/products` starts the product with `imageCount: 1` and `popularity: 0`. It has no photos yet (`/images/products/<serialNumber>/01.jpg` does not exist), so pages show their placeholder image.
 - `PATCH /admin/products/:id` changes only the fields that are sent and sets `updatedAt`. Sending `cost: null` clears the cost.
 - `DELETE /admin/products/:id` does not delete the row: it sets `is_active = false`, so the product disappears from the shop, carts can no longer add it, and old orders and invoices still point to it (handbook 6.1). A removed product answers 404 on every admin route.
-- `PATCH /admin/products/:id/stock` sets the new stock number (not an amount to add), for example `{ "quantityInStock": 20 }`. The shop shows the new stock right away; `inStock` follows it.
+- `PATCH /admin/products/:id/stock` sets the new stock number (not an amount to add), for example `{ "quantityInStock": 20 }`. The shop shows the new stock right away; `inStock` follows it. Carts that hold more are lowered to it (SCRUM-156, see Cart).
 
 `POST /admin/categories` body: `name` (1 to 80 characters), `section` (required, one of `machines`, `brewers`, `grinders`, `coffee`, `accessories`; missing gives 400 `Choose a section`, anything else 400 `Section must be one of: machines, brewers, grinders, coffee, accessories`), `slug` (optional, 1 to 80 characters, lowercase letters, digits and `-`; made from the name when left out, `Milk Frothers` -> `milk-frothers`), `description` (optional text). Answers 201 with the same `category` object as `GET /categories`, with `productCount: 0`.
 `PATCH /admin/categories/:id` (SCRUM-154) moves a category to another menu section. Body `{ "section": "brewers" }`, same rules as above. Answers 200 with the same `category` object as `GET /categories`. Only the section can be changed here.
