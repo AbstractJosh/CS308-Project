@@ -47,7 +47,7 @@ describe('Top bar links per role', () => {
   it('shows a guest Home and the five sections, with the cart icon', () => {
     renderHeader(null);
     expect(menuLinks()).toEqual(['Home', ...SECTION_LABELS]);
-    expect(menuLink('Coffee')).toHaveAttribute('href', '/shop?section=coffee');
+    expect(menuLink('Coffee')).toHaveAttribute('href', '/shop/coffee');
     expect(screen.getByRole('link', { name: 'Cart' })).toBeInTheDocument();
   });
 
@@ -65,7 +65,7 @@ describe('Top bar links per role', () => {
 
   it('shows the product manager their pages and no shopping links', () => {
     renderHeader('PRODUCT_MANAGER', '/admin/deliveries');
-    expect(menuLinks()).toEqual(['Deliveries', 'Products', 'Stock', 'Comments', 'Invoices']);
+    expect(menuLinks()).toEqual(['Deliveries', 'Products', 'Stock', 'Comments', 'Categories', 'Invoices']);
     expect(menuLink('Products')).toHaveAttribute('href', '/admin/products');
     expect(screen.queryByRole('link', { name: 'Cart' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Wishlist' })).not.toBeInTheDocument();

@@ -31,7 +31,7 @@ describe('CatalogPage', () => {
   });
 
   it('shows only the products of the chosen category', async () => {
-    renderAt('/shop/coffee');
+    renderAt('/shop/coffee?category=coffee');
     expect(await screen.findByText('6 PRODUCTS')).toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(6);
     expect(screen.getByRole('heading', { level: 1, name: 'Coffee' })).toBeInTheDocument();

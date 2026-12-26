@@ -8,7 +8,7 @@ import { badRequest, notFound } from '../../src/utils/httpError.js';
 // The service is mocked, so these tests check only the routes: paths, the login check,
 // validation, status codes and the { cart } shape. No database is needed.
 vi.mock('../../src/services/cart.service.js', () => ({
-  getCart: vi.fn(),
+  loadCart: vi.fn(),
   addItem: vi.fn(),
   updateQuantity: vi.fn(),
   removeItem: vi.fn(),
@@ -51,13 +51,36 @@ describe('cart routes need login', () => {
   });
 });
 
+// SCRUM-146: staff accounts cannot buy, so the cart is closed to them (req 17).
+describe('cart routes are for customers only', () => {
+  const routes = [
+    ['get', '/api/cart', {}],
+    ['post', '/api/cart/items', { productId: 3, quantity: 1 }],
+    ['patch', '/api/cart/items/3', { quantity: 1 }],
+    ['delete', '/api/cart/items/3', {}],
+    ['delete', '/api/cart', {}],
+    ['post', '/api/cart/merge', { items: [{ productId: 3, quantity: 1 }] }],
+  ];
+  const cases = ['PRODUCT_MANAGER', 'SALES_MANAGER', 'SUPPORT_AGENT'].flatMap((role) =>
+    routes.map((route) => [role, ...route]),
+  );
+
+  it.each(cases)('%s gets 403 for %s %s', async (role, method, path, body) => {
+    const staff = { Authorization: `Bearer ${signToken({ id: 2, role })}` };
+    const res = await request(app)[method](path).set(staff).send(body);
+    expect(res.status).toBe(403);
+    expect(Object.values(cartService).every((fn) => fn.mock.calls.length === 0)).toBe(true);
+  });
+});
+
 describe('GET /api/cart', () => {
-  it('answers 200 with { cart } for the logged-in user', async () => {
-    cartService.getCart.mockResolvedValue(cart);
+  it('answers 200 with { cart, lowered } for the logged-in user', async () => {
+    const lowered = [{ productId: 3, name: 'Sage The Barista Express Impress', from: 5, to: 2 }];
+    cartService.loadCart.mockResolvedValue({ cart, lowered });
     const res = await request(app).get('/api/cart').set(auth);
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ cart });
-    expect(cartService.getCart).toHaveBeenCalledWith(7);
+    expect(res.body).toEqual({ cart, lowered });
+    expect(cartService.loadCart).toHaveBeenCalledWith(7);
   });
 });
 
@@ -144,17 +167,17 @@ describe('DELETE /api/cart/items/:productId and DELETE /api/cart', () => {
 });
 
 describe('POST /api/cart/merge', () => {
-  it('answers 200 with the merged { cart }', async () => {
-    cartService.mergeCart.mockResolvedValue(cart);
+  it('answers 200 with the merged { cart, lowered }', async () => {
+    cartService.mergeCart.mockResolvedValue({ cart, lowered: [] });
     const items = [{ productId: 3, quantity: 2 }];
     const res = await request(app).post('/api/cart/merge').set(auth).send({ items });
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ cart });
+    expect(res.body).toEqual({ cart, lowered: [] });
     expect(cartService.mergeCart).toHaveBeenCalledWith(7, items);
   });
 
   it('accepts an empty guest cart', async () => {
-    cartService.mergeCart.mockResolvedValue(emptyCart);
+    cartService.mergeCart.mockResolvedValue({ cart: emptyCart, lowered: [] });
     const res = await request(app).post('/api/cart/merge').set(auth).send({ items: [] });
     expect(res.status).toBe(200);
   });

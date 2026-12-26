@@ -80,11 +80,32 @@ export const adminProductsApi = {
     api(`/admin/products/${encodeURIComponent(id)}/stock`, { method: 'PATCH', body: { quantityInStock } }),
 };
 
+// SCRUM-139 (Neslihan): Murat's category routes (SCRUM-77, SCRUM-154, docs/API.md) for the Categories page.
+// The list comes from the public GET /categories (with productCount); these three change it.
+// create body: { name, section, description? } -> 201 { category }. setSection -> 200 { category }. remove -> 204.
+export const adminCategoriesApi = {
+  list: () => categoriesApi.list(),
+  create: (body) => api('/admin/categories', { method: 'POST', body }),
+  setSection: (id, section) =>
+    api(`/admin/categories/${encodeURIComponent(id)}`, { method: 'PATCH', body: { section } }),
+  remove: (id) => api(`/admin/categories/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+};
+
 // SCRUM-83 (Ulukan): Luis's comment approval routes (SCRUM-73) for Sidar's comments page.
 // status: 'PENDING', 'APPROVED', 'REJECTED' or undefined (every comment).
 export const adminCommentsApi = {
   list: (status) => api(status ? `/admin/comments?status=${status}` : '/admin/comments'),
   decide: (id, status) => api(`/admin/comments/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status } }),
+};
+
+export const adminInvoicesApi = {
+  list: ({ from, to } = {}) => {
+    const params = new URLSearchParams();
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    const query = params.toString();
+    return api(`/admin/invoices${query ? `?${query}` : ''}`);
+  },
 };
 
 // ===== WISHLIST: wishlistApi (Ulukan's API, Sezin's pages) =====

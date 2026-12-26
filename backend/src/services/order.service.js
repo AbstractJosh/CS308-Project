@@ -12,6 +12,8 @@
 // "Payment was rejected by the bank") rolls everything back.
 import db from '../db/knex.js';
 import { badRequest, conflict, forbidden, notFound } from '../utils/httpError.js';
+import { checkLoweredSeen } from '../utils/cartUtils.js';
+import { lowerCartsToStock, unseenLowered } from './cart.service.js';
 import {
   buildOrderLines,
   canViewOrder,
@@ -34,6 +36,9 @@ async function lockCartForOrder(trx, userId) {
     .where({ cart_id: cart.id })
     .orderBy('id', 'asc')
     .select('product_id', 'quantity');
+  // SCRUM-156: read after the lines, so a lowered line is never missed. Before the empty check,
+  // because the last line may have been removed at stock 0.
+  checkLoweredSeen(await unseenLowered(trx, cart.id));
   if (cartLines.length === 0) throw badRequest('Your cart is empty');
 
   // Lock in id order, like the cart merge, so two checkouts touching the same products cannot
@@ -104,6 +109,9 @@ async function writeOrder(trx, userId, { cartId, lines, total }, { deliveryAddre
 
   // Removed products the order left out go too: they can no longer be bought.
   await trx('cart_items').where({ cart_id: cartId }).del();
+
+  // SCRUM-156: other carts that hold more than what is left now are lowered too.
+  for (const line of lines) await lowerCartsToStock(trx, line.productId, line.stock - line.quantity);
   return order.id;
 }
 
@@ -122,7 +130,8 @@ export async function getOrder(orderId, trx = db) {
     .where('oi.order_id', orderId)
     .orderBy('oi.id', 'asc')
     .select('oi.id', 'oi.product_id', 'p.name', 'p.model', 'oi.quantity', 'oi.unit_price');
-  return toOrder(order, items);
+  const invoice = await trx('invoices').where({ order_id: orderId }).first('id', 'invoice_number');
+  return toOrder(order, items, invoice);
 }
 
 // Places the user's cart as one order, all or nothing (handbook 7.4). Returns { order, paid }.
@@ -138,7 +147,7 @@ export async function placeOrder(userId, { deliveryAddress, cardLast4 }, hooks =
 }
 
 // GET /orders (SCRUM-105): the user's own orders, newest first, each as the Order object of
-// handbook 8.1. Two queries in all, not one per order. No orders: [].
+// handbook 8.1. Three queries in all, not some per order. No orders: [].
 export async function listOrders(userId) {
   const orders = await db('orders')
     .where({ user_id: userId })
@@ -149,15 +158,14 @@ export async function listOrders(userId) {
     .select(ORDER_COLUMNS);
   if (orders.length === 0) return [];
 
+  const orderIds = orders.map((order) => order.id);
   const items = await db('order_items as oi')
     .join('products as p', 'p.id', 'oi.product_id')
-    .whereIn(
-      'oi.order_id',
-      orders.map((order) => order.id),
-    )
+    .whereIn('oi.order_id', orderIds)
     .orderBy('oi.id', 'asc')
     .select('oi.id', 'oi.order_id', 'oi.product_id', 'p.name', 'p.model', 'oi.quantity', 'oi.unit_price');
-  return toOrders(orders, items);
+  const invoices = await db('invoices').whereIn('order_id', orderIds).select('id', 'order_id', 'invoice_number');
+  return toOrders(orders, items, invoices);
 }
 
 // GET /orders/:id (SCRUM-105): one order for its customer or staff.
