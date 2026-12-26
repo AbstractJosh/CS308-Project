@@ -47,11 +47,7 @@
   color: var(--muted);
 }
 
-/* ---------- What people are buying ---------- */
-.home-popular.product-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
+/* ---------- What people are buying (four cards: four, or two and two) ---------- */
 
 .home-section-head {
   display: flex;

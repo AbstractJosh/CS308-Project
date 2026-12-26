@@ -31,12 +31,12 @@ describe('CatalogPage', () => {
   });
 
   it('shows only the products of the chosen category', async () => {
-    renderAt('/shop/coffee?category=coffee');
-    expect(await screen.findByText('6 PRODUCTS')).toBeInTheDocument();
-    expect(screen.getAllByRole('article')).toHaveLength(6);
-    expect(screen.getByRole('heading', { level: 1, name: 'Coffee' })).toBeInTheDocument();
+    renderAt('/shop/machines?category=espresso-machines');
+    expect(await screen.findByText('8 PRODUCTS')).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(8);
+    expect(screen.getByRole('heading', { level: 1, name: 'Coffee Machines' })).toBeInTheDocument();
     const chips = within(screen.getByRole('navigation', { name: 'Categories' }));
-    expect(chips.getByRole('link', { name: 'Coffee' })).toHaveAttribute('aria-current', 'page');
+    expect(chips.getByRole('link', { name: 'Espresso Machines' })).toHaveAttribute('aria-current', 'page');
     expect(chips.getByRole('link', { name: 'All' })).not.toHaveAttribute('aria-current');
   });
 

@@ -1,8 +1,9 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import ProductCard from '../src/components/ProductCard.jsx';
+import * as auth from '../src/context/AuthContext.jsx';
 import { ToastProvider } from '../src/context/ToastContext.jsx';
 
 const product = {
@@ -13,6 +14,7 @@ const product = {
   quantityInStock: 12,
   price: 49999,
   distributor: 'Sage official distributor',
+  category: { id: 1, name: 'Espresso Machines', slug: 'espresso-machines' },
   popularity: 152,
   inStock: true,
 };
@@ -28,13 +30,15 @@ function renderCard(overrides = {}) {
 }
 
 describe('ProductCard', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it('shows the product details and links to the product page', () => {
     renderCard();
     expect(screen.getByRole('link', { name: product.name })).toHaveAttribute('href', '/products/7');
-    expect(screen.getByText('Sage · SES500 BSS')).toBeInTheDocument();
+    expect(screen.getByText('Espresso Machines')).toBeInTheDocument();
     expect(screen.getByText('₺49,999.00')).toBeInTheDocument();
     expect(screen.getByText('12 in stock')).toBeInTheDocument();
-    expect(screen.getByText('BEST SELLER')).toBeInTheDocument();
+    expect(screen.queryByText(/% off/)).not.toBeInTheDocument();
   });
 
   it('uses the first product photo', () => {
@@ -47,9 +51,23 @@ describe('ProductCard', () => {
 
   it('disables the add button when the product is sold out', () => {
     renderCard({ quantityInStock: 0, inStock: false });
-    expect(screen.getByRole('button', { name: `Add ${product.name} to cart` })).toBeDisabled();
-    expect(screen.getByText('Sold out')).toBeInTheDocument();
-    expect(screen.getByText('SOLD OUT')).toBeInTheDocument();
+    const button = screen.getByRole('button', { name: `Add ${product.name} to cart` });
+    expect(button).toBeDisabled();
+    expect(button).toHaveTextContent('Sold out');
+  });
+
+  it('shows a discount with the old price', () => {
+    renderCard({ price: 39999.2, listPrice: 49999, discountPercent: 20 });
+    expect(screen.getByText('20% off')).toBeInTheDocument();
+    expect(screen.getByText('₺39,999.20')).toBeInTheDocument();
+    expect(screen.getByText('₺49,999.00')).toBeInTheDocument();
+  });
+
+  it.each(['PRODUCT_MANAGER', 'SALES_MANAGER', 'SUPPORT_AGENT'])('has no add button for a %s', (role) => {
+    vi.spyOn(auth, 'useAuth').mockReturnValue({ user: { id: 2, role } });
+    renderCard();
+    expect(screen.getByRole('link', { name: product.name })).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('adds one to the cart with a toast when the add button is clicked', async () => {

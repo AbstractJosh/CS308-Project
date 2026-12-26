@@ -53,7 +53,7 @@ describe('SearchPage', () => {
     const cards = screen.getAllByRole('article');
     expect(cards).toHaveLength(2);
     const soldOut = cards.find((card) => within(card).queryByText('Sage The Oracle Dual Boiler'));
-    expect(within(soldOut).getByText('SOLD OUT')).toBeInTheDocument();
+    expect(within(soldOut).getByRole('button')).toHaveTextContent('Sold out');
   });
 
   it('explains when nothing matches', async () => {

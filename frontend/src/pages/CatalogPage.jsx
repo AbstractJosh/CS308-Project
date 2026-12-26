@@ -186,17 +186,20 @@ export default function CatalogPage() {
           )}
         </div>
 
-        <nav className="catalog-chips" aria-label="Categories">
-          <CategoryChip to={shopPath({ section, query, sort })} label="All" active={!pickedSlug} />
-          {chipCategories.map((item) => (
-            <CategoryChip
-              key={item.id}
-              to={shopPath({ section: sectionOf(item), category: item.slug, query, sort })}
-              label={item.name}
-              active={item.slug === pickedSlug}
-            />
-          ))}
-        </nav>
+        {/* A section with a single category has nothing to filter. */}
+        {chipCategories.length > 1 && (
+          <nav className="catalog-chips" aria-label="Categories">
+            <CategoryChip to={shopPath({ section, query, sort })} label="All" active={!pickedSlug} />
+            {chipCategories.map((item) => (
+              <CategoryChip
+                key={item.id}
+                to={shopPath({ section: sectionOf(item), category: item.slug, query, sort })}
+                label={item.name}
+                active={item.slug === pickedSlug}
+              />
+            ))}
+          </nav>
+        )}
 
         <h2 className="catalog-results-title">Products</h2>
 

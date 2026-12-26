@@ -59,6 +59,12 @@ describe('Section pages', () => {
     expect(chips().getByRole('link', { name: 'All' })).toHaveAttribute('aria-current', 'page');
   });
 
+  it('has no filter chips when the section has a single category', async () => {
+    renderAt('/shop/coffee');
+    await screen.findByText('6 PRODUCTS');
+    expect(screen.queryByRole('navigation', { name: 'Categories' })).not.toBeInTheDocument();
+  });
+
   it('filters by a category and goes back to the whole section with All', async () => {
     const user = userEvent.setup();
     renderAt('/shop/machines');
