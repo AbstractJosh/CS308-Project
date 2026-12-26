@@ -47,5 +47,5 @@ export function sectionLabel(sectionKey) {
 // Where a section link goes. Until Sidar's section pages (SCRUM-158) exist, this opens the
 // normal shop page, so no link is broken; SCRUM-158 changes it to `/shop/${sectionKey}`.
 export function sectionPath(sectionKey) {
-  return `/shop?section=${sectionKey}`;
+  return `/shop/${sectionKey}`;
 }
