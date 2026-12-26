@@ -1,0 +1,147 @@
+.admin-invoices-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-invoices-range {
+  margin: 8px 0 0;
+}
+
+.admin-invoices-count {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+
+.admin-invoices-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.admin-invoices-tools .field {
+  margin-bottom: 0;
+}
+
+.admin-invoices-tools .input {
+  width: auto;
+  min-width: 170px;
+  min-height: 44px;
+  color-scheme: dark;
+}
+
+.admin-invoices-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.admin-invoices-error {
+  margin: 0 0 16px;
+}
+
+.admin-invoices-message {
+  padding: 48px 0;
+}
+
+.admin-invoices-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-invoices-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.admin-invoices-table th {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-invoices-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  vertical-align: top;
+}
+
+.admin-invoices-mono,
+.admin-invoices-sub {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.admin-invoices-sub {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.admin-invoices-mono,
+.admin-invoices-date,
+.admin-invoices-total {
+  white-space: nowrap;
+}
+
+.admin-invoices-page .admin-invoices-small {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+@media print {
+  body:has(.admin-invoices-page) {
+    background: #fff;
+  }
+
+  body:has(.admin-invoices-page) .site-header,
+  body:has(.admin-invoices-page) .site-footer,
+  .admin-invoices-tools,
+  .admin-invoices-actions,
+  .admin-invoices-error,
+  .admin-invoices-action {
+    display: none;
+  }
+
+  .admin-invoices-page,
+  .admin-invoices-page h2,
+  .admin-invoices-page em,
+  .admin-invoices-page .eyebrow,
+  .admin-invoices-page .muted,
+  .admin-invoices-count,
+  .admin-invoices-sub,
+  .admin-invoices-table th,
+  .admin-invoices-table td {
+    color: #000;
+  }
+
+  .admin-invoices-table th,
+  .admin-invoices-table td {
+    border-color: #999;
+  }
+
+  .admin-invoices-table-wrap {
+    overflow: visible;
+  }
+
+  .admin-invoices-table tr {
+    break-inside: avoid;
+  }
+}
