@@ -148,7 +148,12 @@ export async function seed(knex) {
   const categoryIdBySlug = Object.fromEntries(insertedCategories.map((c) => [c.slug, c.id]));
 
   await knex('products').insert(
-    products.map(({ categorySlug, ...row }) => ({ ...row, category_id: categoryIdBySlug[categorySlug] })),
+    // SCRUM-119: the seed has no discounts, so the list price is the price.
+    products.map(({ categorySlug, ...row }) => ({
+      ...row,
+      list_price: row.price,
+      category_id: categoryIdBySlug[categorySlug],
+    })),
   );
 
   // Users are not deleted (they may have carts or orders); running the seed
