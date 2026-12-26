@@ -82,7 +82,7 @@ export default function HomeHero() {
         ))}
       </div>
 
-      <GlassBar className="home-hero-box" radius={32} strength={110} bezel={32}>
+      <GlassBar className="glass-rim home-hero-box" radius={32} strength={110} bezel={32}>
         <h1>Make the coffee you&apos;d queue for.</h1>
         <p>Espresso machines, grinders, manual brewers and fresh beans. Everything between the bean and the cup.</p>
         <div className="home-hero-actions">
@@ -99,7 +99,7 @@ export default function HomeHero() {
         <GlassBar
           as="button"
           type="button"
-          className="home-hero-pause"
+          className="glass-rim home-hero-pause"
           strength={36}
           bezel={16}
           aria-label={paused ? 'Play the video' : 'Pause the video'}

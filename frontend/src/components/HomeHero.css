@@ -82,33 +82,6 @@
   backdrop-filter: blur(1.5px) var(--glass-filter) saturate(160%) brightness(1.06);
 }
 
-/* The rim: bright where the light hits (top left, bottom right), almost gone in between. */
-.home-hero-box.glass::before,
-.home-hero-pause.glass::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 1.5px;
-  border-radius: inherit;
-  corner-shape: round;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.95),
-    rgba(255, 255, 255, 0.25) 28%,
-    rgba(255, 255, 255, 0.12) 55%,
-    rgba(255, 255, 255, 0.3) 78%,
-    rgba(255, 255, 255, 0.8)
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-
 .home-hero-box h1 {
   margin: 0;
   color: #fff;

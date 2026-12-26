@@ -50,16 +50,25 @@ describe('HomePage', () => {
     expect(await screen.findByText('1 product')).toBeInTheDocument();
   });
 
-  it('shows the three most popular products', async () => {
+  it('shows the four most popular products', async () => {
     renderHome();
-    const heading = await screen.findByRole('heading', { level: 2, name: 'Our best sellers' });
+    const heading = await screen.findByRole('heading', { level: 2, name: 'What people are buying' });
     const section = within(heading.closest('section'));
     const names = section.getAllByRole('article').map((card) => within(card).getByRole('heading').textContent);
     expect(names).toEqual([
       'Hola Sol Turkish Coffee 250 g',
       'Sage The Barista Express Impress',
       'Hola Sol Espresso Italiano Beans 250 g',
+      'Bialetti Moka Express 1 Cup',
     ]);
+  });
+
+  it('tells the story in between, with links to About us and the coffee section', () => {
+    renderHome();
+    const link = (heading, name) =>
+      within(screen.getByRole('region', { name: heading })).getByRole('link', { name }).getAttribute('href');
+    expect(link('Café quality, at your counter.', 'About us')).toBe('/about');
+    expect(link('How do you take it?', 'Find your coffee')).toBe(sectionPath('coffee'));
   });
 
   it('shows the error and tries again', async () => {

@@ -122,9 +122,10 @@
 
 .product-card-footer {
   display: flex;
+  flex-wrap: wrap; /* two cards next to each other on a phone */
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 2px 12px;
   margin-top: auto;
 }
 

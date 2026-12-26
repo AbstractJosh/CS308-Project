@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useVideoWhenVisible } from '../hooks/useVideoWhenVisible.js';
 import { SECTIONS, sectionPath } from '../utils/sections.js';
 import { OPEN_CHAT_EVENT } from './SupportChat.jsx';
 import './Footer.css';
@@ -40,27 +40,6 @@ function FooterColumn({ title, links, before, after }) {
       {after}
     </nav>
   );
-}
-
-// The beans video only loads and plays while the band is on screen,
-// and not at all when the visitor asked for reduced motion (the still frame stays).
-function useVideoWhenVisible() {
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const video = ref.current;
-    if (!video || typeof IntersectionObserver === 'undefined') return undefined;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) video.play().catch(() => {});
-      else video.pause();
-    });
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, []);
-
-  return ref;
 }
 
 export default function Footer() {

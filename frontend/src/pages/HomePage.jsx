@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import HomeHero from '../components/HomeHero.jsx';
+import { CupsBand, MilkBand } from '../components/HomeStory.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { SECTIONS, categoriesIn, sectionPath } from '../utils/sections.js';
 import { categoriesApi, productsApi } from '../api/endpoints.js';
 import './HomePage.css';
 
-const BEST_SELLER_COUNT = 3;
+const BEST_SELLER_COUNT = 4;
 
 function byPopularity(first, second) {
   return second.popularity - first.popularity || first.id - second.id;
@@ -68,6 +69,9 @@ export default function HomePage() {
         </div>
       </section>
 
+      <MilkBand />
+      <CupsBand />
+
       {status === 'loading' && (
         <section className="section">
           <div className="container empty-state">
@@ -90,20 +94,15 @@ export default function HomePage() {
       )}
 
       {ready && (
-        <section className="section home-section">
+        <section className="home-section">
           <div className="container">
             <div className="home-section-head">
-              <div>
-                <p className="eyebrow">Most loved</p>
-                <h2>
-                  Our <em>best</em> sellers
-                </h2>
-              </div>
-              <Link to="/shop" className="text-link">
-                View all
+              <h2>What people are buying</h2>
+              <Link to="/shop?sort=popularity" className="text-link">
+                See all products
               </Link>
             </div>
-            <div className="product-grid">
+            <div className="product-grid home-popular">
               {bestSellers.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

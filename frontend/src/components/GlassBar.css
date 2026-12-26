@@ -17,6 +17,33 @@
   backdrop-filter: var(--glass-filter) blur(5px) saturate(170%);
 }
 
+/* The rim: bright where the light hits (top left, bottom right), almost gone in between.
+   Extra class for glass panels: <GlassBar className="glass-rim ...">. */
+.glass-rim::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  corner-shape: round;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 255, 255, 0.25) 28%,
+    rgba(255, 255, 255, 0.12) 55%,
+    rgba(255, 255, 255, 0.3) 78%,
+    rgba(255, 255, 255, 0.8)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
 .glass-defs {
   position: absolute;
   width: 0;
