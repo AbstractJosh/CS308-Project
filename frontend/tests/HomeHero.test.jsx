@@ -98,3 +98,28 @@ describe('HomeHero', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });
+
+describe('the top bar over the hero', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('is marked dark while the hero is under it, and light again after', () => {
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect');
+    rect.mockReturnValue({ top: 0, bottom: 900 });
+    const { unmount } = render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <HomeHero />
+      </MemoryRouter>
+    );
+    expect(document.documentElement).toHaveAttribute('data-bar', 'dark');
+
+    rect.mockReturnValue({ top: -900, bottom: 0 });
+    fireEvent.scroll(window);
+    expect(document.documentElement).not.toHaveAttribute('data-bar');
+
+    rect.mockReturnValue({ top: 0, bottom: 900 });
+    fireEvent.scroll(window);
+    expect(document.documentElement).toHaveAttribute('data-bar', 'dark');
+    unmount(); // going to another page
+    expect(document.documentElement).not.toHaveAttribute('data-bar');
+  });
+});

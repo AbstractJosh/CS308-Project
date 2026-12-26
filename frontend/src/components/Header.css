@@ -1,5 +1,5 @@
 /* Top bar, new look (feature/new-ui): the lab bar (LabPage.css, header part) on the real site.
-   GlassBar.jsx gives the frosted glass; this file gives it the milky tint, the rims, the glint
+   GlassBar.jsx gives the frosted glass; this file gives it the tint, the rim
    and the sliding drop (the pill). */
 
 :root {
@@ -35,30 +35,48 @@
   corner-shape: round;
 }
 
-/* Liquid glass, Apple style: a light blur, milky in the middle so the words stay readable
-   over dark photos and video, clearer toward the rim, where GlassBar bends what is under it
-   (Chrome and Edge). Bright highlights all around the edge and a soft shadow lift it off. */
+/* Clear liquid glass, the same as the panel in the home page hero: hardly any blur, a thin
+   tint, light on the rim, and the edge bends what is under it (GlassBar, Chrome and Edge).
+   The words are dark on the light pages and light over dark sections (useDarkUnderBar.js). */
+.site-bar {
+  --bar-text: var(--text);
+  --bar-text-soft: rgba(34, 27, 22, 0.78);
+  --bar-pill: rgba(34, 27, 22, 0.08);
+  --bar-hover: rgba(34, 27, 22, 0.06);
+  --bar-ring: rgba(58, 50, 44, 0.55);
+  --bar-tint: rgba(252, 251, 250, 0.68);
+  --bar-edge: rgba(34, 27, 22, 0.09); /* a hairline, or the bar disappears on a white page */
+}
+
+:root[data-bar='dark'] .site-bar {
+  --bar-text: #fff;
+  --bar-text-soft: rgba(255, 255, 255, 0.86);
+  --bar-pill: rgba(255, 255, 255, 0.18);
+  --bar-hover: rgba(255, 255, 255, 0.14);
+  --bar-ring: rgba(255, 255, 255, 0.6);
+  --bar-tint: rgba(20, 16, 13, 0.3);
+  --bar-edge: transparent;
+}
+
 .site-bar.glass {
-  background: radial-gradient(120% 140% at 50% 50%, rgba(250, 249, 247, 0.62) 55%, rgba(250, 249, 247, 0.22) 100%);
-  -webkit-backdrop-filter: blur(6px) saturate(180%);
-  backdrop-filter: blur(6px) saturate(180%);
+  background: var(--bar-tint);
+  -webkit-backdrop-filter: blur(8px) saturate(160%);
+  backdrop-filter: blur(8px) saturate(160%);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.6),
-    inset 1px 0 1px rgba(255, 255, 255, 0.5),
-    inset -1px 0 1px rgba(255, 255, 255, 0.5),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
-    inset 0 -10px 18px -12px rgba(140, 145, 151, 0.25),
-    0 8px 28px -12px rgba(34, 27, 22, 0.28);
+    inset 0 0 16px rgba(255, 255, 255, 0.16),
+    inset 0 10px 18px -14px rgba(255, 255, 255, 0.6),
+    inset 0 -10px 18px -14px rgba(255, 255, 255, 0.35),
+    0 0 0 1px var(--bar-edge),
+    0 10px 30px -14px rgba(34, 27, 22, 0.35);
+  transition: background-color 0.3s;
 }
 
-/* Chrome and Edge: the bending rim (GlassBar's SVG filter) in front of a lighter blur. */
 .site-bar.glass-refract {
-  -webkit-backdrop-filter: var(--glass-filter) blur(4px) saturate(180%);
-  backdrop-filter: var(--glass-filter) blur(4px) saturate(180%);
+  -webkit-backdrop-filter: blur(6px) var(--glass-filter) saturate(160%);
+  backdrop-filter: blur(6px) var(--glass-filter) saturate(160%);
 }
 
-/* Someone who asked the system for less transparency gets a plain light bar. */
+/* Someone who asked the system for less transparency gets a plain bar. */
 @media (prefers-reduced-transparency: reduce) {
   .site-bar.glass,
   .site-bar.glass-refract {
@@ -66,32 +84,35 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+
+  :root[data-bar='dark'] .site-bar.glass {
+    background: #2a231e;
+  }
 }
 
-/* the glint where the light hits the top left edge */
-.site-bar.glass::before {
-  content: '';
-  position: absolute;
-  inset: -6px 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(90px 8px at 16% 6px, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 70%),
-    radial-gradient(26px 10px at 16% 6px, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 70%);
-  pointer-events: none;
-  z-index: 2;
-}
-
-/* the light rim, bright at the top left and bottom right */
+/* the rim: bright at the top left and bottom right, almost gone in between */
 .site-bar.glass::after {
   content: '';
   position: absolute;
   inset: 0;
+  padding: 1.5px;
   border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.15) 35%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.75));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  corner-shape: round;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 255, 255, 0.35) 28%,
+    rgba(255, 255, 255, 0.18) 55%,
+    rgba(255, 255, 255, 0.4) 78%,
+    rgba(255, 255, 255, 0.85)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
-  mask-composite: exclude;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
   pointer-events: none;
 }
 
@@ -99,8 +120,10 @@
   position: relative;
   z-index: 1;
   flex-shrink: 0;
-  color: var(--text);
+  color: var(--bar-text);
   font-size: 17px;
+  line-height: 26px; /* on the same line as the menu words */
+  padding-top: 1px;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -115,7 +138,7 @@
   height: 40px;
   margin-top: -20px;
   border-radius: 999px;
-  background: rgba(74, 68, 64, 0.08);
+  background: var(--bar-pill);
   opacity: 0;
   z-index: 0;
   pointer-events: none;
@@ -158,7 +181,7 @@
 }
 
 .site-nav-link {
-  color: rgba(34, 27, 22, 0.82); /* darker than --muted: the bar also floats over dark video */
+  color: var(--bar-text-soft);
   font-size: 15px;
   white-space: nowrap;
   transition: color var(--speed-fast);
@@ -166,7 +189,7 @@
 
 .site-nav-link:hover,
 .site-nav-link.active {
-  color: var(--text);
+  color: var(--bar-text);
 }
 
 /* The wishlist link is only for the phone menu; on wide screens the heart does it. */
@@ -212,7 +235,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text);
+  color: var(--bar-text);
   font: inherit;
   font-size: 15px;
   outline: none;
@@ -225,7 +248,7 @@
 }
 
 .site-search input::placeholder {
-  color: var(--muted);
+  color: var(--bar-text-soft);
 }
 
 .site-search input::-webkit-search-cancel-button {
@@ -243,9 +266,9 @@
   padding: 0;
 }
 
-/* focus on the search field: a thin brown ring around the stretched drop */
+/* focus on the search field: a thin ring around the stretched drop */
 .site-bar.is-searching .site-pill {
-  box-shadow: inset 0 0 0 1.5px rgba(58, 50, 44, 0.55);
+  box-shadow: inset 0 0 0 1.5px var(--bar-ring);
 }
 
 @keyframes site-search-in {
@@ -274,13 +297,13 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--text);
+  color: var(--bar-text);
   transition: background-color var(--speed-fast);
   corner-shape: round;
 }
 
 .site-icon-button:hover {
-  background: rgba(255, 255, 255, 0.45);
+  background: var(--bar-hover);
 }
 
 .site-count {
@@ -298,6 +321,11 @@
   text-align: center;
 }
 
+:root[data-bar='dark'] .site-count {
+  background: #fff;
+  color: #14100d;
+}
+
 .site-menu-button {
   display: none;
 }
@@ -306,6 +334,12 @@
 @media (max-width: 980px) {
   .site-menu-button {
     display: grid;
+  }
+
+  /* the menu itself is always light, so its words stay dark over the hero too */
+  :root .site-bar .site-nav {
+    --bar-text: var(--text);
+    --bar-text-soft: rgba(34, 27, 22, 0.78);
   }
 
   .site-nav {

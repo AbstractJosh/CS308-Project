@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Pause, Play } from 'lucide-react';
 import GlassBar from './GlassBar.jsx';
+import { useDarkUnderBar } from '../hooks/useDarkUnderBar.js';
 import { sectionPath } from '../utils/sections.js';
 import './HomeHero.css';
 
@@ -26,6 +27,8 @@ export default function HomeHero() {
   const { current, previous } = clip;
   const next = (current + 1) % CLIPS.length;
   const playing = onScreen && !paused && !still;
+
+  useDarkUnderBar(heroRef);
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return undefined;

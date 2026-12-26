@@ -12,9 +12,8 @@ import { staffMenu } from '../pages/admin/adminMenu.js';
 import './Header.css';
 
 // The top bar, new look (feature/new-ui): Neslihan's lab bar (/lab) on the real routes.
-// A floating bar of Apple-style liquid glass: clear toward the rim, where GlassBar bends what
-// scrolls under it (Chrome and Edge), and milky in the middle so the words stay readable over
-// dark photos and video. Under the open page sits a "drop" (the pill). The drop
+// A floating bar of clear liquid glass: GlassBar bends what scrolls under its rim (Chrome and
+// Edge). The words are dark on the light pages and light over dark sections (useDarkUnderBar.js). Under the open page sits a "drop" (the pill). The drop
 // slides with a little stretch when you go to another page, and stretches from the
 // magnifier into the search field when search opens, while the sections stay visible.
 
