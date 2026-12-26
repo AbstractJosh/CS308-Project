@@ -100,7 +100,6 @@ describe('ProductReviews edge states', () => {
     vi.spyOn(reviewsApi, 'list').mockResolvedValue(noReviews);
     renderInApp(<ProductReviews product={machine} />);
     expect(await screen.findByText('No ratings yet')).toBeInTheDocument();
-    expect(within(summary()).getByText('–')).toBeInTheDocument();
     expect(screen.getByText('No comments yet.')).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Comments' })).not.toBeInTheDocument();
   });

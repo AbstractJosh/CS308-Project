@@ -14,9 +14,7 @@
 
 .catalog-count {
   margin: 0 0 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.3em;
+  font-size: 14px;
   color: var(--muted);
   white-space: nowrap;
 }

@@ -34,7 +34,7 @@ describe('CatalogPage search and sort together', () => {
     const user = userEvent.setup();
     const browse = vi.spyOn(productsApi, 'browse');
     renderAt('/shop?q=moka');
-    await screen.findByText('2 PRODUCTS');
+    await screen.findByText('2 products');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'price_desc');
     expect(screen.getByTestId('address').textContent).toBe('/shop?q=moka&sort=price_desc');
     expect(browse).toHaveBeenLastCalledWith({ category: undefined, q: 'moka', sort: 'price_desc' });
@@ -44,7 +44,7 @@ describe('CatalogPage search and sort together', () => {
   it('shows the search results in the chosen order', async () => {
     const user = userEvent.setup();
     renderAt('/shop?q=moka&sort=price_desc');
-    await screen.findByText('2 PRODUCTS');
+    await screen.findByText('2 products');
     expect(productNames()).toEqual(['Bialetti Rainbow Moka Pot 3 Cup Light Blue', 'Bialetti Moka Express 1 Cup']);
     await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'price_asc');
     await waitFor(() =>
@@ -64,7 +64,7 @@ describe('CatalogPage search and sort together', () => {
     const user = userEvent.setup();
     renderAt('/shop?q=moka&sort=price_desc');
     await user.click(await screen.findByRole('link', { name: 'Clear search' }));
-    expect(await screen.findByText('51 PRODUCTS')).toBeInTheDocument();
+    expect(await screen.findByText('51 products')).toBeInTheDocument();
     expect(screen.getByTestId('address').textContent).toBe('/shop?sort=price_desc');
     expect(screen.getByRole('heading', { level: 1, name: 'Our shop' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('price_desc');
@@ -72,7 +72,7 @@ describe('CatalogPage search and sort together', () => {
 
   it('keeps both the search and the sort on the category chips', async () => {
     renderAt('/shop?q=beans&sort=price_asc');
-    await screen.findByText(/PRODUCTS?$/);
+    await screen.findByText(/products?$/);
     const chips = within(screen.getByRole('navigation', { name: 'Categories' }));
     expect(chips.getByRole('link', { name: 'Coffee' })).toHaveAttribute('href', '/shop/coffee?category=coffee&q=beans&sort=price_asc');
     expect(chips.getByRole('link', { name: 'All' })).toHaveAttribute('href', '/shop?q=beans&sort=price_asc');
@@ -82,7 +82,7 @@ describe('CatalogPage search and sort together', () => {
     renderAt('/shop?q=teapot&sort=price_asc');
     expect(await screen.findByText('No matches')).toBeInTheDocument();
     expect(screen.getByText('Nothing matches “teapot”. Try another word.')).toBeInTheDocument();
-    expect(screen.getByText('0 PRODUCTS')).toBeInTheDocument();
+    expect(screen.getByText('0 products')).toBeInTheDocument();
     const links = screen.getAllByRole('link', { name: 'Clear search' });
     expect(links).toHaveLength(1);
     expect(links[0]).toHaveAttribute('href', '/shop?sort=price_asc');

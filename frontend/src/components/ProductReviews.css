@@ -1,21 +1,29 @@
 /* Reviews on the product page (SCRUM-85). Uses only the variables and classes from global.css.
    .product-reviews is not also a .container (see SCRUM-106): the padding stays on this element. */
 .product-reviews {
-  padding-top: var(--section-gap);
-  margin-top: var(--section-gap);
-  border-top: 1px solid var(--line);
+  margin-top: 72px;
+  scroll-margin-top: 110px; /* the link under the product name stops below the floating bar */
 }
 
 .product-reviews-title {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
-/* Summary and form on the left, comments on the right; they stack below 768 px (9.5). */
+/* Comments on the left, summary and form on the right; on phones the summary comes first. */
 .product-reviews-layout {
   display: grid;
-  grid-template-columns: 360px minmax(0, 1fr);
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 32px;
   align-items: start;
+}
+
+.product-reviews-summary {
+  grid-column: 2;
+}
+
+.product-reviews-list-wrap {
+  grid-column: 1;
+  grid-row: 1;
 }
 
 .product-reviews-summary {
@@ -23,8 +31,8 @@
 }
 
 .product-reviews-average {
-  font-family: var(--font-serif);
-  font-size: 56px;
+  font-size: 44px;
+  font-weight: 500;
   line-height: 1;
   margin: 0 0 8px;
 }
@@ -52,14 +60,9 @@
   margin: 6px 0 0;
 }
 
-/* DM Mono label (9.4), like the other small labels. */
 .product-reviews-mine-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
-  color: var(--muted);
   margin: 0 0 8px;
+  font-weight: 500;
 }
 
 /* ---------- Comments ---------- */
@@ -67,12 +70,12 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 12px;
 }
 
-.product-review {
-  padding: 20px 0;
-  border-bottom: 1px solid var(--line);
+.product-review.card {
+  padding: 20px 24px;
 }
 
 .product-review-head {
@@ -95,15 +98,20 @@
 }
 
 .product-reviews-empty {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  margin: 0;
+  font-size: 15px;
 }
 
 @media (max-width: 768px) {
   .product-reviews-layout {
-    grid-template-columns: 1fr;
-    gap: 32px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .product-reviews-summary,
+  .product-reviews-list-wrap {
+    grid-column: 1;
+    grid-row: auto;
   }
 
   .product-reviews-summary {

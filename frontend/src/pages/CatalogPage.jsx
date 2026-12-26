@@ -169,7 +169,7 @@ export default function CatalogPage() {
             <div className="catalog-tools">
               {status === 'ready' && (
                 <p className="catalog-count">
-                  {shownProducts.length} {shownProducts.length === 1 ? 'PRODUCT' : 'PRODUCTS'}
+                  {shownProducts.length} {shownProducts.length === 1 ? 'product' : 'products'}
                 </p>
               )}
               <label className="catalog-sort">

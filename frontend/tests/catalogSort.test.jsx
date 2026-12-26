@@ -32,7 +32,7 @@ describe('CatalogPage sort', () => {
 
   it('shows the sort menu with the default order selected', async () => {
     renderAt('/shop');
-    await screen.findByText('51 PRODUCTS');
+    await screen.findByText('51 products');
     const select = screen.getByRole('combobox', { name: 'Sort by' });
     expect(select).toHaveValue('');
     expect(within(select).getAllByRole('option').map((option) => option.textContent)).toEqual([
@@ -46,7 +46,7 @@ describe('CatalogPage sort', () => {
   it('sorts by price from low to high when chosen', async () => {
     const user = userEvent.setup();
     renderAt('/shop/grinders');
-    await screen.findByText('4 PRODUCTS');
+    await screen.findByText('4 products');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'price_asc');
     expect(screen.getByTestId('address')).toHaveTextContent('/shop/grinders?sort=price_asc');
     expect(productNames()).toEqual([
@@ -60,20 +60,20 @@ describe('CatalogPage sort', () => {
   it('reads the sort from the address and sends it with category and search', async () => {
     const browse = vi.spyOn(productsApi, 'browse');
     renderAt('/shop/coffee?category=coffee&q=espresso&sort=price_desc');
-    await screen.findByText('3 PRODUCTS');
+    await screen.findByText('3 products');
     expect(browse).toHaveBeenCalledWith({ category: 'coffee', q: 'espresso', sort: 'price_desc' });
     expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('price_desc');
   });
 
   it('puts the most popular products first', async () => {
     renderAt('/shop/coffee?sort=popularity');
-    await screen.findByText('6 PRODUCTS');
+    await screen.findByText('6 products');
     expect(productNames()[0]).toBe('Hola Sol Turkish Coffee 250 g');
   });
 
   it('keeps the sort when the category changes', async () => {
     renderAt('/shop?sort=price_desc');
-    await screen.findByText('51 PRODUCTS');
+    await screen.findByText('51 products');
     const chips = within(screen.getByRole('navigation', { name: 'Categories' }));
     expect(chips.getByRole('link', { name: 'Grinders' })).toHaveAttribute('href', '/shop/grinders?category=grinders&sort=price_desc');
   });
@@ -81,7 +81,7 @@ describe('CatalogPage sort', () => {
   it('removes the sort from the address when Featured is chosen again', async () => {
     const user = userEvent.setup();
     renderAt('/shop?q=grinder&sort=popularity');
-    await screen.findByText(/PRODUCTS?$/);
+    await screen.findByText(/products?$/);
     await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), '');
     expect(screen.getByTestId('address')).toHaveTextContent(/^\/shop\?q=grinder$/);
   });
@@ -89,7 +89,7 @@ describe('CatalogPage sort', () => {
   it('ignores an unknown sort in the address', async () => {
     const browse = vi.spyOn(productsApi, 'browse');
     renderAt('/shop?sort=cheapest');
-    await screen.findByText('51 PRODUCTS');
+    await screen.findByText('51 products');
     expect(browse).toHaveBeenCalledWith({ category: undefined, q: '', sort: '' });
   });
 });

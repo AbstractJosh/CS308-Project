@@ -29,13 +29,13 @@ describe('SearchPage', () => {
   it('sends the trimmed term from the address to the API', async () => {
     const browse = vi.spyOn(productsApi, 'browse');
     renderAt('/search?q=%20oracle%20');
-    expect(await screen.findByText('2 RESULTS')).toBeInTheDocument();
+    expect(await screen.findByText('2 results')).toBeInTheDocument();
     expect(browse).toHaveBeenCalledWith({ q: 'oracle', sort: '' });
   });
 
   it('shows the title, the search term and a way to clear it', async () => {
     renderAt('/search?q=grinder');
-    await screen.findByText(/RESULTS$/);
+    await screen.findByText(/results$/);
     expect(screen.getByRole('heading', { level: 1, name: 'Search results' })).toBeInTheDocument();
     expect(screen.getByText(/Results for “grinder”/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Clear search' })).toHaveAttribute('href', '/shop');
@@ -43,13 +43,13 @@ describe('SearchPage', () => {
 
   it('says RESULT for a single match', async () => {
     renderAt('/search?q=thermos');
-    expect(await screen.findByText('1 RESULT')).toBeInTheDocument();
+    expect(await screen.findByText('1 result')).toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(1);
   });
 
   it('shows one card per result and keeps sold out products', async () => {
     renderAt('/search?q=oracle');
-    await screen.findByText('2 RESULTS');
+    await screen.findByText('2 results');
     const cards = screen.getAllByRole('article');
     expect(cards).toHaveLength(2);
     const soldOut = cards.find((card) => within(card).queryByText('Sage The Oracle Dual Boiler'));
@@ -60,7 +60,7 @@ describe('SearchPage', () => {
     renderAt('/search?q=teapot');
     expect(await screen.findByText('No matches')).toBeInTheDocument();
     expect(screen.getByText('Nothing matches “teapot”. Try another word.')).toBeInTheDocument();
-    expect(screen.getByText('0 RESULTS')).toBeInTheDocument();
+    expect(screen.getByText('0 results')).toBeInTheDocument();
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
     const links = screen.getAllByRole('link', { name: 'Clear search' });
     expect(links).toHaveLength(2);
@@ -81,7 +81,7 @@ describe('SearchPage', () => {
     const user = userEvent.setup();
     const browse = vi.spyOn(productsApi, 'browse');
     renderAt('/search?q=moka');
-    await screen.findByText('2 RESULTS');
+    await screen.findByText('2 results');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'price_desc');
     expect(screen.getByTestId('address').textContent).toBe('/search?q=moka&sort=price_desc');
     expect(browse).toHaveBeenLastCalledWith({ q: 'moka', sort: 'price_desc' });
@@ -94,7 +94,7 @@ describe('SearchPage', () => {
   it('ignores an unknown sort in the address', async () => {
     const browse = vi.spyOn(productsApi, 'browse');
     renderAt('/search?q=moka&sort=cheapest');
-    await screen.findByText('2 RESULTS');
+    await screen.findByText('2 results');
     expect(browse).toHaveBeenCalledWith({ q: 'moka', sort: '' });
     expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('');
   });
@@ -106,7 +106,7 @@ describe('SearchPage', () => {
     expect(await screen.findByText('Something went wrong')).toBeInTheDocument();
     expect(screen.getByText('Network down')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('2 RESULTS')).toBeInTheDocument();
+    expect(await screen.findByText('2 results')).toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(2);
   });
 });

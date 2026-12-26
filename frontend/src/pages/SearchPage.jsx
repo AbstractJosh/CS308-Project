@@ -90,7 +90,7 @@ export default function SearchPage() {
             <div className="catalog-tools">
               {status === 'ready' && (
                 <p className="catalog-count">
-                  {products.length} {products.length === 1 ? 'RESULT' : 'RESULTS'}
+                  {products.length} {products.length === 1 ? 'result' : 'results'}
                 </p>
               )}
               <label className="catalog-sort">
