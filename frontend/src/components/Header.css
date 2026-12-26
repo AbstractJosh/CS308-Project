@@ -158,7 +158,7 @@
 }
 
 .site-nav-link {
-  color: var(--muted);
+  color: rgba(34, 27, 22, 0.82); /* darker than --muted: the bar also floats over dark video */
   font-size: 15px;
   white-space: nowrap;
   transition: color var(--speed-fast);
