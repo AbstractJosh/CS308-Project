@@ -189,6 +189,7 @@ erDiagram
 | `20261210_008_refunds.js` | Luis (SCRUM-116) | refund_requests: `order_item_id` (unique: one request per item), `user_id` (cascade on user delete), quantity > 0, amount = unit price paid × quantity, `status` enum PENDING / APPROVED / REJECTED default PENDING, `decided_by` and `decided_at` (both set only once decided, `CHECK`). Number 008 because the chat migration is 007 |
 | `20261218_009_category_sections.js` | Murat (SCRUM-154) | categories gets `section`: `category_section` enum machines / brewers / grinders / coffee / accessories, not null. Existing rows are filled by slug first; down drops the column and the type |
 | `20261225_011_product_discounts.js` | Murat (SCRUM-119) | products gets `list_price` (filled with the price, then not null) and `discount_percent` (0 to 99, default 0); down sets every price back to the list price. Number 011 because the lowered carts migration (SCRUM-156) is 010 |
+| `20261224_010_cart_lowered.js` | Luis (SCRUM-156) | cart_lowered: PK (cart_id, product_id), `from_quantity` > `to_quantity` >= 0 (`CHECK`), cascade on cart delete. Cart lines lowered because the stock went down, kept until the customer loads the cart. Not a column on cart_items, because a line lowered to 0 is removed |
 | Sprint 3 to 5 | set at sprint planning | reviews, wishlist_items, notifications, refund_requests, chat tables |
 
 Never edit a migration that is already on `develop`; add a new one instead (handbook 1.1).
