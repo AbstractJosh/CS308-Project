@@ -91,13 +91,11 @@ describe('LoginPage redirect per role', () => {
 });
 
 describe('/support page', () => {
-  it('shows the chat queue placeholder to the support agent', async () => {
+  it('shows the chat queue to the support agent', async () => {
     tokenStore.set('saved-token');
     renderAt('/support', 'SUPPORT_AGENT');
     expect(await screen.findByRole('heading', { name: 'Chat queue' })).toBeInTheDocument();
-    expect(
-      screen.getByText('The live chat with customers comes in Sprint 4 (SCRUM-123 to 126, 133).')
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^Waiting/ })).toBeInTheDocument();
   });
 
   it('shows "No access" to a customer', async () => {
