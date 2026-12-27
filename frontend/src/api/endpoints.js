@@ -98,6 +98,12 @@ export const adminCommentsApi = {
   decide: (id, status) => api(`/admin/comments/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status } }),
 };
 
+export const adminPricingApi = {
+  list: () => adminProductsApi.list(),
+  setDiscount: (id, discountPercent) =>
+    api(`/admin/products/${encodeURIComponent(id)}/price`, { method: 'PATCH', body: { discountPercent } }),
+};
+
 export const adminInvoicesApi = {
   list: ({ from, to } = {}) => {
     const params = new URLSearchParams();

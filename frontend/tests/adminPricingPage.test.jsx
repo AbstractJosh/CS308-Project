@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../src/App.jsx';
 import PricingPage from '../src/pages/admin/PricingPage.jsx';
-import { fakePricingApi, resetFakePricing } from '../src/pages/admin/PricingPage.fakeData.js';
+import { fakeProducts } from '../src/pages/admin/ProductsPage.fakeData.js';
+import { adminPricingApi } from '../src/api/endpoints.js';
 import { ToastProvider } from '../src/context/ToastContext.jsx';
 import { useAuth } from '../src/context/AuthContext.jsx';
 
@@ -30,11 +31,26 @@ const pick = (name) => screen.findByRole('checkbox', { name: `Pick ${name}` });
 const rateInput = () => screen.getByLabelText('Discount (%)');
 const applyButton = () => screen.getByRole('button', { name: 'Apply discount' });
 
+const products = fakeProducts.map((product) => ({ ...product, listPrice: product.price, discountPercent: 0 }));
+
+async function saveDiscount(id, discountPercent) {
+  const product = products.find((item) => item.id === id);
+  const price = Math.round(product.listPrice * (100 - discountPercent)) / 100;
+  return { product: { ...product, discountPercent, price }, notified: 0 };
+}
+
+let list;
+let setDiscount;
+
 describe('Admin PricingPage', () => {
-  beforeEach(() => resetFakePricing());
+  beforeEach(() => {
+    list = vi.spyOn(adminPricingApi, 'list').mockResolvedValue({ products });
+    setDiscount = vi.spyOn(adminPricingApi, 'setDiscount').mockImplementation(saveDiscount);
+  });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     useAuth.mockReturnValue({ user: null });
   });
 
@@ -43,11 +59,33 @@ describe('Admin PricingPage', () => {
     await pick(JURA);
     expect(cellsOf(JURA)).toEqual(['₺79,999.00', '-', '₺79,999.00', '-']);
     expect(screen.getAllByRole('row')).toHaveLength(9);
-    expect(screen.getByText(/^Sample data/)).toBeInTheDocument();
+  });
+
+  it('reads the products and saves the discount through the admin API', async () => {
+    list.mockRestore();
+    setDiscount.mockRestore();
+    const saved = { ...products[0], discountPercent: 25, price: 74999.25 };
+    const fetchMock = vi.fn(async (url, options = {}) => ({
+      ok: true,
+      status: 200,
+      json: async () => (options.method === 'PATCH' ? { product: saved, notified: 0 } : { products }),
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await pick(SAGE));
+    await user.type(rateInput(), '25');
+    await user.click(applyButton());
+    expect(await screen.findByText('25% discount saved: 1 product')).toBeInTheDocument();
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/admin/products');
+    const [url, options] = fetchMock.mock.calls[1];
+    expect(url).toBe('/api/admin/products/3/price');
+    expect(options.method).toBe('PATCH');
+    expect(JSON.parse(options.body)).toEqual({ discountPercent: 25 });
+    expect(cellsOf(SAGE)).toEqual(['₺99,999.00', '25%', '₺74,999.25', '-']);
   });
 
   it('shows the new price of the picked products before saving', async () => {
-    const setDiscount = vi.spyOn(fakePricingApi, 'setDiscount');
     const user = userEvent.setup();
     renderPage();
     await user.click(await pick(JURA));
@@ -59,7 +97,6 @@ describe('Admin PricingPage', () => {
   });
 
   it('saves the discount for every picked product', async () => {
-    const setDiscount = vi.spyOn(fakePricingApi, 'setDiscount');
     const user = userEvent.setup();
     renderPage();
     await user.click(await pick(JURA));
@@ -99,7 +136,6 @@ describe('Admin PricingPage', () => {
   });
 
   it.each(['', '100', '-5', '12.5', 'abc'])('does not accept "%s" as a discount', async (text) => {
-    const setDiscount = vi.spyOn(fakePricingApi, 'setDiscount');
     const user = userEvent.setup();
     renderPage();
     await user.click(await pick(JURA));
@@ -134,12 +170,11 @@ describe('Admin PricingPage', () => {
   });
 
   it('keeps a product picked when its discount could not be saved', async () => {
-    const save = fakePricingApi.setDiscount;
     const user = userEvent.setup();
     renderPage();
     const jura = await pick(JURA);
-    vi.spyOn(fakePricingApi, 'setDiscount').mockImplementation((id, rate) =>
-      id === 3 ? Promise.reject(new Error('Product not found')) : save(id, rate)
+    setDiscount.mockImplementation((id, rate) =>
+      id === 3 ? Promise.reject(new Error('Product not found')) : saveDiscount(id, rate)
     );
     await user.click(jura);
     await user.click(await pick(SAGE));
@@ -154,7 +189,7 @@ describe('Admin PricingPage', () => {
 
   it('shows the load error and tries again', async () => {
     const user = userEvent.setup();
-    vi.spyOn(fakePricingApi, 'list').mockRejectedValueOnce(new Error('Cannot reach the server right now.'));
+    list.mockRejectedValueOnce(new Error('Cannot reach the server right now.'));
     renderPage();
     expect(await screen.findByText('Cannot reach the server right now.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));

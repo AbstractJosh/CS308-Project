@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
+import { adminPricingApi } from '../../api/endpoints.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { formatPrice } from '../../utils/format.js';
-import { fakePricingApi as pricingApi } from './PricingPage.fakeData.js';
 import './PricingPage.css';
 
 const RATE_ERROR = 'Discount must be a whole number from 0 to 99';
@@ -59,7 +59,7 @@ export default function PricingPage() {
   useEffect(() => {
     let active = true;
     setState((current) => ({ ...current, status: 'loading' }));
-    pricingApi
+    adminPricingApi
       .list()
       .then((data) => active && setState({ status: 'ready', products: data.products ?? [], error: '' }))
       .catch((err) => active && setState({ status: 'error', products: [], error: err.message }));
@@ -100,7 +100,7 @@ export default function PricingPage() {
     const failed = [];
     for (const product of picked) {
       try {
-        const { product: saved } = await pricingApi.setDiscount(product.id, rate);
+        const { product: saved } = await adminPricingApi.setDiscount(product.id, rate);
         setState((current) => ({
           ...current,
           products: current.products.map((item) => (item.id === saved.id ? saved : item)),
@@ -127,7 +127,6 @@ export default function PricingPage() {
       <h2>
         Product <em>discounts</em>
       </h2>
-      <p className="muted admin-pricing-note">Sample data: changes are not saved until the price API is ready.</p>
 
       {state.status === 'loading' && <p className="muted">Loading products…</p>}
 

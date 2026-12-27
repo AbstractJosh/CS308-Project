@@ -1,7 +1,3 @@
-.admin-pricing-note {
-  margin: 8px 0 24px;
-}
-
 .admin-pricing-message {
   padding: 48px 0;
 }
@@ -11,7 +7,7 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 16px;
-  margin-bottom: 16px;
+  margin: 24px 0 16px;
 }
 
 .admin-pricing-form .field {
