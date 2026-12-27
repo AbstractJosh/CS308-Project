@@ -39,12 +39,13 @@ import AdminHome from './pages/admin/AdminHome.jsx';
 import AdminComingSoon from './pages/admin/AdminComingSoon.jsx';
 import { ADMIN_ROLES } from './pages/admin/adminMenu.js';
 import DeliveriesPage from './pages/admin/DeliveriesPage.jsx';
+import InvoicesPage from './pages/admin/InvoicesPage.jsx';
 import ProductsPage from './pages/admin/ProductsPage.jsx';
 import StockPage from './pages/admin/StockPage.jsx';
 import ReportsPage from './pages/admin/ReportsPage.jsx';
 import CommentsPage from './pages/admin/CommentsPage.jsx';
 import CategoriesPage from './pages/admin/CategoriesPage.jsx';
-import SupportHome from './pages/admin/SupportHome.jsx';
+import SupportPage from './pages/SupportPage.jsx';
 
 // ----- imports: CHAT (SCRUM-128: live support chat in the corner of every page) -----
 import SupportChat from './components/SupportChat.jsx';
@@ -136,6 +137,7 @@ export default function App() {
             <Route index element={<AdminHome />} />
             {/* Page owners add theirs here, e.g. <Route path="deliveries" element={<DeliveriesPage />} /> */}
             <Route path="deliveries" element={<DeliveriesPage />} />
+            <Route path="invoices" element={<InvoicesPage />} />
             <Route path="products" element={<ProductsPage />} />
             <Route path="stock" element={<StockPage />} />
             <Route path="reports" element={<ReportsPage />} />
@@ -149,7 +151,7 @@ export default function App() {
             path="/support"
             element={
               <RoleRoute roles={['SUPPORT_AGENT']}>
-                <SupportHome />
+                <SupportPage />
               </RoleRoute>
             }
           />
