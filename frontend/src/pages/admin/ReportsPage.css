@@ -1,13 +1,9 @@
-.admin-reports-note {
-  margin: 8px 0 24px;
-}
-
 .admin-reports-form {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 16px;
-  margin-bottom: 24px;
+  margin: 24px 0;
 }
 
 .admin-reports-form .field {

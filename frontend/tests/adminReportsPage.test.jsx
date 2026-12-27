@@ -6,7 +6,7 @@ import App from '../src/App.jsx';
 import ReportsPage from '../src/pages/admin/ReportsPage.jsx';
 import { chartTicks } from '../src/pages/admin/ProfitChart.jsx';
 import { addDays, countDays, todayInIstanbul } from '../src/pages/admin/reportDates.js';
-import { fakeReportsApi } from '../src/pages/admin/ReportsPage.fakeData.js';
+import { adminReportsApi } from '../src/api/endpoints.js';
 import { useAuth } from '../src/context/AuthContext.jsx';
 
 vi.mock('../src/context/AuthContext.jsx', () => ({ useAuth: vi.fn(() => ({ user: null })) }));
@@ -20,11 +20,12 @@ const days = [
 let profit;
 
 beforeEach(() => {
-  profit = vi.spyOn(fakeReportsApi, 'profit').mockResolvedValue({ days });
+  profit = vi.spyOn(adminReportsApi, 'profit').mockResolvedValue({ days });
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
   useAuth.mockReturnValue({ user: null });
 });
@@ -55,6 +56,17 @@ describe('Admin ReportsPage', () => {
     await showReport(user);
     expect(await screen.findByText('1 Dec 2026 to 3 Dec 2026')).toBeInTheDocument();
     expect(profit).toHaveBeenLastCalledWith({ from: '2026-12-01', to: '2026-12-03' });
+  });
+
+  it('reads the report from the profit API', async () => {
+    profit.mockRestore();
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve({ days }) });
+    vi.stubGlobal('fetch', fetchMock);
+    render(<ReportsPage />);
+    await chart();
+    const to = todayInIstanbul();
+    expect(fetchMock.mock.calls[0][0]).toBe(`/api/admin/reports/profit?from=${addDays(to, -29)}&to=${to}`);
+    expect(totalOf('Revenue')).toBe('₺5,000.00');
   });
 
   it.each([

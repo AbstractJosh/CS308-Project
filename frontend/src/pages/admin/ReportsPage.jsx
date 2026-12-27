@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
+import { adminReportsApi } from '../../api/endpoints.js';
 import { formatPrice } from '../../utils/format.js';
 import { formatOrderDate } from '../../utils/orderDates.js';
 import ProfitChart from './ProfitChart.jsx';
 import { addDays, countDays, todayInIstanbul } from './reportDates.js';
-import { fakeReportsApi as reportsApi } from './ReportsPage.fakeData.js';
 import './ReportsPage.css';
 
 const MAX_DAYS = 366;
@@ -43,7 +43,7 @@ export default function ReportsPage() {
   useEffect(() => {
     let active = true;
     setState((current) => ({ ...current, status: 'loading' }));
-    reportsApi
+    adminReportsApi
       .profit(range)
       .then((data) => active && setState({ status: 'ready', days: data.days ?? [], range, error: '' }))
       .catch((err) => active && setState({ status: 'error', days: [], range, error: err.message }));
@@ -75,7 +75,6 @@ export default function ReportsPage() {
       <h2>
         Revenue and <em>profit</em>
       </h2>
-      <p className="muted admin-reports-note">Sample data: these are not real sales until the report API is ready.</p>
 
       <form className="admin-reports-form" onSubmit={showRange} noValidate>
         {[
