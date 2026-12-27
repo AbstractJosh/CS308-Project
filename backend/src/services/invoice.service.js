@@ -121,7 +121,8 @@ export async function sendInvoiceForOrder(orderId) {
   }
 }
 
-// Sprint 3, SCRUM-77 (Murat): GET /admin/invoices for the product manager (req 12).
+// Sprint 3, SCRUM-77 (Murat): GET /admin/invoices for the product manager (req 12)
+// and, since SCRUM-120, the sales manager (req 15).
 // filters = { from?, to? } as 'YYYY-MM-DD', both days included, compared in Istanbul time.
 // The newest invoice first; open one with GET /invoices/:id/pdf.
 export async function listInvoices({ from, to } = {}) {

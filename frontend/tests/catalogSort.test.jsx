@@ -59,7 +59,7 @@ describe('CatalogPage sort', () => {
 
   it('reads the sort from the address and sends it with category and search', async () => {
     const browse = vi.spyOn(productsApi, 'browse');
-    renderAt('/shop/coffee?q=espresso&sort=price_desc');
+    renderAt('/shop/coffee?category=coffee&q=espresso&sort=price_desc');
     await screen.findByText('3 PRODUCTS');
     expect(browse).toHaveBeenCalledWith({ category: 'coffee', q: 'espresso', sort: 'price_desc' });
     expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('price_desc');
@@ -75,7 +75,7 @@ describe('CatalogPage sort', () => {
     renderAt('/shop?sort=price_desc');
     await screen.findByText('51 PRODUCTS');
     const chips = within(screen.getByRole('navigation', { name: 'Categories' }));
-    expect(chips.getByRole('link', { name: 'Grinders' })).toHaveAttribute('href', '/shop/grinders?sort=price_desc');
+    expect(chips.getByRole('link', { name: 'Grinders' })).toHaveAttribute('href', '/shop/grinders?category=grinders&sort=price_desc');
   });
 
   it('removes the sort from the address when Featured is chosen again', async () => {

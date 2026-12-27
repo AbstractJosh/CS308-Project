@@ -69,6 +69,6 @@ describe('sections', () => {
   it('gives a label and a link for each section', () => {
     expect(sectionLabel('brewers')).toBe('Manual Brewers');
     expect(sectionLabel('nothing')).toBeUndefined();
-    expect(sectionPath('coffee')).toBe('/shop?section=coffee');
+    expect(sectionPath('coffee')).toBe('/shop/coffee');
   });
 });

@@ -75,7 +75,7 @@ describe('admin area', () => {
     renderAt('/admin', 'PRODUCT_MANAGER');
     // The redirect from /admin happens just after the first render, so wait for it.
     await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent(/^\/admin\/deliveries$/));
-    await waitFor(() => expect(topBarLinks()).toEqual(['Deliveries', 'Products', 'Stock', 'Comments', 'Invoices']));
+    await waitFor(() => expect(topBarLinks()).toEqual(['Deliveries', 'Products', 'Stock', 'Comments', 'Categories', 'Invoices']));
     expect(screen.queryByRole('navigation', { name: 'Admin pages' })).not.toBeInTheDocument();
     // Deliveries is a real page since SCRUM-57.
     expect(await screen.findByRole('heading', { name: 'Delivery list' })).toBeInTheDocument();

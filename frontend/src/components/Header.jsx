@@ -52,7 +52,7 @@ export default function Header() {
   function handleSearch(event) {
     event.preventDefault();
     const term = query.trim();
-    navigate(term ? `/shop?q=${encodeURIComponent(term)}` : '/shop');
+    navigate(term ? `/search?q=${encodeURIComponent(term)}` : '/shop');
     setSearchOpen(false);
     setMenuOpen(false);
     setQuery('');

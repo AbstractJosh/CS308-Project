@@ -171,6 +171,7 @@ describe('toOrder', () => {
         deliveredAt: null,
       },
       [{ id: 30, productId: 2, name: 'Baratza Encore', model: 'ESP', quantity: 1, unitPrice: '7499.90' }],
+      { id: 7, invoiceNumber: 'INV-000012' },
     );
     expect(order).toEqual({
       id: 12,
@@ -181,6 +182,7 @@ describe('toOrder', () => {
       createdAt,
       deliveredAt: null,
       items: [{ id: 30, productId: 2, name: 'Baratza Encore', model: 'ESP', quantity: 1, unitPrice: 7499.9 }],
+      invoice: { id: 7, invoiceNumber: 'INV-000012' },
     });
   });
 });
@@ -218,15 +220,27 @@ describe('toOrders (SCRUM-105)', () => {
   const item = (id, orderId) => ({ id, orderId, productId: 2, name: 'N', model: 'M', quantity: 1, unitPrice: '10.00' });
 
   it('keeps the order of the rows and gives each order only its own items', () => {
-    const orders = toOrders([row(12), row(9)], [item(1, 9), item(2, 12), item(3, 9)]);
+    const orders = toOrders([row(12), row(9)], [item(1, 9), item(2, 12), item(3, 9)], []);
     expect(orders.map((o) => o.id)).toEqual([12, 9]);
     expect(orders[0].items.map((i) => i.id)).toEqual([2]);
     expect(orders[1].items.map((i) => i.id)).toEqual([1, 3]);
     expect(orders[1].items[0]).toEqual({ id: 1, productId: 2, name: 'N', model: 'M', quantity: 1, unitPrice: 10 });
   });
 
+  it('gives each order its own invoice, and null to an order without one (SCRUM-152)', () => {
+    const invoices = [
+      { id: 71, orderId: 9, invoiceNumber: 'INV-000009' },
+      { id: 70, orderId: 12, invoiceNumber: 'INV-000012' },
+    ];
+    expect(toOrders([row(12), row(10), row(9)], [], invoices).map((o) => o.invoice)).toEqual([
+      { id: 70, invoiceNumber: 'INV-000012' },
+      null,
+      { id: 71, invoiceNumber: 'INV-000009' },
+    ]);
+  });
+
   it('gives an order without items items: [] and no rows []', () => {
-    expect(toOrders([row(7)], [])[0].items).toEqual([]);
-    expect(toOrders([], [])).toEqual([]);
+    expect(toOrders([row(7)], [], [])[0].items).toEqual([]);
+    expect(toOrders([], [], [])).toEqual([]);
   });
 });
