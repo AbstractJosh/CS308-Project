@@ -134,3 +134,11 @@ export const refundsApi = {
   list: () => api('/refunds'),
   create: (body) => api('/refunds', { method: 'POST', body }),
 };
+
+// SCRUM-168 (Sezin): Luis's refund routes for the sales manager (SCRUM-117, docs/API.md).
+// list: status 'PENDING', 'APPROVED', 'REJECTED' or undefined (every request) -> { refunds }, newest first.
+// decide: status 'APPROVED' or 'REJECTED' -> { refund, emailSent }. The decision is final.
+export const adminRefundsApi = {
+  list: (status) => api(status ? `/admin/refunds?status=${status}` : '/admin/refunds'),
+  decide: (id, status) => api(`/admin/refunds/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status } }),
+};
