@@ -26,7 +26,7 @@ export const uploadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 60,
   skip: () => env.nodeEnv === 'test',
-  message: { error: 'Too many files sent. Please try again later.' },
+  handler: (req, res, next) => next(new HttpError(429, 'Too many files sent. Please try again later.')),
 });
 
 // Before the upload is read: only someone who may write in this chat gets any further.
@@ -76,6 +76,15 @@ export async function sendFile(req, res, next) {
   } catch (err) {
     next(err);
   }
+}
+
+// Last in the upload route, for every error above. Answering while the upload is still coming in
+// cuts the connection, and the browser then never sees the reason; so the rest is read first and
+// thrown away.
+export function finishUpload(err, req, res, next) {
+  if (req.readableEnded) return next(err);
+  req.on('end', () => next(err));
+  return req.resume();
 }
 
 // GET /chat/attachments/:id : the file itself, for the people in the chat.

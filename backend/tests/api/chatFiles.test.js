@@ -193,6 +193,17 @@ describe('POST /api/chat/attachments', () => {
     expect(res.body.error).toBe('This chat is closed');
   });
 
+  // Answering while a big upload is still on its way cuts the connection, and the browser then
+  // shows "cannot reach the server" instead of the reason.
+  it('still gets its answer to the sender of a big file it refuses early', async () => {
+    const big = Buffer.concat([pdf, Buffer.alloc(19 * 1024 * 1024)]);
+    fake.chats[0].status = 'CLOSED';
+    expect((await send(customer, big, 'big.pdf')).status).toBe(409);
+    expect((await send(otherCustomer, big, 'big.pdf')).status).toBe(403);
+    expect((await send({}, big, 'big.pdf')).status).toBe(401);
+    expect((await send(customer, big, 'big.pdf', { chat: 'abc' })).status).toBe(400);
+  });
+
   it('answers 400 without a file, with a bad chat id or with a text that is too long', async () => {
     const noFile = await send(customer, null, null, { body: 'Hi' });
     expect(noFile.status).toBe(400);

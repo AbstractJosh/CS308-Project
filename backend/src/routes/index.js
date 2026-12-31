@@ -223,6 +223,7 @@ router.post(
   chatController.receiveFile,
   validate(chatUploadBodySchema),
   chatController.sendFile,
+  chatController.finishUpload,
 );
 router.get('/chat/attachments/:id', chatController.chatViewer, validate(idParamSchema, 'params'), chatController.openFile);
 
