@@ -134,3 +134,22 @@ export const refundsApi = {
   list: () => api('/refunds'),
   create: (body) => api('/refunds', { method: 'POST', body }),
 };
+
+// ===== CHAT: chatApi (Ulukan) =====
+// SCRUM-169: files in the live chat (docs/API.md "Files in the chat"); messages go over Socket.IO.
+// guestToken: only for a guest's own chat. sendFile -> 201 { message }, openFile -> the file (Blob).
+const asGuest = (guestToken) => (guestToken ? { 'X-Guest-Token': guestToken } : {});
+export const chatApi = {
+  sendFile: (conversationId, file, text, guestToken) => {
+    const form = new FormData();
+    form.append('body', text);
+    form.append('file', file);
+    return api(`/chat/attachments?conversationId=${encodeURIComponent(conversationId)}`, {
+      method: 'POST',
+      body: form,
+      headers: asGuest(guestToken),
+    });
+  },
+  openFile: (id, guestToken) =>
+    api(`/chat/attachments/${encodeURIComponent(id)}`, { headers: asGuest(guestToken), blob: true }),
+};
