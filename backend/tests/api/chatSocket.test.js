@@ -20,6 +20,8 @@ vi.mock('../../src/services/chat.service.js', () => ({
   activeChatIds: vi.fn(),
   // SCRUM-125
   getCustomerContext: vi.fn(),
+  // SCRUM-169
+  getHistory: vi.fn(),
 }));
 
 let server;
@@ -272,5 +274,26 @@ describe('context:get', () => {
     expect((await customer.emitWithAck('context:get', { conversationId: 4 })).status).toBe(403);
     expect((await guest.emitWithAck('context:get', { conversationId: 4 })).status).toBe(403);
     expect(chatService.getCustomerContext).not.toHaveBeenCalled();
+  });
+});
+
+// SCRUM-169: the messages of a claimed chat again, for example after the agent reloads the page.
+describe('messages:get', () => {
+  it('answers the chat and its messages to the agent', async () => {
+    chatService.getHistory.mockResolvedValue({ conversation: active, messages: [hello, reply] });
+    const agent = await connect({ token: token(9, 'SUPPORT_AGENT') });
+    expect(await agent.emitWithAck('messages:get', { conversationId: 4 })).toEqual({
+      conversation: active,
+      messages: [hello, reply],
+    });
+    expect(chatService.getHistory).toHaveBeenCalledWith(4, { user: { id: 9, role: 'SUPPORT_AGENT' } });
+  });
+
+  it('keeps it from customers and guests', async () => {
+    const customer = await connect({ token: token(7, 'CUSTOMER') });
+    const guest = await connect({ guestToken: 'abc' });
+    expect((await customer.emitWithAck('messages:get', { conversationId: 4 })).status).toBe(403);
+    expect((await guest.emitWithAck('messages:get', { conversationId: 4 })).status).toBe(403);
+    expect(chatService.getHistory).not.toHaveBeenCalled();
   });
 });

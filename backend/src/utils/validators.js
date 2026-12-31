@@ -250,8 +250,17 @@ const conversationId = z
 export const chatStartSchema = z.object({ body: chatBody.optional() });
 // message:send { conversationId, body }.
 export const chatMessageSchema = z.object({ conversationId, body: chatBody });
-// chat:claim, chat:close and context:get { conversationId }.
+// chat:claim, chat:close, context:get and messages:get { conversationId }.
 export const chatTargetSchema = z.object({ conversationId });
+// SCRUM-169: POST /chat/attachments?conversationId= with an optional text next to the file.
+export const chatUploadQuerySchema = z.object({ conversationId: idParamSchema.shape.id });
+export const chatUploadBodySchema = z.object({
+  body: z
+    .string({ invalid_type_error: 'Write a message' })
+    .trim()
+    .max(CHAT_MESSAGE_MAX, { message: `A message can be at most ${CHAT_MESSAGE_MAX} characters` })
+    .default(''),
+});
 // queue:update {} (SCRUM-124): nothing to send.
 export const chatEmptySchema = z.object({});
 

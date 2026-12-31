@@ -53,6 +53,11 @@ import { commentDecisionSchema, commentListQuerySchema, reviewCreateSchema } fro
 import * as refundsController from '../controllers/refunds.controller.js';
 import { refundCreateSchema, refundDecisionSchema, refundListQuerySchema } from '../utils/validators.js';
 
+// ----- imports: CHAT (Ulukan) -----
+// Uses validate from the AUTH block and idParamSchema from the CATALOG block.
+import * as chatController from '../controllers/chat.controller.js';
+import { chatUploadBodySchema, chatUploadQuerySchema } from '../utils/validators.js';
+
 // ----- imports: INVOICES (Murat) -----
 // Uses requireAuth and validate from the AUTH block and idParamSchema from the CATALOG block.
 import * as invoicesController from '../controllers/invoices.controller.js';
@@ -205,6 +210,21 @@ router.patch(
   validate(refundDecisionSchema),
   refundsController.adminDecide,
 );
+
+// ===== CHAT (Ulukan) =====
+// SCRUM-169, req 13: files in the live chat, for the people in it (customer, guest, the agent who
+// claimed it). The chat itself runs on Socket.IO. Contract in docs/API.md.
+router.post(
+  '/chat/attachments',
+  chatController.uploadLimiter,
+  chatController.chatViewer,
+  validate(chatUploadQuerySchema, 'query'),
+  chatController.checkSender,
+  chatController.receiveFile,
+  validate(chatUploadBodySchema),
+  chatController.sendFile,
+);
+router.get('/chat/attachments/:id', chatController.chatViewer, validate(idParamSchema, 'params'), chatController.openFile);
 
 // ===== INVOICES (Murat) =====
 // The invoice PDF: the order's customer, product managers and sales managers only (SCRUM-49, req 4).
