@@ -82,10 +82,10 @@ describe('admin area', () => {
   });
 
   it('shows the sales manager their own pages', async () => {
-    renderAt('/admin/refunds', 'SALES_MANAGER');
+    renderAt('/admin/reports', 'SALES_MANAGER');
     expect(await screen.findByRole('link', { name: 'Pricing' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Deliveries' })).not.toBeInTheDocument();
-    expect(await screen.findByText('This page is built in Sprint 4.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Revenue and profit' })).toBeInTheDocument();
   });
 
   it("blocks a manager from the other manager's page", async () => {
