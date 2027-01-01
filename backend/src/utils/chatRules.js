@@ -38,6 +38,8 @@ export function canSend(conversation, viewer) {
 // Any agent may claim a chat that is still waiting.
 export const canClaim = (conversation, viewer) => isAgent(viewer) && conversation.status === 'WAITING';
 
-// The owner or the agent who claimed it.
-export const canClose = (conversation, viewer) =>
+// The people in the chat: the owner and the agent who claimed it, also after it ended. Only
+// they open its files (SCRUM-169) and close it.
+export const isInChat = (conversation, viewer) =>
   isOwner(conversation, viewer) || (isAgent(viewer) && conversation.agentId === viewer.user.id);
+export const canClose = isInChat;

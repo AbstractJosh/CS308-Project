@@ -9,6 +9,7 @@ import {
   canRead,
   canSend,
   hashGuestToken,
+  isInChat,
   isOwner,
   newGuestToken,
 } from '../../src/utils/chatRules.js';
@@ -126,5 +127,27 @@ describe('role check', () => {
       expect(canClaim(customerChat(), staff)).toBe(false);
       expect(canClose(customerChat('ACTIVE', 9), staff)).toBe(false);
     });
+  });
+});
+
+// SCRUM-169: files and the message history are only for the people in the chat.
+describe('people in the chat', () => {
+  it('are the owner and the agent who claimed it, also after it ended', () => {
+    ['ACTIVE', 'CLOSED'].forEach((status) => {
+      expect(isInChat(customerChat(status, 9), customer)).toBe(true);
+      expect(isInChat(guestChat(status, 9), { guestToken })).toBe(true);
+      expect(isInChat(customerChat(status, 9), agent)).toBe(true);
+    });
+  });
+
+  it('are not the other agents, customers, guests or managers', () => {
+    [otherAgent, otherCustomer, productManager, salesManager, { guestToken }, {}].forEach((viewer) =>
+      expect(isInChat(customerChat('ACTIVE', 9), viewer)).toBe(false),
+    );
+    expect(isInChat(guestChat('ACTIVE', 9), { guestToken: 'b'.repeat(48) })).toBe(false);
+  });
+
+  it('do not include any agent before someone claims it', () => {
+    expect(isInChat(customerChat('WAITING'), agent)).toBe(false);
   });
 });

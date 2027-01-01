@@ -309,3 +309,57 @@
     animation: none;
   }
 }
+
+/* ---------- Files (SCRUM-169) ---------- */
+.support-chat-attach {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--champagne);
+  transition: border-color var(--speed-fast);
+}
+
+.support-chat-attach:hover {
+  border-color: var(--accent);
+}
+
+.support-chat-attach:focus-visible,
+.support-chat-file button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.support-chat-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--champagne);
+}
+
+.support-chat-file span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.support-chat-file button {
+  display: inline-flex;
+  flex: none;
+  margin-left: auto;
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+}

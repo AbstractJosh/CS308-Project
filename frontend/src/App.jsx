@@ -41,9 +41,12 @@ import { ADMIN_ROLES } from './pages/admin/adminMenu.js';
 import DeliveriesPage from './pages/admin/DeliveriesPage.jsx';
 import InvoicesPage from './pages/admin/InvoicesPage.jsx';
 import ProductsPage from './pages/admin/ProductsPage.jsx';
+import PricingPage from './pages/admin/PricingPage.jsx';
 import StockPage from './pages/admin/StockPage.jsx';
+import ReportsPage from './pages/admin/ReportsPage.jsx';
 import CommentsPage from './pages/admin/CommentsPage.jsx';
 import CategoriesPage from './pages/admin/CategoriesPage.jsx';
+import AdminRefundsPage from './pages/admin/RefundsPage.jsx';
 import SupportPage from './pages/SupportPage.jsx';
 
 // ----- imports: CHAT (SCRUM-128: live support chat in the corner of every page) -----
@@ -141,9 +144,12 @@ export default function App() {
             <Route path="deliveries" element={<DeliveriesPage />} />
             <Route path="invoices" element={<InvoicesPage />} />
             <Route path="products" element={<ProductsPage />} />
+            <Route path="pricing" element={<PricingPage />} />
             <Route path="stock" element={<StockPage />} />
+            <Route path="reports" element={<ReportsPage />} />
             <Route path="comments" element={<CommentsPage />} />
             <Route path="categories" element={<CategoriesPage />} />
+            <Route path="refunds" element={<AdminRefundsPage />} />
             <Route path="*" element={<AdminComingSoon />} />
           </Route>
 
