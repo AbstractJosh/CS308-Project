@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import OrderStatusPill from '../components/OrderStatusPill.jsx';
 import { formatPrice } from '../utils/format.js';
 import { formatOrderDate } from '../utils/orderDates.js';
@@ -29,7 +28,7 @@ function PageMessage({ title, text, children }) {
 function itemSummary(items) {
   const units = items.reduce((sum, item) => sum + item.quantity, 0);
   const names = items.map((item) => item.name).join(', ');
-  return `${units} ${units === 1 ? 'item' : 'items'} · ${names}`;
+  return `${units} ${units === 1 ? 'item' : 'items'}: ${names}`;
 }
 
 export default function OrderHistoryPage() {
@@ -80,13 +79,10 @@ export default function OrderHistoryPage() {
   const shown = filter === 'ALL' ? orders : orders.filter((order) => order.status === filter);
 
   return (
-    <section className="section">
+    <section className="orders-page">
       <div className="container">
         <div className="orders-head">
-          <p className="eyebrow">Your account</p>
-          <h1>
-            Order <em>history</em>
-          </h1>
+          <h1>Your orders</h1>
           {status === 'ready' && orders.length > 0 && (
             <p className="muted orders-head-note">
               Need to return something?{' '}
@@ -142,18 +138,17 @@ export default function OrderHistoryPage() {
         {status === 'ready' && shown.length > 0 && (
           <ul className="order-list">
             {shown.map((order) => (
-              <li key={order.id}>
+              <li key={order.id} className="card order-card">
                 <Link to={`/orders/${order.id}`} className="order-row">
                   <div className="order-row-main">
                     <p className="order-row-meta">
-                      Order #{order.id} · {formatOrderDate(order.createdAt)}
+                      <span className="order-row-number">Order #{order.id}</span> {formatOrderDate(order.createdAt)}
                     </p>
                     <h2 className="order-row-title">{itemSummary(order.items)}</h2>
                   </div>
                   <div className="order-row-side">
                     <OrderStatusPill status={order.status} />
                     <span className="order-row-total">{formatPrice(order.total)}</span>
-                    <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" className="order-row-arrow" />
                   </div>
                 </Link>
                 {/* Only a PROCESSING order can be cancelled (req 14); the button sits outside the link. */}

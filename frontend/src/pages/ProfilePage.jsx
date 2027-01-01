@@ -25,15 +25,12 @@ export default function ProfilePage() {
   }
 
   return (
-    <section className="section">
+    <section className="profile-page">
       <div className="container profile">
-        <p className="eyebrow">Your account</p>
-        <h1>
-          Hello, <em>{user.name.split(' ')[0]}</em>
-        </h1>
+        <h1>Hello, {user.name.split(' ')[0]}</h1>
 
         <div className="profile-layout">
-          <div className="profile-card">
+          <div className="card profile-card">
             <h2 className="profile-card-title">Profile</h2>
             <dl className="profile-list">
               {user.role === 'CUSTOMER' && (
@@ -54,6 +51,12 @@ export default function ProfilePage() {
                 <dt>Home address</dt>
                 <dd>{user.homeAddress}</dd>
               </div>
+              {user.role === 'CUSTOMER' && (
+                <div>
+                  <dt>Tax ID</dt>
+                  <dd>{user.taxId}</dd>
+                </div>
+              )}
               {user.role !== 'CUSTOMER' && (
                 <div>
                   <dt>Role</dt>

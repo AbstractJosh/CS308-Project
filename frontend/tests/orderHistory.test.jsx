@@ -41,8 +41,9 @@ describe('OrderHistoryPage', () => {
     expect(within(rows[0]).getByText('Processing')).toHaveClass('status-pill', 'status-processing');
     expect(within(rows[1]).getByText('In transit')).toHaveClass('status-in-transit');
     expect(within(rows[2]).getByText('Delivered')).toHaveClass('status-delivered');
-    expect(within(rows[2]).getByText(/Order #14 · 28 Oct 2026/)).toBeInTheDocument();
-    expect(within(rows[2]).getByText(/3 items · Sage The Bambino Plus, Hola Sol Espresso Italiano/)).toBeInTheDocument();
+    expect(within(rows[2]).getByText('Order #14')).toBeInTheDocument();
+    expect(within(rows[2]).getByText(/28 Oct 2026/)).toBeInTheDocument();
+    expect(within(rows[2]).getByText(/3 items: Sage The Bambino Plus, Hola Sol Espresso Italiano/)).toBeInTheDocument();
     expect(within(rows[2]).getByText('₺51,097.00')).toBeInTheDocument();
   });
 

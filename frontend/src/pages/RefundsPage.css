@@ -1,6 +1,23 @@
 /* Refunds page (SCRUM-127, Sezin). Layout only: colours, fonts and pills come from global.css. */
+.refunds-page {
+  padding: 56px 0 var(--section-gap);
+}
+
 .refunds-head {
   margin-bottom: 32px;
+}
+
+.refunds-head h1 {
+  margin: 0 0 8px;
+  font-size: 40px;
+  line-height: 1.12;
+}
+
+.refunds-lead {
+  max-width: 640px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
 }
 
 .refunds-block {
@@ -8,8 +25,9 @@
 }
 
 .refunds-title {
-  font-size: 24px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 500;
 }
 
 .refunds-list {
@@ -25,8 +43,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px 24px;
   flex-wrap: wrap;
+  padding: 20px 24px;
 }
 
 .refunds-row-info {
@@ -35,6 +54,9 @@
 
 .refunds-product {
   margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .refunds-meta {
@@ -50,6 +72,29 @@
   flex-wrap: wrap;
 }
 
+.refunds-product .muted {
+  font-weight: 400;
+}
+
+.refunds-amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .refunds-error {
   margin: 8px 0 0;
+}
+
+@media (max-width: 640px) {
+  .refunds-page {
+    padding-top: 32px;
+  }
+
+  .refunds-head h1 {
+    font-size: 30px;
+  }
+
+  .refunds-row {
+    padding: 16px;
+  }
 }

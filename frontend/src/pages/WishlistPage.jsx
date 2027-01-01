@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trash2 } from 'lucide-react';
 import ProductCard from '../components/ProductCard.jsx';
 import { wishlistApi } from '../api/endpoints.js';
 import { useToast } from '../context/ToastContext.jsx';
@@ -86,14 +85,12 @@ export default function WishlistPage() {
     <section className="wishlist-page">
       <div className="container">
         <header className="wishlist-header">
-          <div>
-            <p className="eyebrow">Your wishlist</p>
-            <h1 className="wishlist-title">
-              Saved for <em>later.</em>
-            </h1>
-          </div>
+          <h1 className="wishlist-title">Your wishlist</h1>
           <p className="wishlist-count">
-            {products.length} {products.length === 1 ? 'product' : 'products'}
+            <span>
+              {products.length} {products.length === 1 ? 'product' : 'products'}
+            </span>
+            . We email you when one of them gets a discount.
           </p>
         </header>
 
@@ -108,7 +105,6 @@ export default function WishlistPage() {
                 disabled={removing === product.id}
                 aria-label={`Remove ${product.name} from wishlist`}
               >
-                <Trash2 size={16} strokeWidth={1.5} />
                 {removing === product.id ? 'Removing…' : 'Remove'}
               </button>
             </li>

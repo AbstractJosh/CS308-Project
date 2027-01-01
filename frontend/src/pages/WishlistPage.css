@@ -5,64 +5,60 @@
   padding-bottom: var(--section-gap);
 }
 
-/* Title on the left, the count on the right, like a section header (handbook 9.6). */
 .wishlist-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  margin-bottom: 40px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--line);
+  margin-bottom: 28px;
 }
 
 .wishlist-title {
-  font-size: 44px;
-  line-height: 1.1;
-  margin: 0;
+  margin: 0 0 8px;
+  font-size: 40px;
+  line-height: 1.12;
 }
 
-/* DM Mono count, like "51 PRODUCTS" on the catalog. */
 .wishlist-count {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
-  color: var(--muted);
   margin: 0;
+  color: var(--muted);
+  font-size: 15px;
 }
 
-/* Same columns as the catalog: 3, then 2 below 1024 px, then 1 below 640 px (handbook 9.5). */
+/* Same columns as the shop: 4, then 3 below 1024 px, then 2 below 760 px. */
 .wishlist-grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px 16px;
 }
 
 .wishlist-item {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 4px;
+}
+
+/* Cards in one row have the same height, so the Remove links line up. */
+.wishlist-item > .product-card {
+  flex: 1;
 }
 
 /* "Remove" is a text link (9.6). */
 .wishlist-remove {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   align-self: flex-start;
-  padding: 0;
+  padding: 10px 4px;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--muted);
   font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--steel-light);
+  text-underline-offset: 3px;
 }
 
 .wishlist-remove:hover {
-  text-decoration: underline;
+  color: var(--text);
+  text-decoration-color: currentColor;
 }
 
 .wishlist-remove:disabled {
@@ -73,7 +69,7 @@
 
 @media (max-width: 1024px) {
   .wishlist-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -83,12 +79,13 @@
   }
 
   .wishlist-title {
-    font-size: 34px;
+    font-size: 30px;
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .wishlist-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
   }
 }

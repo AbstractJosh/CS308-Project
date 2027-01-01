@@ -99,6 +99,7 @@ describe('ProfilePage customer ID and staff view', () => {
     renderAt('/profile');
     await screen.findByRole('heading', { level: 1, name: 'Hello, Demo' });
     expect(within(screen.getByText('Customer ID').closest('div')).getByText('1')).toBeInTheDocument();
+    expect(within(screen.getByText('Tax ID').closest('div')).getByText('1234567890')).toBeInTheDocument();
     expect(screen.queryByText('Role')).not.toBeInTheDocument();
   });
 
