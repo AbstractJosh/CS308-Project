@@ -116,6 +116,10 @@ export const adminInvoicesApi = {
   },
 };
 
+export const adminReportsApi = {
+  profit: ({ from, to }) => api(`/admin/reports/profit?${new URLSearchParams({ from, to })}`),
+};
+
 // ===== WISHLIST: wishlistApi (Ulukan's API, Sezin's pages) =====
 // SCRUM-86 (Sezin): Ulukan's wishlist routes (SCRUM-80, docs/API.md). Customers only (staff get 403).
 // Every call answers the whole wishlist: { products } (Product objects, oldest first).
