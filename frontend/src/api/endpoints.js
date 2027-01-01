@@ -147,6 +147,14 @@ export const refundsApi = {
   create: (body) => api('/refunds', { method: 'POST', body }),
 };
 
+// SCRUM-168 (Sezin): Luis's refund routes for the sales manager (SCRUM-117, docs/API.md).
+// list: status 'PENDING', 'APPROVED', 'REJECTED' or undefined (every request) -> { refunds }, newest first.
+// decide: status 'APPROVED' or 'REJECTED' -> { refund, emailSent }. The decision is final.
+export const adminRefundsApi = {
+  list: (status) => api(status ? `/admin/refunds?status=${status}` : '/admin/refunds'),
+  decide: (id, status) => api(`/admin/refunds/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status } }),
+};
+
 // ===== CHAT: chatApi (Ulukan) =====
 // SCRUM-169: files in the live chat (docs/API.md "Files in the chat"); messages go over Socket.IO.
 // guestToken: only for a guest's own chat. sendFile -> 201 { message }, openFile -> the file (Blob).

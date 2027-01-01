@@ -46,6 +46,7 @@ import StockPage from './pages/admin/StockPage.jsx';
 import ReportsPage from './pages/admin/ReportsPage.jsx';
 import CommentsPage from './pages/admin/CommentsPage.jsx';
 import CategoriesPage from './pages/admin/CategoriesPage.jsx';
+import AdminRefundsPage from './pages/admin/RefundsPage.jsx';
 import SupportPage from './pages/SupportPage.jsx';
 
 // ----- imports: CHAT (SCRUM-128: live support chat in the corner of every page) -----
@@ -145,6 +146,7 @@ export default function App() {
             <Route path="reports" element={<ReportsPage />} />
             <Route path="comments" element={<CommentsPage />} />
             <Route path="categories" element={<CategoriesPage />} />
+            <Route path="refunds" element={<AdminRefundsPage />} />
             <Route path="*" element={<AdminComingSoon />} />
           </Route>
 
