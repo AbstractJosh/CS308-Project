@@ -1,6 +1,8 @@
 // The only place that calls fetch. Every request goes to /api (Vite forwards it to port 4000).
 // Usage: const { products } = await api('/products?category=coffee', { auth: false });
 //        await api('/cart/items', { method: 'POST', body: { productId, quantity } });
+// SCRUM-169: a FormData body is sent as it is (file upload), headers adds request headers and
+// blob: true answers the file itself instead of JSON.
 
 const TOKEN_KEY = 'crema_token';
 
@@ -21,9 +23,11 @@ const LOGIN_EXPIRED = 'Your session ended. Please log in again.';
 // The same words for both "server down" cases: fetch failed, or a 5xx with no error text.
 const SERVER_DOWN = 'Cannot reach the server right now. Please try again in a moment.';
 
-export async function api(path, { method = 'GET', body, auth = true } = {}) {
-  const headers = {};
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+export async function api(path, { method = 'GET', body, auth = true, headers: extraHeaders, blob = false } = {}) {
+  const headers = { ...extraHeaders };
+  const isForm = body instanceof FormData;
+  // For a form the browser sets the Content-Type itself, with the form's boundary.
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   const token = auth ? tokenStore.get() : null;
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -32,7 +36,7 @@ export async function api(path, { method = 'GET', body, auth = true } = {}) {
     res = await fetch(`/api${path}`, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined || isForm ? body : JSON.stringify(body),
     });
   } catch {
     const err = new Error(SERVER_DOWN);
@@ -40,6 +44,7 @@ export async function api(path, { method = 'GET', body, auth = true } = {}) {
     throw err;
   }
 
+  if (blob && res.ok) return res.blob();
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     // Our API always sends { error }. No error text means the request never reached our
