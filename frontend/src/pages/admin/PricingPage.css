@@ -14,8 +14,25 @@
   margin-bottom: 0;
 }
 
-.admin-pricing-form .admin-pricing-rate {
+.admin-pricing-form .admin-pricing-rate,
+.admin-pricing-set .admin-pricing-rate {
   width: 120px;
+}
+
+.admin-pricing-waiting {
+  color: var(--accent);
+}
+
+.admin-pricing-set {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.admin-pricing-set .admin-pricing-small {
+  padding: 10px 18px;
+  font-size: 13px;
 }
 
 .admin-pricing-help {

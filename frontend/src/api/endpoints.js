@@ -102,6 +102,8 @@ export const adminPricingApi = {
   list: () => adminProductsApi.list(),
   setDiscount: (id, discountPercent) =>
     api(`/admin/products/${encodeURIComponent(id)}/price`, { method: 'PATCH', body: { discountPercent } }),
+  setListPrice: (id, listPrice) =>
+    api(`/admin/products/${encodeURIComponent(id)}/price`, { method: 'PATCH', body: { listPrice } }),
 };
 
 export const adminInvoicesApi = {

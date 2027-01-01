@@ -187,6 +187,89 @@ describe('Admin PricingPage', () => {
     expect(cellsOf(JURA)[1]).toBe('20%');
   });
 
+  describe('products waiting for a price', () => {
+    const waitingJura = { ...products.find((item) => item.name === JURA), price: null, listPrice: null, cost: 41000 };
+    const withWaiting = products.map((item) => (item.id === waitingJura.id ? waitingJura : item));
+    const priceInput = () => screen.findByRole('textbox', { name: `Price for ${JURA}` });
+    const setButton = () => screen.getByRole('button', { name: `Set price for ${JURA}` });
+    let setListPrice;
+
+    beforeEach(() => {
+      list.mockResolvedValue({ products: withWaiting });
+      setListPrice = vi
+        .spyOn(adminPricingApi, 'setListPrice')
+        .mockImplementation(async (id, listPrice) => ({
+          product: { ...waitingJura, price: listPrice, listPrice },
+          notified: 0,
+        }));
+    });
+
+    it('lists them first with their cost and leaves them out of the discount', async () => {
+      const user = userEvent.setup();
+      renderPage();
+      expect((await priceInput()).closest('tr')).toBe(screen.getAllByRole('row')[1]);
+      expect(screen.getByText('Cost: ₺41,000.00')).toBeInTheDocument();
+      expect(screen.getByText(/^1 product is waiting for a price\./)).toBeInTheDocument();
+      expect(screen.queryByRole('checkbox', { name: `Pick ${JURA}` })).not.toBeInTheDocument();
+
+      const all = screen.getByRole('checkbox', { name: 'Pick all products' });
+      await user.click(all);
+      expect(screen.getByText(/7 products picked/)).toBeInTheDocument();
+      expect(all).toBeChecked();
+    });
+
+    it('sets the first price, and then the product can get a discount', async () => {
+      const user = userEvent.setup();
+      renderPage();
+      await user.type(await priceInput(), ' 79999.50 ');
+      await user.click(setButton());
+
+      expect(await screen.findByText(`Price saved: ${JURA}`)).toBeInTheDocument();
+      expect(setListPrice).toHaveBeenCalledExactlyOnceWith(9, 79999.5);
+      expect(cellsOf(JURA)).toEqual(['₺79,999.50', '-', '₺79,999.50', '-']);
+      expect(screen.queryByText(/waiting for a price/)).not.toBeInTheDocument();
+      expect(await pick(JURA)).toBeEnabled();
+    });
+
+    it.each(['', '0', '-5', '12.345', '12,50', 'abc'])('does not accept "%s" as a price', async (text) => {
+      const user = userEvent.setup();
+      renderPage();
+      const input = await priceInput();
+      if (text) await user.type(input, text);
+      await user.click(setButton());
+      expect(screen.getByRole('alert')).toHaveTextContent('Price must be a number above 0 with at most 2 decimals');
+      expect(input).toHaveAttribute('aria-invalid', 'true');
+      expect(setListPrice).not.toHaveBeenCalled();
+    });
+
+    it('keeps the typed price when it could not be saved', async () => {
+      const user = userEvent.setup();
+      setListPrice.mockRejectedValue(new Error('Product not found'));
+      renderPage();
+      const input = await priceInput();
+      await user.type(input, '500');
+      await user.click(setButton());
+      expect(await screen.findByRole('alert')).toHaveTextContent('Product not found');
+      expect(input).toHaveValue('500');
+      expect(setButton()).toBeEnabled();
+    });
+
+    it('sends the list price to the price API', async () => {
+      setListPrice.mockRestore();
+      const fetchMock = vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ product: { ...waitingJura, price: 500, listPrice: 500 }, notified: 0 }),
+      }));
+      vi.stubGlobal('fetch', fetchMock);
+      await adminPricingApi.setListPrice(9, 500);
+      const [url, options] = fetchMock.mock.calls[0];
+      expect(url).toBe('/api/admin/products/9/price');
+      expect(options.method).toBe('PATCH');
+      expect(JSON.parse(options.body)).toEqual({ listPrice: 500 });
+    });
+  });
+
   it('shows the load error and tries again', async () => {
     const user = userEvent.setup();
     list.mockRejectedValueOnce(new Error('Cannot reach the server right now.'));

@@ -6,6 +6,7 @@ import './PricingPage.css';
 
 const RATE_ERROR = 'Discount must be a whole number from 0 to 99';
 const PICK_ERROR = 'Pick at least one product';
+const PRICE_ERROR = 'Price must be a number above 0 with at most 2 decimals';
 
 function countText(count) {
   return `${count} ${count === 1 ? 'product' : 'products'}`;
@@ -16,8 +17,87 @@ function readRate(text) {
   return /^\d{1,2}$/.test(value) ? Number(value) : null;
 }
 
+function readPrice(text) {
+  const value = text.trim();
+  return /^\d+(\.\d{1,2})?$/.test(value) && Number(value) > 0 ? Number(value) : null;
+}
+
+function isWaitingForPrice(product) {
+  return product.price == null;
+}
+
+function waitingText(count) {
+  return `${countText(count)} ${count === 1 ? 'is' : 'are'} waiting for a price. Customers see a product after you set its price.`;
+}
+
 function discountedPrice(listPrice, rate) {
   return Math.round(listPrice * (100 - rate)) / 100;
+}
+
+function WaitingRow({ product, onSetPrice }) {
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const errorId = `pricing-error-${product.id}`;
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const price = readPrice(text);
+    if (price === null) {
+      setError(PRICE_ERROR);
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      await onSetPrice(product, price);
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  }
+
+  return (
+    <tr>
+      <td />
+      <td>
+        {product.name}
+        <span className="admin-pricing-sub">{product.model}</span>
+      </td>
+      <td colSpan={4}>
+        <form className="admin-pricing-set" onSubmit={handleSubmit} noValidate>
+          <input
+            className={`input admin-pricing-rate${error ? ' input-error' : ''}`}
+            inputMode="decimal"
+            placeholder="Price (TRY)"
+            aria-label={`Price for ${product.name}`}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : undefined}
+            value={text}
+            disabled={saving}
+            onChange={(event) => {
+              setText(event.target.value);
+              setError('');
+            }}
+          />
+          <button
+            type="submit"
+            className="btn btn-primary admin-pricing-small"
+            aria-label={`Set price for ${product.name}`}
+            disabled={saving}
+          >
+            {saving ? 'Saving…' : 'Set price'}
+          </button>
+          {product.cost != null && <span className="muted">Cost: {formatPrice(product.cost)}</span>}
+        </form>
+        {error && (
+          <p id={errorId} className="field-error" role="alert">
+            {error}
+          </p>
+        )}
+      </td>
+    </tr>
+  );
 }
 
 function PricingRow({ product, picked, rate, disabled, onPick }) {
@@ -71,7 +151,9 @@ export default function PricingPage() {
   const { products } = state;
   const ready = state.status === 'ready';
   const rate = readRate(rateText);
-  const allPicked = products.length > 0 && pickedIds.length === products.length;
+  const waiting = products.filter(isWaitingForPrice);
+  const priced = products.filter((product) => !isWaitingForPrice(product));
+  const allPicked = priced.length > 0 && pickedIds.length === priced.length;
 
   function togglePick(id) {
     setPickedIds((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
@@ -79,8 +161,21 @@ export default function PricingPage() {
   }
 
   function toggleAll() {
-    setPickedIds(allPicked ? [] : products.map((product) => product.id));
+    setPickedIds(allPicked ? [] : priced.map((product) => product.id));
     setFormError('');
+  }
+
+  function replaceProduct(saved) {
+    setState((current) => ({
+      ...current,
+      products: current.products.map((item) => (item.id === saved.id ? saved : item)),
+    }));
+  }
+
+  async function savePrice(product, listPrice) {
+    const { product: saved } = await adminPricingApi.setListPrice(product.id, listPrice);
+    replaceProduct(saved);
+    notify(`Price saved: ${product.name}`);
   }
 
   async function applyDiscount(event) {
@@ -101,10 +196,7 @@ export default function PricingPage() {
     for (const product of picked) {
       try {
         const { product: saved } = await adminPricingApi.setDiscount(product.id, rate);
-        setState((current) => ({
-          ...current,
-          products: current.products.map((item) => (item.id === saved.id ? saved : item)),
-        }));
+        replaceProduct(saved);
       } catch (err) {
         failed.push({ id: product.id, text: `${product.name}: ${err.message}` });
       }
@@ -177,6 +269,7 @@ export default function PricingPage() {
               {formError}
             </p>
           )}
+          {waiting.length > 0 && <p className="admin-pricing-waiting">{waitingText(waiting.length)}</p>}
 
           <div className="admin-pricing-table-wrap">
             <table className="admin-pricing-table">
@@ -188,7 +281,7 @@ export default function PricingPage() {
                       className="admin-pricing-check"
                       aria-label="Pick all products"
                       checked={allPicked}
-                      disabled={saving}
+                      disabled={saving || priced.length === 0}
                       onChange={toggleAll}
                     />
                   </th>
@@ -200,7 +293,10 @@ export default function PricingPage() {
                 </tr>
               </thead>
               <tbody>
-                {products.map((product) => (
+                {waiting.map((product) => (
+                  <WaitingRow key={product.id} product={product} onSetPrice={savePrice} />
+                ))}
+                {priced.map((product) => (
                   <PricingRow
                     key={product.id}
                     product={product}
