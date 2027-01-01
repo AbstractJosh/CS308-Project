@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, CreditCard, Download, Loader2, Lock, MapPin } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Download, Loader2, Lock } from 'lucide-react';
 import FormField from '../components/FormField.jsx';
 import OrderStatusPill from '../components/OrderStatusPill.jsx';
 import { checkoutApi } from '../api/endpoints.js';
@@ -73,10 +73,7 @@ export default function CheckoutPage() {
     <section className="checkout-page">
       <div className="container">
         <header className="checkout-header">
-          <p className="eyebrow">Checkout</p>
-          <h1 className="checkout-title">
-            Almost <em>there.</em>
-          </h1>
+          <h1 className="checkout-title">Checkout</h1>
           <Steps current={step} />
         </header>
 
@@ -154,9 +151,7 @@ function AddressStep({ address, serverError, onChange, onContinue }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <h2 className="checkout-panel-title">
-        <MapPin size={20} strokeWidth={1.5} /> Delivery address
-      </h2>
+      <h2 className="checkout-panel-title">Delivery address</h2>
       <FormField
         id="deliveryAddress"
         label="Deliver to"
@@ -239,9 +234,7 @@ function PaymentStep({ address, cart, onChangeAddress, onAddressRejected, onPaid
         </button>
       </div>
 
-      <h2 className="checkout-panel-title">
-        <CreditCard size={20} strokeWidth={1.5} /> Card payment
-      </h2>
+      <h2 className="checkout-panel-title">Card</h2>
       <FormField
         id="holderName"
         label="Name on card"
@@ -388,10 +381,7 @@ function OrderConfirmation({ result, customer }) {
     <section className="checkout-page">
       <div className="container checkout-confirmation">
         <header className="checkout-header">
-          <p className="eyebrow">Order confirmed</p>
-          <h1 className="checkout-title">
-            Thank you, your order is <em>placed.</em>
-          </h1>
+          <h1 className="checkout-title">Thank you, your order is placed.</h1>
           <p className="checkout-confirmation-lead">
             <CheckCircle2 size={20} strokeWidth={1.5} />
             Order #{order.id} · {formatOrderDate(order.createdAt)} · <OrderStatusPill status={order.status} />
@@ -494,10 +484,10 @@ function Invoice({ order, invoice, customer }) {
           </tbody>
           <tfoot>
             <tr>
-              <th scope="row" colSpan={3}>
+              <th scope="row" colSpan={2}>
                 Total paid
               </th>
-              <td>{formatPrice(order.total)}</td>
+              <td colSpan={2}>{formatPrice(order.total)}</td>
             </tr>
           </tfoot>
         </table>

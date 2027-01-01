@@ -7,20 +7,21 @@
 }
 
 .checkout-header {
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 
 .checkout-title {
-  font-size: 44px;
-  line-height: 1.1;
-  margin-bottom: 24px;
+  font-size: 40px;
+  line-height: 1.12;
+  margin-bottom: 16px;
+  text-wrap: balance;
 }
 
 /* ---------- Step indicator ---------- */
 .checkout-steps {
   list-style: none;
   display: flex;
-  gap: 28px;
+  gap: 12px 24px;
   margin: 0;
   padding: 0;
   flex-wrap: wrap;
@@ -40,44 +41,39 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--steel-light);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .checkout-step-active {
   color: var(--text);
+  font-weight: 500;
 }
 
 .checkout-step-active .checkout-step-number {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--bg);
+  color: #fff;
 }
 
 /* Form panel on the left, order summary on the right; they stack below 768 px (9.5). */
 .checkout-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 48px;
+  gap: 24px;
   align-items: start;
 }
 
 .checkout-panel {
-  padding: 32px;
+  padding: 28px;
 }
 
 .checkout-panel-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 26px;
-  margin-bottom: 20px;
-}
-
-.checkout-panel-title svg {
-  color: var(--champagne);
+  margin-bottom: 16px;
+  font-size: 20px;
+  font-weight: 500;
 }
 
 /* Groups the payment fields so they can all be locked while paying (SCRUM-107).
@@ -117,14 +113,10 @@
   border-bottom: 1px solid var(--line);
 }
 
-/* DM Mono label (9.4). */
 .checkout-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
+  margin: 0 0 4px;
   color: var(--muted);
-  margin: 0 0 6px;
+  font-size: 14px;
 }
 
 .checkout-address-text {
@@ -137,12 +129,17 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--muted);
   font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--steel-light);
+  text-underline-offset: 3px;
 }
 
 .checkout-link:hover {
-  text-decoration: underline;
+  color: var(--text);
+  text-decoration-color: currentColor;
 }
 
 .checkout-test-cards {
@@ -162,7 +159,7 @@
   padding: 14px 16px;
   border: 1px solid var(--error);
   border-radius: var(--radius-input);
-  background: var(--surface-2);
+  background: var(--surface);
 }
 
 .checkout-alert svg {
@@ -173,14 +170,14 @@
 
 .checkout-alert-title {
   margin: 0 0 4px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
 }
 
 .checkout-alert-text {
   margin: 0 0 4px;
   font-size: 14px;
-  color: var(--champagne);
+  color: var(--muted);
 }
 
 /* ---------- Processing state ---------- */
@@ -206,8 +203,8 @@
 }
 
 /* ---------- Confirmation state ---------- */
-.checkout-confirmation {
-  max-width: 720px;
+.checkout-page .checkout-confirmation {
+  max-width: 808px; /* the card is 760 px wide, like the prototype */
 }
 
 .checkout-confirmation-lead {
@@ -261,13 +258,14 @@
 /* ---------- Summary card: --surface, radius 16, sticky (9.6) ---------- */
 .checkout-summary {
   position: sticky;
-  top: calc(var(--header-height) + 24px);
-  padding: 28px;
+  top: calc(var(--header-height) + 40px);
+  padding: 24px;
 }
 
 .checkout-summary-title {
-  font-size: 24px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 500;
 }
 
 .checkout-summary-items {
@@ -280,21 +278,29 @@
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
   font-size: 14px;
 }
 
 .checkout-summary-items li > span:last-child {
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .checkout-summary-total {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
+  margin-top: 8px;
   padding-top: 16px;
-  font-size: 20px;
-  font-weight: 700;
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+}
+
+.checkout-summary-total > span:last-child {
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .checkout-edit-cart {
@@ -314,10 +320,9 @@
 }
 
 .checkout-invoice-number {
-  font-family: var(--font-mono);
+  margin: 0;
   font-size: 20px;
-  letter-spacing: 0.08em;
-  margin: 4px 0 0;
+  font-weight: 500;
 }
 
 .checkout-invoice-date {
@@ -346,23 +351,21 @@
   padding: 10px 0 10px 16px;
   border-bottom: 1px solid var(--line);
   text-align: right;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .checkout-invoice-table th:first-child,
 .checkout-invoice-table td:first-child {
+  width: 100%; /* the numbers take only what they need, the name gets the rest */
   padding-left: 0;
   text-align: left;
   white-space: normal;
 }
 
 .checkout-invoice-table thead th {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
   color: var(--muted);
+  font-weight: 400;
 }
 
 .checkout-invoice-model {
@@ -375,7 +378,7 @@
   border-bottom: 0;
   padding-top: 16px;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Phones: tighter columns, so all four fit without scrolling sideways. */
@@ -390,7 +393,6 @@
   }
 
   .checkout-invoice-table thead th {
-    letter-spacing: 0.08em;
     white-space: normal;
   }
 
@@ -416,12 +418,12 @@
   }
 
   .checkout-title {
-    font-size: 34px;
+    font-size: 30px;
   }
 
   .checkout-layout {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 
   /* On a phone the summary comes first, so the buyer sees the total before paying. */
@@ -432,6 +434,6 @@
   }
 
   .checkout-panel {
-    padding: 24px 20px;
+    padding: 20px;
   }
 }
