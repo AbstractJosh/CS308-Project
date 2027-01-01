@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { fileURLToPath } from 'node:url';
 
 // All settings from .env in one place. Import env from here instead of
 // reading process.env in other files.
@@ -10,6 +11,8 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   cardHashSecret: process.env.CARD_HASH_SECRET || 'dev-only-card-secret',
+  // SCRUM-169: where files sent in the chat are kept (backend/uploads, not in git).
+  uploadsDir: process.env.UPLOADS_DIR || fileURLToPath(new URL('../../uploads', import.meta.url)),
   smtp: {
     host: process.env.SMTP_HOST || '',
     port: Number(process.env.SMTP_PORT) || 587,

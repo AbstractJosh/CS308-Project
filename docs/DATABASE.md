@@ -175,6 +175,7 @@ erDiagram
     order_items ||--o{ reviews : "proves purchase"
     users ||--o{ chat_conversations : "chats in"
     chat_conversations ||--|{ chat_messages : "holds"
+    chat_messages ||--o| chat_attachments : "carries"
 ```
 
 | Migration | Owner | Tables |
@@ -190,6 +191,7 @@ erDiagram
 | `20261218_009_category_sections.js` | Murat (SCRUM-154) | categories gets `section`: `category_section` enum machines / brewers / grinders / coffee / accessories, not null. Existing rows are filled by slug first; down drops the column and the type |
 | `20261225_011_product_discounts.js` | Murat (SCRUM-119) | products gets `list_price` (filled with the price, then not null) and `discount_percent` (0 to 99, default 0); down sets every price back to the list price. Number 011 because the lowered carts migration (SCRUM-156) is 010 |
 | `20261224_010_cart_lowered.js` | Luis (SCRUM-156) | cart_lowered: PK (cart_id, product_id), `from_quantity` > `to_quantity` >= 0 (`CHECK`), cascade on cart delete. Cart lines lowered because the stock went down, kept until the customer loads the cart. Not a column on cart_items, because a line lowered to 0 is removed |
+| `20261231_012_chat_attachments.js` | Ulukan (SCRUM-169) | chat_attachments: `message_id` (unique: one file per message, cascade on message delete), `file_name`, `mime_type` (found from the content), `size_bytes`, `storage_path` (random name in `uploads/chat`). The files are on the disk, not in the database |
 | Sprint 3 to 5 | set at sprint planning | reviews, wishlist_items, notifications, refund_requests, chat tables |
 
 Never edit a migration that is already on `develop`; add a new one instead (handbook 1.1).

@@ -3,7 +3,7 @@
 // response: the data, or { error, status, details? }. Contract in docs/API.md "Chat".
 import { Server } from 'socket.io';
 import { env } from '../config/env.js';
-import { HttpError } from '../utils/httpError.js';
+import { forbidden, HttpError, unauthorized } from '../utils/httpError.js';
 import { verifyToken } from '../utils/jwt.js';
 import { chatEmptySchema, chatMessageSchema, chatStartSchema, chatTargetSchema } from '../utils/validators.js';
 import * as chatService from '../services/chat.service.js';
@@ -21,10 +21,10 @@ export function identify(auth = {}) {
     try {
       payload = verifyToken(auth.token);
     } catch {
-      throw new Error('Please log in first');
+      throw unauthorized();
     }
     if (payload.role !== 'CUSTOMER' && payload.role !== 'SUPPORT_AGENT') {
-      throw new Error('You do not have permission to do this');
+      throw forbidden();
     }
     return { user: { id: payload.sub, role: payload.role } };
   }
@@ -129,6 +129,12 @@ async function registerChatEvents(io, socket) {
   on(socket, 'context:get', chatTargetSchema, async ({ conversationId }) => {
     forAgents(socket);
     return chatService.getCustomerContext(conversationId);
+  });
+
+  // SCRUM-169: the messages of a chat this agent claimed, again after a page reload.
+  on(socket, 'messages:get', chatTargetSchema, async ({ conversationId }) => {
+    forAgents(socket);
+    return chatService.getHistory(conversationId, viewer());
   });
 
   on(socket, 'queue:update', chatEmptySchema, async () => {
