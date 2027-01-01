@@ -4,9 +4,11 @@
 // Staff never see it: support agents answer at /support.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
-import { MessageCircle, Minus, SendHorizontal, X } from 'lucide-react';
+import { MessageCircle, Minus, Paperclip, SendHorizontal, X } from 'lucide-react';
 import { tokenStore } from '../api/client.js';
+import { chatApi } from '../api/endpoints.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import ChatFile from './ChatFile.jsx';
 import './SupportChat.css';
 
 // A guest's chat survives a reload: the guest token from chat:start (it is sent only once).
@@ -17,6 +19,26 @@ export const OPEN_CHAT_EVENT = 'crema:open-chat';
 const ICON_PROPS = { size: 20, strokeWidth: 1.5 };
 const ANSWER_TIMEOUT_MS = 10000;
 const SERVER_DOWN = 'Cannot reach the server right now. Please try again in a moment.';
+
+// SCRUM-169: the files the server takes (docs/API.md). It checks the content again.
+const FILE_TYPES = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+  'video/mp4',
+  'video/x-m4v',
+  'video/quicktime',
+  'video/webm',
+];
+const FILE_MAX_MB = 20;
+function fileProblem(file) {
+  // An empty type means that the browser does not know it; the server decides then.
+  if (file.type && !FILE_TYPES.includes(file.type)) return 'Only PDF files, images and videos can be sent';
+  if (file.size > FILE_MAX_MB * 1024 * 1024) return `The file is too big. The limit is ${FILE_MAX_MB} MB.`;
+  return '';
+}
 
 const STATUS_TEXT = {
   OFFLINE: 'Connecting to support…',
@@ -45,6 +67,7 @@ export default function SupportChat() {
   const [conversation, setConversation] = useState(null);
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
+  const [file, setFile] = useState(null); // chosen, not sent yet
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [unread, setUnread] = useState(false);
@@ -53,6 +76,7 @@ export default function SupportChat() {
   openRef.current = open;
   const listRef = useRef(null);
   const inputRef = useRef(null);
+  const fileInputRef = useRef(null);
   const userId = user?.id;
 
   const addMessage = useCallback(
@@ -66,6 +90,7 @@ export default function SupportChat() {
     if (loading || isStaff) return undefined;
     setConversation(null);
     setMessages([]);
+    setFile(null);
     setError('');
     const auth = userId ? { token: tokenStore.get() } : { guestToken: localStorage.getItem(GUEST_CHAT_KEY) || undefined };
     const socket = io({ path: CHAT_SOCKET_PATH, auth });
@@ -118,21 +143,58 @@ export default function SupportChat() {
   const status = conversation?.status ?? 'NEW';
   const isOpenChat = status === 'WAITING' || status === 'ACTIVE';
 
+  const guestToken = () => (userId ? undefined : localStorage.getItem(GUEST_CHAT_KEY) || undefined);
+
+  function chooseFile(event) {
+    const [chosen] = event.target.files;
+    event.target.value = ''; // so the same file can be chosen again
+    if (!chosen) return;
+    const problem = fileProblem(chosen);
+    setError(problem);
+    setFile(problem ? null : chosen);
+  }
+
   async function send(event) {
     event.preventDefault();
     const body = draft.trim();
     const socket = socketRef.current;
-    if (!body || sending || !socket) return;
+    if ((!body && !file) || sending || !socket) return;
     setSending(true);
     setError('');
+    if (file) await sendFile(socket, body);
+    else await sendText(socket, body);
+    setSending(false);
+  }
+
+  // The file goes over HTTP into an open chat, with the text next to it. Without a chat, the text
+  // (or the file's name) starts one first.
+  async function sendFile(socket, body) {
+    let chatId = conversation?.id;
+    let text = body;
+    if (!isOpenChat) {
+      chatId = await sendText(socket, body || file.name);
+      if (!chatId) return;
+      text = '';
+    }
+    try {
+      const { message } = await chatApi.sendFile(chatId, file, text, guestToken());
+      addMessage(message);
+      setFile(null);
+      setDraft('');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  // Answers the chat's id, or undefined when it failed.
+  async function sendText(socket, body) {
     // No chat yet, or the last one ended: this message starts a new one.
     const answer = isOpenChat
       ? await ask(socket, 'message:send', { conversationId: conversation.id, body })
       : await ask(socket, 'chat:start', { body });
-    setSending(false);
     if (answer.error) {
       setError(answer.error);
-      return;
+      return undefined;
     }
     if (answer.message) addMessage(answer.message);
     else {
@@ -144,6 +206,7 @@ export default function SupportChat() {
       setMessages(answer.messages);
     }
     setDraft('');
+    return (answer.conversation ?? conversation).id;
   }
 
   async function endChat() {
@@ -206,7 +269,8 @@ export default function SupportChat() {
                     className={`support-chat-bubble ${fromAgent ? 'support-chat-bubble-agent' : 'support-chat-bubble-me'}`}
                   >
                     <span className="support-chat-sr">{fromAgent ? 'Support: ' : 'You: '}</span>
-                    <p>{message.body}</p>
+                    {message.body && <p>{message.body}</p>}
+                    {message.attachment && <ChatFile file={message.attachment} guestToken={guestToken()} />}
                     <time dateTime={message.createdAt}>{timeOf(message.createdAt)}</time>
                   </div>
                 );
@@ -220,7 +284,35 @@ export default function SupportChat() {
             </p>
           )}
 
+          {file && (
+            <div className="support-chat-file">
+              <Paperclip size={16} strokeWidth={1.5} aria-hidden="true" />
+              <span>{file.name}</span>
+              <button type="button" aria-label={`Remove ${file.name}`} disabled={sending} onClick={() => setFile(null)}>
+                <X size={16} strokeWidth={1.5} />
+              </button>
+            </div>
+          )}
+
           <form className="support-chat-form" onSubmit={send}>
+            <input
+              ref={fileInputRef}
+              type="file"
+              hidden
+              aria-label="File to send"
+              accept={FILE_TYPES.join(',')}
+              onChange={chooseFile}
+            />
+            <button
+              type="button"
+              className="support-chat-attach"
+              aria-label="Attach a file"
+              title={`PDF, image or video, up to ${FILE_MAX_MB} MB`}
+              disabled={sending}
+              onClick={() => fileInputRef.current.click()}
+            >
+              <Paperclip {...ICON_PROPS} />
+            </button>
             <input
               ref={inputRef}
               className="input support-chat-input"
@@ -234,7 +326,7 @@ export default function SupportChat() {
               type="submit"
               className="support-chat-send"
               aria-label="Send message"
-              disabled={!draft.trim() || sending}
+              disabled={(!draft.trim() && !file) || sending}
             >
               <SendHorizontal {...ICON_PROPS} />
             </button>

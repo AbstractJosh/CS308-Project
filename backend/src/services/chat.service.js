@@ -10,8 +10,10 @@ import {
   canSend,
   canStart,
   hashGuestToken,
+  isInChat,
   newGuestToken,
 } from '../utils/chatRules.js';
+import { deleteChatFile, saveChatFile } from '../utils/chatFiles.js';
 import { getCart } from './cart.service.js';
 import { listOrders } from './order.service.js';
 import { getWishlist } from './wishlist.service.js';
@@ -33,9 +35,20 @@ export async function getConversation(id) {
   return toConversation(await conversations().where('cv.id', id).first());
 }
 
-// Message objects: { id, conversationId, senderType, senderId, body, createdAt }, oldest first.
-export const getMessages = (conversationId) =>
-  db('chat_messages').where({ conversation_id: conversationId }).orderBy('id', 'asc').select(MESSAGE_COLUMNS);
+// Message objects: { id, conversationId, senderType, senderId, body, createdAt, attachment },
+// oldest first. attachment (SCRUM-169) is { id, fileName, mimeType, sizeBytes } or null.
+export async function getMessages(conversationId) {
+  const rows = await db('chat_messages as m')
+    .leftJoin('chat_attachments as a', 'a.message_id', 'm.id')
+    .where('m.conversation_id', conversationId)
+    .orderBy('m.id', 'asc')
+    .select(MESSAGE_COLUMNS.map((column) => `m.${column}`))
+    .select('a.id as file_id', 'a.file_name', 'a.mime_type', 'a.size_bytes');
+  return rows.map(({ fileId, fileName, mimeType, sizeBytes, ...message }) => ({
+    ...message,
+    attachment: fileId ? { id: fileId, fileName, mimeType, sizeBytes } : null,
+  }));
+}
 
 export async function addMessage(trx, conversationId, viewer, body) {
   const senderType = viewer.user?.role === 'SUPPORT_AGENT' ? 'AGENT' : 'CUSTOMER';
@@ -43,7 +56,7 @@ export async function addMessage(trx, conversationId, viewer, body) {
     .insert({ conversation_id: conversationId, sender_type: senderType, sender_id: viewer.user?.id ?? null, body })
     .returning(MESSAGE_COLUMNS);
   await trx('chat_conversations').where({ id: conversationId }).update({ updated_at: trx.fn.now() });
-  return message;
+  return { ...message, attachment: null };
 }
 
 // The chat's row for the rules. No login and no guest token: 401. Unknown id: 404.
@@ -106,14 +119,62 @@ export async function startConversation(viewer, body) {
   };
 }
 
-// SCRUM-124: message:send { conversationId, body }. Closed: 409. An agent who has not claimed
-// it: 403.
-export async function sendMessage(id, viewer, body) {
+// Closed: 409. An agent who has not claimed it: 403.
+export async function checkCanSend(id, viewer) {
   const row = await loadFor(id, viewer);
   if (row.status === 'CLOSED') throw conflict('This chat is closed');
   if (!canSend(row, viewer)) throw forbidden('Claim this chat before you reply');
+}
+
+// SCRUM-124: message:send { conversationId, body }.
+export async function sendMessage(id, viewer, body) {
+  await checkCanSend(id, viewer);
   const message = await db.transaction((trx) => addMessage(trx, id, viewer, body));
   return { conversation: await getConversation(id), message };
+}
+
+// SCRUM-169: a message with a file { buffer, fileName, mimeType }; body may be ''. Checked again
+// here, because the chat may have ended while the file was on its way.
+export async function sendFile(id, viewer, body, { buffer, fileName, mimeType }) {
+  await checkCanSend(id, viewer);
+  const storagePath = await saveChatFile(buffer);
+  try {
+    const message = await db.transaction(async (trx) => {
+      const sent = await addMessage(trx, id, viewer, body);
+      const [attachment] = await trx('chat_attachments')
+        .insert({
+          message_id: sent.id,
+          file_name: fileName,
+          mime_type: mimeType,
+          size_bytes: buffer.length,
+          storage_path: storagePath,
+        })
+        .returning(['id', 'file_name', 'mime_type', 'size_bytes']);
+      return { ...sent, attachment };
+    });
+    return { conversation: await getConversation(id), message };
+  } catch (err) {
+    await deleteChatFile(storagePath).catch(() => {});
+    throw err;
+  }
+}
+
+// SCRUM-169: a file for the people in its chat: { fileName, mimeType, storagePath, ... }.
+export async function getFile(id, viewer) {
+  const file = await db('chat_attachments as a')
+    .join('chat_messages as m', 'm.id', 'a.message_id')
+    .where('a.id', id)
+    .first('m.conversation_id', 'a.file_name', 'a.mime_type', 'a.storage_path');
+  if (!file) throw notFound('File not found');
+  if (!isInChat(await loadFor(file.conversationId, viewer), viewer)) throw forbidden();
+  return file;
+}
+
+// SCRUM-169: messages:get { conversationId }: every message of a chat for the agent who claimed
+// it. chat:claim gives them only once.
+export async function getHistory(id, viewer) {
+  if (!isInChat(await loadFor(id, viewer), viewer)) throw forbidden('Only the agent who claimed this chat can read it');
+  return { conversation: await getConversation(id), messages: await getMessages(id) };
 }
 
 // SCRUM-124: chat:claim { conversationId }. The update only matches a WAITING row, so two

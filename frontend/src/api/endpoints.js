@@ -98,6 +98,14 @@ export const adminCommentsApi = {
   decide: (id, status) => api(`/admin/comments/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status } }),
 };
 
+export const adminPricingApi = {
+  list: () => adminProductsApi.list(),
+  setDiscount: (id, discountPercent) =>
+    api(`/admin/products/${encodeURIComponent(id)}/price`, { method: 'PATCH', body: { discountPercent } }),
+  setListPrice: (id, listPrice) =>
+    api(`/admin/products/${encodeURIComponent(id)}/price`, { method: 'PATCH', body: { listPrice } }),
+};
+
 export const adminInvoicesApi = {
   list: ({ from, to } = {}) => {
     const params = new URLSearchParams();
@@ -106,6 +114,10 @@ export const adminInvoicesApi = {
     const query = params.toString();
     return api(`/admin/invoices${query ? `?${query}` : ''}`);
   },
+};
+
+export const adminReportsApi = {
+  profit: ({ from, to }) => api(`/admin/reports/profit?${new URLSearchParams({ from, to })}`),
 };
 
 // ===== WISHLIST: wishlistApi (Ulukan's API, Sezin's pages) =====
@@ -141,4 +153,23 @@ export const refundsApi = {
 export const adminRefundsApi = {
   list: (status) => api(status ? `/admin/refunds?status=${status}` : '/admin/refunds'),
   decide: (id, status) => api(`/admin/refunds/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status } }),
+};
+
+// ===== CHAT: chatApi (Ulukan) =====
+// SCRUM-169: files in the live chat (docs/API.md "Files in the chat"); messages go over Socket.IO.
+// guestToken: only for a guest's own chat. sendFile -> 201 { message }, openFile -> the file (Blob).
+const asGuest = (guestToken) => (guestToken ? { 'X-Guest-Token': guestToken } : {});
+export const chatApi = {
+  sendFile: (conversationId, file, text, guestToken) => {
+    const form = new FormData();
+    form.append('body', text);
+    form.append('file', file);
+    return api(`/chat/attachments?conversationId=${encodeURIComponent(conversationId)}`, {
+      method: 'POST',
+      body: form,
+      headers: asGuest(guestToken),
+    });
+  },
+  openFile: (id, guestToken) =>
+    api(`/chat/attachments/${encodeURIComponent(id)}`, { headers: asGuest(guestToken), blob: true }),
 };
