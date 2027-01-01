@@ -106,7 +106,7 @@ describe('CartPage', () => {
   it('asks a guest to log in to check out', async () => {
     renderCart();
     expect(await screen.findByRole('link', { name: /log in to check out/i })).toHaveAttribute('href', '/checkout');
-    expect(screen.getByText(/shopping as a guest/i)).toBeInTheDocument();
+    expect(screen.getByText(/stays on this device/i)).toBeInTheDocument();
   });
 
   it('lets a logged-in customer go to checkout', async () => {
@@ -116,7 +116,7 @@ describe('CartPage', () => {
     vi.spyOn(cartApi, 'merge').mockResolvedValueOnce({ cart: buildCart(fakeCartItems) });
     renderCart();
     expect(await screen.findByRole('link', { name: /go to checkout/i })).toHaveAttribute('href', '/checkout');
-    expect(screen.queryByText(/shopping as a guest/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/stays on this device/i)).not.toBeInTheDocument();
   });
 });
 
