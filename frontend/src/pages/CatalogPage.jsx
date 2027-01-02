@@ -23,27 +23,12 @@ function shopPath({ section, category, query, sort }) {
 
 function PageTitle({ name, query }) {
   if (query) {
-    return (
-      <h1>
-        Search <em>results</em>
-      </h1>
-    );
+    return <h1>Search results</h1>;
   }
   if (!name) {
-    return (
-      <h1>
-        Our <em>shop</em>
-      </h1>
-    );
+    return <h1>Our shop</h1>;
   }
-  const words = name.split(' ');
-  const lastWord = words.pop();
-  return (
-    <h1>
-      {words.length > 0 && `${words.join(' ')} `}
-      <em>{lastWord}</em>
-    </h1>
-  );
+  return <h1>{name}</h1>;
 }
 
 function CategoryChip({ to, label, active }) {
@@ -141,14 +126,12 @@ export default function CatalogPage() {
       : products;
   const placeName = category?.name ?? sectionLabel(section);
   const clearSearchPath = shopPath({ section, category: pickedSlug, sort });
-  const eyebrow = query ? 'Search' : 'Shop';
 
   return (
-    <section className="section">
+    <section className="catalog-page">
       <div className="container">
         <div className="catalog-head">
           <div>
-            <p className="eyebrow">{eyebrow}</p>
             <PageTitle name={sectionLabel(section)} query={query} />
             {query && (
               <p className="muted catalog-description">

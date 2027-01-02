@@ -1,21 +1,79 @@
-/* Help, About, Terms and Privacy (SCRUM-164). Structure only: the new look comes in the design step. */
+/* Help, About, Terms and Privacy (SCRUM-164). .info-page is not also a .container: global.css
+   would reset one of the paddings. */
+.info-page {
+  padding: 56px 0 var(--section-gap);
+}
+
+.info-page h1 {
+  margin-bottom: 20px;
+  font-size: 40px;
+  line-height: 1.12;
+}
+
+.info-page h2 {
+  margin: 36px 0 12px;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+/* Lines that are easy to read, not as wide as the page. */
+.info-page p,
+.info-steps {
+  max-width: 640px;
+}
+
 .info-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 24px 0 32px;
+  margin: 0 0 32px;
 }
 
 .info-chat {
-  margin-top: 48px;
+  max-width: 640px;
+  margin-top: 40px;
   padding: 24px;
 }
 
 .info-steps {
-  margin: 0 0 24px;
+  margin: 0 0 28px;
   padding-left: 20px;
 }
 
 .info-steps li {
   margin-bottom: 12px;
+  padding-left: 4px;
+}
+
+.info-steps strong {
+  font-weight: 600;
+}
+
+.info-about {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: start;
+}
+
+.info-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+}
+
+@media (max-width: 768px) {
+  .info-page {
+    padding-top: 32px;
+  }
+
+  .info-page h1 {
+    font-size: 30px;
+  }
+
+  .info-about {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
 }

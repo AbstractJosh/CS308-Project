@@ -69,14 +69,11 @@ export default function SearchPage() {
   const clearSearchPath = `/shop${sort ? `?sort=${sort}` : ''}`;
 
   return (
-    <section className="section">
+    <section className="catalog-page">
       <div className="container">
         <div className="catalog-head">
           <div>
-            <p className="eyebrow">Search</p>
-            <h1>
-              Search <em>results</em>
-            </h1>
+            <h1>Search results</h1>
             {query && (
               <p className="muted catalog-description">
                 Results for “{query}”.{' '}

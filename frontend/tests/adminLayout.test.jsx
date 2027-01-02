@@ -97,7 +97,7 @@ describe('admin area', () => {
 
   it('gives "Page not found" for an admin address that does not exist', async () => {
     renderAt('/admin/nothing-here', 'PRODUCT_MANAGER');
-    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'This page got lost in the grinder.' })).toBeInTheDocument();
   });
 });
 

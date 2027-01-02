@@ -49,7 +49,7 @@ describe('404 page', () => {
   it('shows the code and sends a guest back to the shop', () => {
     renderAt('/no-such-page');
     expect(screen.getByText('404')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'This page got lost in the grinder.' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to the shop' })).toHaveAttribute('href', '/shop');
     expect(screen.queryByRole('link', { name: 'Go to your start page' })).not.toBeInTheDocument();
   });

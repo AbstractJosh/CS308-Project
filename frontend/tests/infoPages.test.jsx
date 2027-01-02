@@ -59,7 +59,7 @@ describe('help pages', () => {
 
   it('gives "Page not found" for a topic that does not exist', () => {
     renderAt('/help/nothing');
-    expect(screen.getByText('Page not found')).toBeInTheDocument();
+    expect(screen.getByText('This page got lost in the grinder.')).toBeInTheDocument();
   });
 
   it('opens the support chat from the box at the end', async () => {
