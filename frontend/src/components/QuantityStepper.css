@@ -1,11 +1,11 @@
-/* QuantityStepper: a pill with "-", the number and "+" (handbook 9.6, buttons and chips are pills). */
+/* QuantityStepper: "-", the number and "+" in one box, with the same corners as the buttons. */
 .qty-stepper {
   display: inline-flex;
   align-items: center;
   height: 48px;
   padding: 0 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--steel-light);
+  border-radius: var(--radius-button);
   background: var(--surface);
 }
 
@@ -16,7 +16,7 @@
   width: 40px;
   height: 40px;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: 10px;
   background: transparent;
   color: var(--champagne);
   transition: background-color 0.15s, color 0.15s;

@@ -63,19 +63,9 @@ export default function RegisterPage() {
   return (
     <section className="auth-page">
       <div className="container auth-layout">
-        <div className="auth-intro">
-          <p className="eyebrow">New here</p>
-          <h1>
-            Create your <em>account.</em>
-          </h1>
-          <p className="auth-lead">
-            One account for ordering, invoices and your order history. Your tax ID and home
-            address go on your invoices and deliveries.
-          </p>
-        </div>
-
         <div className="card auth-card">
-          <h2 className="auth-title">Create account</h2>
+          <h1 className="auth-title">Create your account</h1>
+          <p className="auth-lead">Your tax ID and home address go on your invoices and deliveries.</p>
 
           <form onSubmit={handleSubmit} noValidate>
             <FormField
@@ -143,6 +133,10 @@ export default function RegisterPage() {
               Log in
             </Link>
           </p>
+        </div>
+
+        <div className="auth-photo" aria-hidden="true">
+          <img src="/videos/home/milk-pour.jpg" alt="" />
         </div>
       </div>
     </section>

@@ -73,11 +73,10 @@ export default function RefundsPage() {
 
   return (
     <section className="refunds-page">
-      <div className="container section">
+      <div className="container">
         <header className="refunds-head">
-          <p className="eyebrow">Returns</p>
           <h1>Refunds</h1>
-          <p className="muted">
+          <p className="refunds-lead">
             You can return a delivered product within {REFUND_DAYS} days of the purchase. A sales manager checks every
             request; when it is approved, the amount you paid goes back to your card.
           </p>
@@ -137,8 +136,8 @@ function RefundRow({ refund }) {
           {refund.productName} <span className="muted">× {refund.quantity}</span>
         </p>
         <p className="muted refunds-meta">
-          Order #{refund.orderId} · asked {formatOrderDate(refund.createdAt)}
-          {refund.decidedAt && ` · decided ${formatOrderDate(refund.decidedAt)}`}
+          Order #{refund.orderId}, asked {formatOrderDate(refund.createdAt)}
+          {refund.decidedAt && `, decided ${formatOrderDate(refund.decidedAt)}`}
         </p>
       </div>
       <div className="refunds-row-side">
@@ -175,7 +174,7 @@ function ReturnableRow({ order, item, onRequested }) {
           {item.name} <span className="muted">× {item.quantity}</span>
         </p>
         <p className="muted refunds-meta">
-          Order #{order.id} · bought {formatOrderDate(order.createdAt)} · {formatPrice(item.unitPrice)} each
+          Order #{order.id}, bought {formatOrderDate(order.createdAt)}, {formatPrice(item.unitPrice)} each
         </p>
         {error && (
           <p className="field-error refunds-error" role="alert">

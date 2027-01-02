@@ -3,7 +3,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import HomePage from '../src/pages/HomePage.jsx';
-import { categoriesApi, productsApi } from '../src/api/endpoints.js';
+import { categoriesApi } from '../src/api/endpoints.js';
+import { SECTIONS, categoriesIn, sectionPath } from '../src/utils/sections.js';
 
 vi.mock('../src/api/endpoints.js', () => import('./fixtures/fakeCatalog.js'));
 
@@ -20,69 +21,54 @@ describe('HomePage', () => {
 
   it('shows the hero with its two actions', () => {
     renderHome();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Better coffee,starts at home.');
-    expect(screen.getByRole('link', { name: 'Shop machines' })).toHaveAttribute('href', '/shop');
-    expect(screen.getByRole('link', { name: 'Explore coffee' })).toHaveAttribute('href', '/shop/coffee');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("Make the coffee you'd queue for.");
+    expect(screen.getByRole('link', { name: 'Shop machines' })).toHaveAttribute('href', sectionPath('machines'));
+    expect(screen.getByRole('link', { name: 'Shop coffee' })).toHaveAttribute('href', sectionPath('coffee'));
   });
 
-  it('shows the real product and category counts', async () => {
+  it('links the five sections with their real product counts', async () => {
     renderHome();
-    await screen.findByText('10 CATEGORIES');
-    expect(screen.getByText('51')).toBeInTheDocument();
-    expect(screen.getByText('10')).toBeInTheDocument();
-    expect(screen.getByText('2-year')).toBeInTheDocument();
-  });
-
-  it('features the most popular espresso machine that is in stock', async () => {
-    renderHome();
-    await screen.findByText('10 CATEGORIES');
-    expect(screen.getByRole('link', { name: /Sage The Barista Express Impress.*₺99,999\.00/ })).toHaveAttribute(
-      'href',
-      '/products/3'
-    );
-    const [photo] = screen.getAllByRole('img', { name: 'Sage The Barista Express Impress' });
-    expect(photo).toHaveAttribute('src', '/images/products/CRM-EM-1003/01.jpg');
-  });
-
-  it('skips a sold-out machine when choosing the featured one', async () => {
-    const { products } = await productsApi.list();
-    const withoutStock = products.map((product) =>
-      product.serialNumber === 'CRM-EM-1003' ? { ...product, quantityInStock: 0, inStock: false } : product
-    );
-    vi.spyOn(productsApi, 'list').mockResolvedValueOnce({ products: withoutStock });
-    renderHome();
-    await screen.findByText('10 CATEGORIES');
-    expect(screen.getByRole('link', { name: /Sage The Bambino Plus.*₺49,999\.00/ })).toHaveAttribute(
-      'href',
-      '/products/5'
-    );
-  });
-
-  it('writes the singular label for a category with one product', async () => {
-    renderHome();
-    const card = await screen.findByRole('link', { name: /Turkish Coffee Machines/ });
-    expect(card).toHaveTextContent('1 PRODUCT');
-    expect(card).not.toHaveTextContent('1 PRODUCTS');
-  });
-
-  it('lists all categories with links', async () => {
-    renderHome();
-    const heading = await screen.findByRole('heading', { level: 2, name: 'Shop by category' });
+    const heading = screen.getByRole('heading', { level: 2, name: 'Shop by section' });
     const section = within(heading.closest('section'));
-    expect(section.getAllByRole('link')).toHaveLength(10);
-    expect(section.getByRole('link', { name: /Grinders/ })).toHaveAttribute('href', '/shop/grinders');
+    await section.findByText('26 products');
+    const cards = section.getAllByRole('link').map((card) => [card.textContent, card.getAttribute('href')]);
+    const { categories } = await categoriesApi.list();
+    const count = (key) => categoriesIn(key, categories).reduce((sum, category) => sum + category.productCount, 0);
+    expect(cards).toEqual(
+      SECTIONS.map(({ key, label }) => [`${label}${count(key)} products`, sectionPath(key)])
+    );
+    expect(SECTIONS.reduce((sum, { key }) => sum + count(key), 0)).toBe(51);
   });
 
-  it('shows the three most popular products', async () => {
+  it('writes the singular for a section with one product', async () => {
+    const { categories } = await categoriesApi.list();
+    const oneGrinder = categories.map((category) =>
+      category.slug === 'grinders' ? { ...category, productCount: 1 } : category
+    );
+    vi.spyOn(categoriesApi, 'list').mockResolvedValueOnce({ categories: oneGrinder });
     renderHome();
-    const heading = await screen.findByRole('heading', { level: 2, name: 'Our best sellers' });
+    expect(await screen.findByText('1 product')).toBeInTheDocument();
+  });
+
+  it('shows the four most popular products', async () => {
+    renderHome();
+    const heading = await screen.findByRole('heading', { level: 2, name: 'What people are buying' });
     const section = within(heading.closest('section'));
     const names = section.getAllByRole('article').map((card) => within(card).getByRole('heading').textContent);
     expect(names).toEqual([
       'Hola Sol Turkish Coffee 250 g',
       'Sage The Barista Express Impress',
       'Hola Sol Espresso Italiano Beans 250 g',
+      'Bialetti Moka Express 1 Cup',
     ]);
+  });
+
+  it('tells the story in between, with links to About us and the coffee section', () => {
+    renderHome();
+    const link = (heading, name) =>
+      within(screen.getByRole('region', { name: heading })).getByRole('link', { name }).getAttribute('href');
+    expect(link('Café quality, at your counter.', 'About us')).toBe('/about');
+    expect(link('How do you take it?', 'Find your coffee')).toBe(sectionPath('coffee'));
   });
 
   it('shows the error and tries again', async () => {
@@ -90,7 +76,8 @@ describe('HomePage', () => {
     vi.spyOn(categoriesApi, 'list').mockRejectedValueOnce(new Error('Cannot reach the server.'));
     renderHome();
     expect(await screen.findByText('Cannot reach the server.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Grinders' })).toBeInTheDocument(); // the sections still work
     await user.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('10 CATEGORIES')).toBeInTheDocument();
+    expect(await screen.findByText('26 products')).toBeInTheDocument();
   });
 });

@@ -41,7 +41,7 @@ describe('Admin StockPage', () => {
     expect(within(oracle).getByText('Sold out')).toBeInTheDocument();
     expect(screen.queryByText(/Only \d+ left/)).not.toBeInTheDocument();
     expect(screen.getAllByRole('row')).toHaveLength(9);
-    expect(screen.getByText('8 PRODUCTS')).toBeInTheDocument();
+    expect(screen.getByText('8 products')).toBeInTheDocument();
   });
 
   it('keeps Save disabled until the quantity is changed', async () => {

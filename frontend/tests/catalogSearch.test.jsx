@@ -23,7 +23,7 @@ describe('CatalogPage search', () => {
   it('sends the search term from the address to the API', async () => {
     const browse = vi.spyOn(productsApi, 'browse');
     renderAt('/shop?q=%20oracle%20');
-    await screen.findByText('2 PRODUCTS');
+    await screen.findByText('2 products');
     expect(browse).toHaveBeenCalledWith({ category: undefined, q: 'oracle', sort: '' });
   });
 
@@ -36,16 +36,16 @@ describe('CatalogPage search', () => {
 
   it('keeps sold out products in the results with the Sold out label', async () => {
     renderAt('/shop?q=oracle');
-    await screen.findByText('2 PRODUCTS');
+    await screen.findByText('2 products');
     const soldOut = screen
       .getAllByRole('article')
       .find((card) => within(card).queryByText('Sage The Oracle Dual Boiler'));
-    expect(within(soldOut).getByText('SOLD OUT')).toBeInTheDocument();
+    expect(within(soldOut).getByRole('button')).toHaveTextContent('Sold out');
   });
 
   it('keeps the search when a category chip is used', async () => {
     renderAt('/shop?q=beans');
-    await screen.findByText(/PRODUCTS?$/);
+    await screen.findByText(/products?$/);
     const chips = within(screen.getByRole('navigation', { name: 'Categories' }));
     expect(chips.getByRole('link', { name: 'Coffee' })).toHaveAttribute('href', '/shop/coffee?category=coffee&q=beans');
     expect(chips.getByRole('link', { name: 'All' })).toHaveAttribute('href', '/shop?q=beans');
@@ -53,7 +53,7 @@ describe('CatalogPage search', () => {
 
   it('searches inside the chosen category', async () => {
     renderAt('/shop/coffee?q=espresso');
-    expect(await screen.findByText('3 PRODUCTS')).toBeInTheDocument();
+    expect(await screen.findByText('3 products')).toBeInTheDocument();
     expect(screen.getByText(/Results for “espresso” in Coffee/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Clear search' })).toHaveAttribute('href', '/shop/coffee');
   });

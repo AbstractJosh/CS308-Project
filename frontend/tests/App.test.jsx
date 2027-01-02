@@ -19,14 +19,14 @@ describe('App routes', () => {
     for (const path of ['/', '/shop', '/shop/coffee', '/products/1', '/login', '/register']) {
       const { unmount } = renderAt(path);
       // Each page owner replaces their placeholder, so only check that the route has a page.
-      expect(screen.queryByText('Page not found')).not.toBeInTheDocument();
+      expect(screen.queryByText('This page got lost in the grinder.')).not.toBeInTheDocument();
       unmount();
     }
   });
 
   it('shows the not found page for an unknown path', () => {
     renderAt('/nope');
-    expect(screen.getByText('Page not found')).toBeInTheDocument();
+    expect(screen.getByText('This page got lost in the grinder.')).toBeInTheDocument();
   });
 });
 

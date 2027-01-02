@@ -83,7 +83,26 @@ describe('ProductPage', () => {
     expect(spec('Stock')).toHaveTextContent('9 units');
     expect(screen.getByText('9 in stock')).toBeInTheDocument();
     expect(screen.getByText('Espresso Machines')).toBeInTheDocument();
-    expect(screen.getByText('BEST SELLER')).toBeInTheDocument();
+  });
+
+  it('shows the old price and the discount when the product is on sale', async () => {
+    vi.spyOn(productsApi, 'get').mockResolvedValueOnce({
+      product: { ...product, price: 79999.2, listPrice: 99999, discountPercent: 20 },
+    });
+    renderProduct();
+    expect(await screen.findByText('₺79,999.20')).toBeInTheDocument();
+    expect(screen.getByText('₺99,999.00').closest('s')).toBeInTheDocument();
+    expect(screen.getByText('20% off')).toBeInTheDocument();
+  });
+
+  it('links to the category and shows the rating next to a link to the reviews', async () => {
+    vi.spyOn(productsApi, 'get').mockResolvedValueOnce({ product: { ...product, averageRating: 4.5, ratingCount: 2 } });
+    renderProduct();
+    expect(await screen.findByRole('link', { name: 'Espresso Machines' })).toHaveAttribute(
+      'href',
+      '/shop/machines?category=espresso-machines'
+    );
+    expect(screen.getByRole('link', { name: /4\.5 from 2 ratings/ })).toHaveAttribute('href', '#reviews');
   });
 
   it('shows one thumbnail per photo and switches the big photo', async () => {
@@ -117,16 +136,15 @@ describe('ProductPage', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(`Added 2 × ${product.name} to your cart`);
   });
 
-  it('disables Add to cart when the stock is 0 and says it can still be found in search', async () => {
+  it('has a disabled Sold out button when the stock is 0 and says it can still be found in search', async () => {
     vi.spyOn(productsApi, 'get').mockResolvedValueOnce({ product: soldOutProduct });
     const user = userEvent.setup();
     renderProduct();
-    expect(await screen.findByText('Sold out')).toBeInTheDocument();
-    expect(screen.getByText('SOLD OUT')).toBeInTheDocument();
-    expect(addButton()).toBeDisabled();
+    const soldOutButton = await screen.findByRole('button', { name: 'Sold out' });
+    expect(soldOutButton).toBeDisabled();
     expect(screen.getByText(/still find it in search/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Increase quantity' })).toBeDisabled();
-    await user.click(addButton());
+    await user.click(soldOutButton);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
@@ -252,7 +270,7 @@ describe('ProductPage buying messages (SCRUM-161)', () => {
   it('shows the sold out note and a disabled button for a guest', async () => {
     renderAs({ shown: soldOutProduct });
     expect(await screen.findByText(/This product is sold out/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /add to cart/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Sold out' })).toBeDisabled();
   });
 
   it.each(['PRODUCT_MANAGER', 'SALES_MANAGER'])('tells a %s that staff cannot buy and hides the buttons', async (role) => {

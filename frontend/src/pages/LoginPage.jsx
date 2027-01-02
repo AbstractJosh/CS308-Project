@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { FileText, Package, ShoppingBag } from 'lucide-react';
 import FormField from '../components/FormField.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -72,34 +71,14 @@ export default function LoginPage() {
   return (
     <section className="auth-page">
       <div className="container auth-layout">
-        <div className="auth-intro">
-          <p className="eyebrow">Your account</p>
-          <h1>
-            Welcome <em>back.</em>
-          </h1>
-          <p className="auth-lead">
-            Log in to pay for your order, follow it from processing to delivered and see your
-            invoices.
-          </p>
-          <ul className="auth-perks">
-            <li>
-              <ShoppingBag size={20} strokeWidth={1.5} /> Your cart is kept when you log in
-            </li>
-            <li>
-              <Package size={20} strokeWidth={1.5} /> Order status from processing to delivered
-            </li>
-            <li>
-              <FileText size={20} strokeWidth={1.5} /> Invoices on screen and by email
-            </li>
-          </ul>
-        </div>
-
         <div className="card auth-card">
-          <h2 className="auth-title">Log in</h2>
-          {notice && (
-            <p className="auth-notice" role="status">
+          <h1 className="auth-title">Log in</h1>
+          {notice ? (
+            <p className="auth-lead" role="status">
               {notice}
             </p>
+          ) : (
+            <p className="auth-lead">See your orders, invoices and wishlist. Your cart comes with you.</p>
           )}
 
           <form onSubmit={handleSubmit} noValidate>
@@ -139,6 +118,10 @@ export default function LoginPage() {
               Create an account
             </Link>
           </p>
+        </div>
+
+        <div className="auth-photo" aria-hidden="true">
+          <img src="/videos/home/milk-pour.jpg" alt="" />
         </div>
       </div>
     </section>

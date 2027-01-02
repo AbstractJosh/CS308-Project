@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Download } from 'lucide-react';
 import OrderStatusPill from '../components/OrderStatusPill.jsx';
 import { formatPrice } from '../utils/format.js';
 import { formatOrderDate } from '../utils/orderDates.js';
+import { downloadInvoicePdf } from '../utils/invoicePdf.js';
 import { ordersApi } from '../api/endpoints.js';
 import { useToast } from '../context/ToastContext.jsx';
 import './OrderDetailPage.css';
@@ -37,6 +38,30 @@ function OrderSteps({ order }) {
         );
       })}
     </ol>
+  );
+}
+
+// The same PDF as on the order confirmation (req 4), for later.
+function InvoiceButton({ invoice }) {
+  const { notify } = useToast();
+  const [downloading, setDownloading] = useState(false);
+
+  async function handleClick() {
+    setDownloading(true);
+    try {
+      await downloadInvoicePdf(invoice);
+    } catch (err) {
+      notify(err.message, 'error');
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  return (
+    <button type="button" className="btn btn-secondary order-invoice" onClick={handleClick} disabled={downloading}>
+      <Download size={16} strokeWidth={1.5} aria-hidden="true" />
+      {downloading ? 'Downloading…' : 'Download invoice'}
+    </button>
   );
 }
 
@@ -112,7 +137,7 @@ export default function OrderDetailPage() {
 
   if (status !== 'ready') {
     return (
-      <section className="section">
+      <section className="order-page">
         <div className="container">
           <BackLink />
           {status === 'loading' && <PageMessage title="Loading order" text="This only takes a moment." />}
@@ -138,15 +163,13 @@ export default function OrderDetailPage() {
   const units = order.items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <section className="section">
+    <section className="order-page">
       <div className="container">
         <BackLink />
         <div className="order-detail-head">
           <div>
-            <p className="eyebrow">Placed on {formatOrderDate(order.createdAt)}</p>
-            <h1>
-              Order <em>#{order.id}</em>
-            </h1>
+            <h1>Order #{order.id}</h1>
+            <p className="order-placed">Placed on {formatOrderDate(order.createdAt)}</p>
           </div>
           <OrderStatusPill status={order.status} />
         </div>
@@ -187,7 +210,7 @@ export default function OrderDetailPage() {
             <h2 className="order-section-title">Items</h2>
             <ul className="order-item-list">
               {order.items.map((item) => (
-                <li key={item.id} className="order-item">
+                <li key={item.id} className="card order-item">
                   <div className="order-item-info">
                     <Link to={`/products/${item.productId}`} className="order-item-name">
                       {item.name}
@@ -208,7 +231,7 @@ export default function OrderDetailPage() {
             </ul>
           </div>
 
-          <aside className="order-summary">
+          <aside className="card order-summary">
             <h2 className="order-section-title">Summary</h2>
             <dl className="order-summary-list">
               <div>
@@ -234,6 +257,7 @@ export default function OrderDetailPage() {
                 </div>
               )}
             </dl>
+            {order.invoice && <InvoiceButton invoice={order.invoice} />}
           </aside>
         </div>
       </div>

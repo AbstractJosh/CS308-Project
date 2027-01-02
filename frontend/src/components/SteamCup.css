@@ -1,0 +1,22 @@
+.steam-cup {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.steam-cup-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* no WebGL: a quiet still life with the same colours */
+.steam-cup-fallback {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse 30% 6% at 50% 81%, #f6f4f1 0 96%, transparent 100%),
+    radial-gradient(ellipse 21% 18% at 50% 79%, #ece8e2 0 49%, transparent 50%),
+    linear-gradient(115deg, transparent 30%, rgba(255, 220, 168, 0.35) 30% 55%, transparent 55%),
+    #f3efe9;
+}

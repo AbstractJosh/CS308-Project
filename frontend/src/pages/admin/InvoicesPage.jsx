@@ -10,7 +10,7 @@ const ALL_DATES = { from: '', to: '' };
 const RANGE_ERROR = 'The start date must not be after the end date';
 
 function countText(count) {
-  return `${count} ${count === 1 ? 'INVOICE' : 'INVOICES'}`;
+  return `${count} ${count === 1 ? 'invoice' : 'invoices'}`;
 }
 
 function rangeText({ from, to }) {
@@ -125,10 +125,7 @@ export default function InvoicesPage() {
     <div className="admin-invoices-page">
       <div className="admin-invoices-header">
         <div>
-          <p className="eyebrow">Sales</p>
-          <h2>
-            All <em>invoices</em>
-          </h2>
+          <h1>All invoices</h1>
           <p className="muted admin-invoices-range">{rangeText(range)}</p>
         </div>
         {ready && <span className="admin-invoices-count">{countText(count)}</span>}

@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import OrderDetailPage from '../src/pages/OrderDetailPage.jsx';
 import { fakeOrdersApi } from '../src/pages/OrderHistoryPage.fakeData.js';
 import { ordersApi } from '../src/api/endpoints.js';
+import * as invoicePdf from '../src/utils/invoicePdf.js';
 import { ToastProvider } from '../src/context/ToastContext.jsx';
 
 function renderAt(path) {
@@ -56,6 +57,22 @@ describe('OrderDetailPage', () => {
     await screen.findByRole('heading', { level: 1, name: 'Order #17' });
     expect(screen.getByText('In transit', { selector: '.status-pill' })).toHaveClass('status-in-transit');
     expect(screen.queryByText('Delivered on')).not.toBeInTheDocument();
+  });
+
+  it('downloads the invoice of the order, and shows the reason when that fails', async () => {
+    const user = userEvent.setup();
+    const { order } = await fakeOrdersApi.get(14);
+    const invoice = { id: 9, invoiceNumber: 'INV-000014' };
+    ordersApi.get.mockResolvedValueOnce({ order: { ...order, invoice } });
+    const download = vi.spyOn(invoicePdf, 'downloadInvoicePdf').mockResolvedValueOnce();
+    renderAt('/orders/14');
+
+    await user.click(await screen.findByRole('button', { name: 'Download invoice' }));
+    expect(download).toHaveBeenCalledWith(invoice);
+
+    download.mockRejectedValueOnce(new Error('Invoice not found'));
+    await user.click(await screen.findByRole('button', { name: 'Download invoice' }));
+    expect(await screen.findByText('Invoice not found')).toBeInTheDocument();
   });
 
   it('shows a message for an order that does not exist', async () => {

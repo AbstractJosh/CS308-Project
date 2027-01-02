@@ -48,12 +48,9 @@
   padding: 12px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 400;
-  letter-spacing: 0.3em;
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -61,15 +58,14 @@
   padding: 14px 12px;
   border-bottom: 1px solid var(--line);
   color: var(--text);
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .admin-categories-sub {
   display: block;
   margin-top: 4px;
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .admin-categories-actions {
@@ -81,13 +77,14 @@
 .admin-categories-table .admin-categories-select {
   width: auto;
   min-width: 170px;
-  padding: 8px 12px;
+  padding: 8px 40px 8px 12px;
 }
 
 /* two classes, because global.css loads after this file and its .btn would win otherwise */
 .btn.admin-categories-small {
-  padding: 0.35rem 0.75rem;
-  font-size: 0.8rem;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
   white-space: nowrap;
 }
 

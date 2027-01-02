@@ -4,67 +4,48 @@
 /* .auth-page is not also a .container: global.css loads after this file, and its
    .container { padding: 0 24px } would reset this padding-top to 0. */
 .auth-page {
-  padding-top: 72px;
+  padding-top: 56px;
   padding-bottom: var(--section-gap);
 }
 
-/* Intro text on the left, form card on the right; they stack below 768 px (9.5). */
+/* The form on the left, a photo of the same height on the right; phones show only the form. */
 .auth-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
-  gap: 64px;
-  align-items: start;
-}
-
-.auth-intro {
-  padding-top: 24px;
-}
-
-.auth-lead {
-  max-width: 440px;
-  color: var(--champagne);
-  margin-top: 24px;
-}
-
-.auth-perks {
-  list-style: none;
-  margin: 32px 0 0;
-  padding: 24px 0 0;
-  border-top: 1px solid var(--line);
-  display: grid;
-  gap: 14px;
-}
-
-.auth-perks li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 14px;
-  color: var(--text);
-}
-
-.auth-perks svg {
-  flex: 0 0 auto;
-  color: var(--champagne);
+  grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+  gap: 24px;
+  min-height: 520px;
 }
 
 .auth-card {
-  padding: 40px;
+  padding: 36px;
 }
 
 .auth-title {
-  font-size: 32px;
-  margin-bottom: 24px;
+  margin-bottom: 8px;
+  font-size: 34px;
+  line-height: 1.12;
 }
 
-.auth-notice {
-  margin: -8px 0 20px;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-input);
-  background: var(--surface-2);
-  font-size: 14px;
-  color: var(--champagne);
+/* One sentence under the title; after a redirect it says why the user is here. */
+.auth-lead {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.auth-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+
+/* Absolute, so the photo takes the form's height and never makes the page taller. */
+.auth-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* textarea uses the shared .input class; keep it from being dragged wider than the card. */
@@ -83,25 +64,28 @@
 }
 
 .auth-switch {
-  margin: 24px 0 0;
-  text-align: center;
+  margin: 20px 0 0;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 860px) {
   .auth-page {
-    padding-top: 40px;
+    padding-top: 32px;
   }
 
   .auth-layout {
-    grid-template-columns: 1fr;
-    gap: 32px;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
   }
 
-  .auth-intro {
-    padding-top: 0;
+  .auth-photo {
+    display: none;
   }
 
   .auth-card {
-    padding: 28px 20px;
+    padding: 24px 20px;
+  }
+
+  .auth-title {
+    font-size: 30px;
   }
 }

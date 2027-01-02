@@ -1,9 +1,19 @@
+.support-page {
+  padding: 56px 0 var(--section-gap);
+}
+
+.support-page h1 {
+  margin: 0 0 8px;
+  font-size: 40px;
+  line-height: 1.12;
+}
+
 .support-page-layout {
   display: grid;
   grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
   align-items: start;
   gap: 24px;
-  margin-top: 32px;
+  margin-top: 24px;
 }
 
 .support-page-lists {
@@ -14,7 +24,9 @@
 }
 
 .support-page-lists h2 {
-  font-size: 24px;
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 500;
 }
 
 .support-page-lists ul {
@@ -49,9 +61,13 @@
   cursor: pointer;
 }
 
-.support-page-open:hover,
-.support-page-open[aria-current='true'] {
-  border-color: var(--accent);
+.support-page-open:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* The open chat: a dark line around its card. */
+.support-page .support-page-open[aria-current='true'] {
+  box-shadow: 0 0 0 1.5px var(--accent);
 }
 
 .support-page-open:focus-visible {
@@ -84,7 +100,8 @@
 
 .support-page-chat-head h2 {
   margin: 0;
-  font-size: 30px;
+  font-size: 20px;
+  font-weight: 500;
 }
 
 .support-page-messages {
@@ -148,5 +165,15 @@
 @media (max-width: 900px) {
   .support-page-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .support-page {
+    padding-top: 32px;
+  }
+
+  .support-page h1 {
+    font-size: 30px;
   }
 }

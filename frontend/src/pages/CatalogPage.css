@@ -1,3 +1,13 @@
+.catalog-page {
+  padding: 56px 0 var(--section-gap);
+}
+
+.catalog-page h1 {
+  margin-bottom: 8px;
+  font-size: 40px;
+  line-height: 1.12;
+}
+
 .catalog-head {
   display: flex;
   align-items: flex-end;
@@ -14,9 +24,7 @@
 
 .catalog-count {
   margin: 0 0 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.3em;
+  font-size: 14px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -42,7 +50,6 @@
   min-width: 200px;
   min-height: 44px;
   cursor: pointer;
-  color-scheme: dark;
 }
 
 .catalog-chips {
@@ -105,5 +112,15 @@
 
   .catalog-chips .chip {
     flex-shrink: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .catalog-page {
+    padding-top: 32px;
+  }
+
+  .catalog-page h1 {
+    font-size: 30px;
   }
 }

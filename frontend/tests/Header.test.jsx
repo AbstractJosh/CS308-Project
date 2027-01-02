@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import Header from '../src/components/Header.jsx';
 import Footer from '../src/components/Footer.jsx';
+import { OPEN_CHAT_EVENT } from '../src/components/SupportChat.jsx';
 import { useAuth } from '../src/context/AuthContext.jsx';
 import { wishlistApi } from '../src/api/endpoints.js';
 import { announceWishlist } from '../src/utils/wishlistEvents.js';
@@ -203,7 +204,23 @@ describe('Footer', () => {
       ['Create an account', '/register'],
       ['Cart', '/cart'],
     ]);
-    expect(columnLinks('Help').map(([, href]) => href)).toEqual(['/help', '/help/returns', '/help/payment', '/about']);
+    expect(columnLinks('Help').map(([, href]) => href)).toEqual(['/help', '/help/returns', '/help/payment']);
+    expect(columnLinks('Crema & Co.')).toEqual([
+      ['About us', '/about'],
+      ['hello@crema.example', 'mailto:hello@crema.example'],
+    ]);
+    const base = within(screen.getByRole('contentinfo'));
+    expect(base.getByRole('link', { name: 'Terms of sale' })).toHaveAttribute('href', '/terms');
+    expect(base.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
+  });
+
+  it('opens the support chat from the Help column', () => {
+    renderLayout();
+    const opened = vi.fn();
+    window.addEventListener(OPEN_CHAT_EVENT, opened);
+    fireEvent.click(within(screen.getByRole('contentinfo')).getByRole('button', { name: 'Chat with support' }));
+    window.removeEventListener(OPEN_CHAT_EVENT, opened);
+    expect(opened).toHaveBeenCalledTimes(1);
   });
 
   it("shows a customer their orders, wishlist and profile", async () => {

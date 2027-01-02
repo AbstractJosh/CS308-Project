@@ -99,7 +99,7 @@ describe('ScrollToTop', () => {
         </ToastProvider>
       </MemoryRouter>
     );
-    await screen.findByText('51 PRODUCTS');
+    await screen.findByText('51 products');
     expect(window.scrollTo).not.toHaveBeenCalled();
     const firstCard = screen.getAllByRole('article')[0];
     const heading = within(firstCard).getByRole('heading', { level: 3 });

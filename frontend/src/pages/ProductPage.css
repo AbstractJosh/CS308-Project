@@ -28,87 +28,114 @@
 }
 
 .product-thumbs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
 }
 
 .product-thumb {
-  width: 72px;
-  height: 72px;
+  aspect-ratio: 1;
   padding: 6px;
-  border: 2px solid transparent;
+  border: 1.5px solid transparent;
   border-radius: var(--radius-input);
-  opacity: 0.7;
-  transition: border-color 0.15s, opacity 0.15s;
+  cursor: pointer;
+  transition: border-color var(--speed-fast);
 }
 
 .product-thumb:hover {
-  opacity: 1;
+  border-color: var(--steel-light);
 }
 
-.product-thumb-active {
+.product-thumb-active,
+.product-thumb-active:hover {
   border-color: var(--accent);
-  opacity: 1;
 }
 
 /* ---------- Info ---------- */
-.product-title {
-  font-size: 44px;
-  line-height: 1.1;
-  margin-bottom: 10px;
+.product-category {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
 }
 
-/* Model code: DM Mono, small, uppercase, --muted (9.4). */
-.product-model {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
-  color: var(--muted);
+.product-category:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.product-title {
+  margin-bottom: 12px;
+  font-size: 40px;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.product-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 24px;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.product-rating:hover {
+  color: var(--text);
 }
 
 .product-price-row {
   display: flex;
   align-items: center;
-  gap: 16px;
   flex-wrap: wrap;
+  gap: 4px 12px;
 }
 
 .product-price {
-  font-size: 28px;
-  font-weight: 700;
   margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.product-was {
+  color: var(--muted);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.product-discount {
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* "Before:" is only for screen readers. */
+.product-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .product-stock {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  margin: 8px 0 24px;
-}
-
-.product-stock::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.product-stock-ok {
-  color: var(--success);
+  margin: 6px 0 24px;
+  color: var(--muted);
+  font-size: 15px;
 }
 
 .product-stock-low {
-  color: var(--accent);
-}
-
-.product-stock-out {
-  color: var(--error);
+  color: var(--text);
+  font-weight: 500;
 }
 
 .product-description {
@@ -151,17 +178,13 @@
   display: grid;
   grid-template-columns: 160px minmax(0, 1fr);
   gap: 16px;
-  padding: 14px 0;
+  padding: 12px 0;
+  font-size: 15px;
   border-bottom: 1px solid var(--line);
 }
 
 .product-spec dt {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
   color: var(--muted);
-  padding-top: 3px;
 }
 
 .product-spec dd {
@@ -177,8 +200,8 @@
   }
 
   .product-layout {
-    grid-template-columns: 1fr;
-    gap: 32px;
+    grid-template-columns: minmax(0, 1fr); /* minmax: the row of small photos must not widen the page */
+    gap: 28px;
   }
 
   .product-gallery {
@@ -191,19 +214,28 @@
 
   /* Thumbnails scroll sideways instead of wrapping. */
   .product-thumbs {
-    flex-wrap: nowrap;
+    display: flex;
     overflow-x: auto;
     padding-bottom: 4px;
   }
 
   .product-thumb {
     flex: 0 0 auto;
-    width: 60px;
-    height: 60px;
+    width: 64px;
+  }
+
+  /* The number, the button and the heart fit on one line. */
+  .product-buy {
+    gap: 10px;
+  }
+
+  .product-buy .product-add {
+    min-width: 140px;
+    padding-inline: 12px;
   }
 
   .product-title {
-    font-size: 34px;
+    font-size: 30px;
   }
 
   .product-spec {

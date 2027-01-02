@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageSquare } from 'lucide-react';
 import FormField from './FormField.jsx';
 import { StarInput, StarRating } from './StarRating.jsx';
 import { ordersApi, reviewsApi } from '../api/endpoints.js';
@@ -87,9 +86,8 @@ export default function ProductReviews({ product }) {
   return (
     <section className="product-reviews" id="reviews" aria-labelledby="reviews-title">
       <div className="container">
-        <p className="eyebrow">Reviews</p>
         <h2 id="reviews-title" className="product-reviews-title">
-          What customers <em>say</em>
+          Reviews
         </h2>
 
         {failed && (
@@ -102,7 +100,7 @@ export default function ProductReviews({ product }) {
         {data && (
           <div className="product-reviews-layout">
             <aside className="card product-reviews-summary" aria-label="Rating summary">
-              <p className="product-reviews-average">{data.ratingCount ? data.averageRating.toFixed(1) : '–'}</p>
+              {data.ratingCount > 0 && <p className="product-reviews-average">{data.averageRating.toFixed(1)}</p>}
               <StarRating value={data.averageRating} size={20} />
               <p className="muted product-reviews-count">
                 {data.ratingCount === 0
@@ -123,12 +121,12 @@ export default function ProductReviews({ product }) {
             <div className="product-reviews-list-wrap">
               {data.reviews.length === 0 ? (
                 <p className="muted product-reviews-empty">
-                  <MessageSquare size={20} strokeWidth={1.5} /> No comments yet.
+                  No comments yet.
                 </p>
               ) : (
                 <ul className="product-reviews-list" aria-label="Comments">
                   {data.reviews.map((review) => (
-                    <li key={review.id} className="product-review">
+                    <li key={review.id} className="card product-review">
                       <div className="product-review-head">
                         <StarRating value={review.rating} size={16} />
                         <span className="product-review-name">{review.customerName}</span>

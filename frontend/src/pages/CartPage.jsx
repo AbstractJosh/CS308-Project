@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Trash2 } from 'lucide-react';
 import QuantityStepper from '../components/QuantityStepper.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -84,10 +83,7 @@ export function CartView({ cart, loggedIn, onQuantityChange, onRemove }) {
     <section className="cart-page">
       <div className="container">
         <header className="cart-header">
-          <p className="eyebrow">Your cart</p>
-          <h1 className="cart-title">
-            Ready to <em>brew?</em>
-          </h1>
+          <h1 className="cart-title">Your cart</h1>
         </header>
 
         <div className="cart-layout">
@@ -112,12 +108,12 @@ export function CartView({ cart, loggedIn, onQuantityChange, onRemove }) {
                 <dd>{cart.itemCount}</dd>
               </div>
               <div className="cart-summary-total">
-                <dt>Subtotal</dt>
+                <dt>Total</dt>
                 <dd>{formatPrice(cart.subtotal)}</dd>
               </div>
             </dl>
             <p className="muted cart-summary-note">
-              Delivery address and card payment come in the next step.
+              Delivery address and card come next.
             </p>
 
             {blockedReason ? (
@@ -133,13 +129,12 @@ export function CartView({ cart, loggedIn, onQuantityChange, onRemove }) {
               // /checkout needs login: guests are sent to login and come back (SCRUM-42).
               <Link to="/checkout" className="btn btn-primary cart-checkout">
                 {loggedIn ? 'Go to checkout' : 'Log in to check out'}
-                <ArrowRight size={18} strokeWidth={1.5} />
               </Link>
             )}
 
             {!loggedIn && (
               <p className="muted cart-summary-note">
-                You are shopping as a guest. Your cart is kept on this device until you log in.
+                Your cart stays on this device and moves to your account when you log in.
               </p>
             )}
           </aside>
@@ -161,8 +156,8 @@ function CartItemRow({ item, onQuantityChange, onRemove }) {
   const overStock = isOverStock(item);
 
   return (
-    <li className="cart-item">
-      <Link to={`/products/${product.id}`} className="photo-panel cart-item-photo" tabIndex={-1}>
+    <li className="card cart-item">
+      <Link to={`/products/${product.id}`} className="cart-item-photo" tabIndex={-1}>
         <img src={productImage(product)} alt="" />
       </Link>
 
@@ -185,7 +180,6 @@ function CartItemRow({ item, onQuantityChange, onRemove }) {
             onClick={onRemove}
             aria-label={`Remove ${product.name}`}
           >
-            <Trash2 size={16} strokeWidth={1.5} />
             Remove
           </button>
         </div>

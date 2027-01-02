@@ -1,9 +1,71 @@
 /* Admin frame (handbook 9.6 "Admin pages"). Owner: Neslihan (SCRUM-56). Uses only global.css variables.
-   SCRUM-135: the page links moved to the top bar, so the side menu is gone. */
+   SCRUM-135: the page links moved to the top bar, so the side menu is gone.
+   .admin-layout is not also a .container: global.css would reset one of the paddings. */
+.admin-layout {
+  padding: 56px 0 var(--section-gap);
+}
+
 .admin-content {
   min-width: 0;
 }
 
 .admin-coming-soon {
   padding-top: 0;
+}
+
+.admin-layout h1 {
+  margin-bottom: 0;
+  font-size: 40px;
+  line-height: 1.12;
+}
+
+/* ---------- Every admin table sits in a white card (the wrap of each page scrolls sideways) ---------- */
+.admin-layout [class$='-table-wrap'] {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.admin-layout table {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-layout table tr > :first-child {
+  padding-left: 24px;
+}
+
+.admin-layout table tr > :last-child {
+  padding-right: 24px;
+}
+
+.admin-layout tbody:last-child tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 768px) {
+  .admin-layout {
+    padding-top: 32px;
+  }
+
+  .admin-layout h1 {
+    font-size: 30px;
+  }
+
+  .admin-layout table tr > :first-child {
+    padding-left: 16px;
+  }
+
+  .admin-layout table tr > :last-child {
+    padding-right: 16px;
+  }
+}
+
+@media print {
+  .admin-layout {
+    padding: 0;
+  }
+
+  .admin-layout [class$='-table-wrap'] {
+    box-shadow: none;
+  }
 }

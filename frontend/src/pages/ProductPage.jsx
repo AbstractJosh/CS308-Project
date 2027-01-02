@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ShoppingBag } from 'lucide-react';
-import ProductBadge from '../components/ProductBadge.jsx';
 import QuantityStepper, { clampQuantity } from '../components/QuantityStepper.jsx';
 import ProductReviews from '../components/ProductReviews.jsx';
+import { StarRating } from '../components/StarRating.jsx';
 import { productsApi } from '../api/endpoints.js';
 import { useAddToCart } from '../hooks/useAddToCart.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatPrice, stockLabel } from '../utils/format.js';
 import { productImage } from '../utils/images.js';
+import { sectionOf } from '../utils/sections.js';
 import WishlistButton from '../components/WishlistButton.jsx';
 import './ProductPage.css';
 
@@ -92,6 +93,8 @@ function ProductDetails({ product }) {
   const [quantity, setQuantity] = useState(1);
 
   const soldOut = product.quantityInStock <= 0;
+  const discount = product.discountPercent ?? 0; // the sales manager's discount (SCRUM-119)
+  const ratingCount = product.ratingCount ?? 0;
   const stock = stockLabel(product.quantityInStock);
   // SCRUM-143: the cart never holds more than the stock, so the stepper only offers what is left
   // after the units already in the cart. When the cart holds them all, the button opens the cart.
@@ -140,13 +143,32 @@ function ProductDetails({ product }) {
 
         {/* ----- Right: product info ----- */}
         <div className="product-info">
-          <p className="eyebrow">{product.category.name}</p>
+          <Link
+            to={`/shop/${sectionOf(product.category)}?category=${product.category.slug}`}
+            className="product-category"
+          >
+            {product.category.name}
+          </Link>
           <h1 className="product-title">{product.name}</h1>
-          <p className="product-model">{product.model}</p>
+
+          <a href="#reviews" className="product-rating">
+            <StarRating value={product.averageRating} size={16} />
+            {ratingCount === 0
+              ? 'No ratings yet'
+              : `${product.averageRating.toFixed(1)} from ${ratingCount} rating${ratingCount === 1 ? '' : 's'}`}
+          </a>
 
           <div className="product-price-row">
             <p className="product-price">{formatPrice(product.price)}</p>
-            <ProductBadge product={product} />
+            {discount > 0 && (
+              <>
+                <s className="product-was">
+                  <span className="product-sr">Before: </span>
+                  {formatPrice(product.listPrice)}
+                </s>
+                <span className="product-discount">{discount}% off</span>
+              </>
+            )}
           </div>
 
           <p className={`product-stock product-stock-${stock.tone}`}>{stock.text}</p>
@@ -177,8 +199,8 @@ function ProductDetails({ product }) {
                   disabled={soldOut}
                   onClick={handleAddToCart}
                 >
-                  <ShoppingBag size={18} strokeWidth={1.5} />
-                  Add to cart
+                  {!soldOut && <ShoppingBag size={18} strokeWidth={1.5} />}
+                  {soldOut ? 'Sold out' : 'Add to cart'}
                 </button>
               )}
               <WishlistButton product={product} />

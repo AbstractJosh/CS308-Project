@@ -232,8 +232,7 @@ export default function CategoriesPage() {
     <div className="admin-categories-page">
       <div className="admin-categories-header">
         <div>
-          <p className="eyebrow">Catalog</p>
-          <h2>Categories</h2>
+          <h1>Categories</h1>
         </div>
       </div>
 

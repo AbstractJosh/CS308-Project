@@ -18,6 +18,9 @@ for (const name of ['localStorage', 'sessionStorage']) {
 
 window.scrollTo = () => {};
 
+// jsdom cannot draw on a canvas; null means "not supported", so the drawings stay empty in tests.
+HTMLCanvasElement.prototype.getContext = () => null;
+
 // Runs after every frontend test.
 afterEach(() => {
   cleanup();

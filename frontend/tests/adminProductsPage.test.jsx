@@ -48,7 +48,7 @@ describe('Admin ProductsPage', () => {
       expect(within(row).getByText(text)).toBeInTheDocument();
     }
     expect(screen.getAllByRole('row')).toHaveLength(9);
-    expect(screen.getByText('8 PRODUCTS')).toBeInTheDocument();
+    expect(screen.getByText('8 products')).toBeInTheDocument();
   });
 
   it('shows Sold out for the product with no stock', async () => {
@@ -82,7 +82,7 @@ describe('Admin ProductsPage', () => {
       expect(within(form).getByText(message, { selector: '.field-error' })).toBeInTheDocument();
     }
     expect(create).not.toHaveBeenCalled();
-    expect(screen.getByText('8 PRODUCTS')).toBeInTheDocument();
+    expect(screen.getByText('8 products')).toBeInTheDocument();
   });
 
   it('adds a valid product to the table', async () => {
@@ -98,7 +98,7 @@ describe('Admin ProductsPage', () => {
     expect(within(row).getByText('Filter Coffee Machines')).toBeInTheDocument();
     expect(within(row).getByText('₺649.00')).toBeInTheDocument();
     expect(screen.queryByRole('form', { name: 'Add product' })).not.toBeInTheDocument();
-    expect(screen.getByText('9 PRODUCTS')).toBeInTheDocument();
+    expect(screen.getByText('9 products')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Product added');
   });
 
@@ -152,7 +152,7 @@ describe('Admin ProductsPage', () => {
     const alert = await within(form).findByRole('alert');
     expect(alert).toHaveTextContent('A product with this serial number already exists');
     expect(screen.getByRole('form', { name: 'Add product' })).toBeInTheDocument();
-    expect(screen.getByText('8 PRODUCTS')).toBeInTheDocument();
+    expect(screen.getByText('8 products')).toBeInTheDocument();
   });
 
   it('asks before removing a product', async () => {
@@ -164,13 +164,13 @@ describe('Admin ProductsPage', () => {
 
     await user.click(within(row).getByRole('button', { name: 'Cancel' }));
     expect(within(row).queryByText('Remove this product?')).not.toBeInTheDocument();
-    expect(screen.getByText('8 PRODUCTS')).toBeInTheDocument();
+    expect(screen.getByText('8 products')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Remove Jura E6 Piano Black' }));
     row = await rowOf('Jura E6 Piano Black');
     await user.click(within(row).getByRole('button', { name: 'Yes, remove' }));
 
-    expect(await screen.findByText('7 PRODUCTS')).toBeInTheDocument();
+    expect(await screen.findByText('7 products')).toBeInTheDocument();
     expect(screen.queryByText('Jura E6 Piano Black', { selector: 'td' })).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('"Jura E6 Piano Black" removed');
   });

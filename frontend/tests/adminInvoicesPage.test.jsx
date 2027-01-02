@@ -56,7 +56,7 @@ describe('Admin InvoicesPage', () => {
     expect(within(row).getByText('ada@example.com')).toBeInTheDocument();
     expect(within(row).getByText('#31')).toBeInTheDocument();
     expect(within(row).getByText('₺12,499.50')).toBeInTheDocument();
-    expect(screen.getByText('2 INVOICES')).toBeInTheDocument();
+    expect(screen.getByText('2 invoices')).toBeInTheDocument();
     expect(screen.getByText('All dates')).toBeInTheDocument();
     expect(list).toHaveBeenCalledWith({ from: '', to: '' });
   });
@@ -70,7 +70,7 @@ describe('Admin InvoicesPage', () => {
     expect(list).toHaveBeenCalledTimes(1);
     list.mockResolvedValueOnce({ invoices: [invoices[0]] });
     await user.click(screen.getByRole('button', { name: 'Show invoices' }));
-    expect(await screen.findByText('1 INVOICE')).toBeInTheDocument();
+    expect(await screen.findByText('1 invoice')).toBeInTheDocument();
     expect(list).toHaveBeenLastCalledWith({ from: '2026-12-01', to: '2026-12-31' });
     expect(screen.getByText('From 1 Dec 2026 to 31 Dec 2026')).toBeInTheDocument();
     expect(screen.queryByText('INV-000027')).not.toBeInTheDocument();

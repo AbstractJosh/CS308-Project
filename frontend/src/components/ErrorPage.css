@@ -1,34 +1,107 @@
-/* 404, 403 and 500 pages (SCRUM-165). Structure only: the new look comes in the design step. */
+/* 404, 403 and 500 pages (SCRUM-165). The look follows the design lab: the ASCII portafilter leans
+   into a big steel number, and the message sits on a pane of liquid glass over it. */
 .error-page {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
+  max-width: 1180px;
+  min-height: calc(100svh - var(--header-height));
+  margin: 0 auto;
+  padding: 24px 32px 64px;
 }
 
 .error-page-art {
-  min-height: 320px;
+  height: min(72svh, 680px);
+  width: 115%; /* reaches a little under the number, so the two read as one piece */
+  transform: translateX(-4%);
 }
 
+.error-page-copy {
+  --code-size: clamp(130px, 16vw, 250px);
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+/* Thin and wide, with a brushed-steel gradient taken from the portafilter. Outfit is a round,
+   geometric font, used only for this number. */
 .error-page-code {
-  font-size: 96px;
-  line-height: 1;
-  margin: 0 0 16px;
+  margin: 0 -0.12em 0 0; /* the last digit's spacing would push the number off centre */
+  font-family: 'Outfit', var(--font-sans);
+  font-size: var(--code-size);
+  font-weight: 300;
+  line-height: 0.85;
+  letter-spacing: 0.12em;
+  background: linear-gradient(115deg, #3a3634 0%, #6e7176 28%, #9a9ea3 40%, #55585c 55%, #2f2b28 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The same clear glass as the panel on the home page, in a light version: hardly any blur, so
+   the number stays readable through it. The rim is the shared .glass-rim. */
+.error-page-card.glass {
+  max-width: 500px;
+  margin: calc(var(--code-size) * -0.19) auto 0;
+  padding: calc(var(--code-size) * 0.19 + 16px) 32px 32px; /* the text starts under the number */
+  border-radius: 32px;
+  corner-shape: round; /* the same corner as the bending edge that GlassBar draws */
+  background:
+    radial-gradient(90% 90% at 0% 0%, rgba(255, 255, 255, 0.45), transparent 50%),
+    rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(5px) saturate(160%);
+  backdrop-filter: blur(5px) saturate(160%);
+  box-shadow:
+    inset 0 0 22px rgba(255, 255, 255, 0.3),
+    inset 0 14px 26px -18px rgba(255, 255, 255, 0.8),
+    0 0 0 1px rgba(140, 145, 151, 0.14),
+    0 24px 60px -28px rgba(34, 27, 22, 0.32);
+}
+
+/* Chrome and Edge: the edge bends the number behind it (GlassBar.jsx) */
+.error-page-card.glass-refract {
+  -webkit-backdrop-filter: blur(1.5px) var(--glass-filter) saturate(160%);
+  backdrop-filter: blur(1.5px) var(--glass-filter) saturate(160%);
+}
+
+.error-page .error-page-title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.error-page-note {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 15px;
+  text-wrap: balance;
 }
 
 .error-page-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
-  margin-top: 24px;
 }
 
-@media (max-width: 768px) {
+/* A manager on a wrong admin page: the admin frame already has the space around it. */
+.admin-layout .error-page {
+  min-height: 0;
+  padding: 0;
+}
+
+@media (max-width: 900px) {
   .error-page {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: 0 24px 64px;
   }
 
   .error-page-art {
-    display: none;
+    height: 40svh;
+    width: 100%;
+    margin-bottom: -2svh; /* keeps the drawing close to the number */
+    transform: none;
   }
 }

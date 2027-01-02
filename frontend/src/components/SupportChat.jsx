@@ -229,10 +229,7 @@ export default function SupportChat() {
         >
           <header className="support-chat-header">
             <div>
-              <p className="eyebrow support-chat-eyebrow">Live support</p>
-              <h2 className="support-chat-title">
-                How can we <em>help?</em>
-              </h2>
+              <h2 className="support-chat-title">How can we help?</h2>
             </div>
             <button
               type="button"

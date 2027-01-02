@@ -23,27 +23,12 @@ function shopPath({ section, category, query, sort }) {
 
 function PageTitle({ name, query }) {
   if (query) {
-    return (
-      <h1>
-        Search <em>results</em>
-      </h1>
-    );
+    return <h1>Search results</h1>;
   }
   if (!name) {
-    return (
-      <h1>
-        Our <em>shop</em>
-      </h1>
-    );
+    return <h1>Our shop</h1>;
   }
-  const words = name.split(' ');
-  const lastWord = words.pop();
-  return (
-    <h1>
-      {words.length > 0 && `${words.join(' ')} `}
-      <em>{lastWord}</em>
-    </h1>
-  );
+  return <h1>{name}</h1>;
 }
 
 function CategoryChip({ to, label, active }) {
@@ -141,14 +126,12 @@ export default function CatalogPage() {
       : products;
   const placeName = category?.name ?? sectionLabel(section);
   const clearSearchPath = shopPath({ section, category: pickedSlug, sort });
-  const eyebrow = query ? 'Search' : 'Shop';
 
   return (
-    <section className="section">
+    <section className="catalog-page">
       <div className="container">
         <div className="catalog-head">
           <div>
-            <p className="eyebrow">{eyebrow}</p>
             <PageTitle name={sectionLabel(section)} query={query} />
             {query && (
               <p className="muted catalog-description">
@@ -169,7 +152,7 @@ export default function CatalogPage() {
             <div className="catalog-tools">
               {status === 'ready' && (
                 <p className="catalog-count">
-                  {shownProducts.length} {shownProducts.length === 1 ? 'PRODUCT' : 'PRODUCTS'}
+                  {shownProducts.length} {shownProducts.length === 1 ? 'product' : 'products'}
                 </p>
               )}
               <label className="catalog-sort">
@@ -186,17 +169,20 @@ export default function CatalogPage() {
           )}
         </div>
 
-        <nav className="catalog-chips" aria-label="Categories">
-          <CategoryChip to={shopPath({ section, query, sort })} label="All" active={!pickedSlug} />
-          {chipCategories.map((item) => (
-            <CategoryChip
-              key={item.id}
-              to={shopPath({ section: sectionOf(item), category: item.slug, query, sort })}
-              label={item.name}
-              active={item.slug === pickedSlug}
-            />
-          ))}
-        </nav>
+        {/* A section with a single category has nothing to filter. */}
+        {chipCategories.length > 1 && (
+          <nav className="catalog-chips" aria-label="Categories">
+            <CategoryChip to={shopPath({ section, query, sort })} label="All" active={!pickedSlug} />
+            {chipCategories.map((item) => (
+              <CategoryChip
+                key={item.id}
+                to={shopPath({ section: sectionOf(item), category: item.slug, query, sort })}
+                label={item.name}
+                active={item.slug === pickedSlug}
+              />
+            ))}
+          </nav>
+        )}
 
         <h2 className="catalog-results-title">Products</h2>
 

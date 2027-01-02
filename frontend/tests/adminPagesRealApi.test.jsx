@@ -150,7 +150,7 @@ describe('Admin ProductsPage against the API', () => {
     for (const text of ['SES500 BSS', 'CRM-EM-1005', 'Espresso Machines', '₺49,999.00', '12']) {
       expect(within(row).getByText(text)).toBeInTheDocument();
     }
-    expect(screen.getByText('2 PRODUCTS')).toBeInTheDocument();
+    expect(screen.getByText('2 products')).toBeInTheDocument();
 
     const [list] = callsTo(calls, 'GET', '/api/admin/products');
     expect(list.headers.Authorization).toBe('Bearer pm-token');
@@ -180,7 +180,7 @@ describe('Admin ProductsPage against the API', () => {
     const row = await rowOf('Fellow Opus Grinder');
     expect(within(row).getByText('Grinders')).toBeInTheDocument();
     expect(within(row).getByText('₺9,499.50')).toBeInTheDocument();
-    expect(screen.getByText('3 PRODUCTS')).toBeInTheDocument();
+    expect(screen.getByText('3 products')).toBeInTheDocument();
     expect(screen.queryByRole('form', { name: 'Add product' })).not.toBeInTheDocument();
 
     const [post] = callsTo(calls, 'POST', '/api/admin/products');
@@ -216,7 +216,7 @@ describe('Admin ProductsPage against the API', () => {
     const alert = await within(form).findByRole('alert');
     expect(alert).toHaveTextContent('A product with this serial number already exists');
     expect(screen.getByRole('form', { name: 'Add product' })).toBeInTheDocument();
-    expect(screen.getByText('2 PRODUCTS')).toBeInTheDocument();
+    expect(screen.getByText('2 products')).toBeInTheDocument();
   });
 
   it('shows the error of a 400 answer with details in the form', async () => {
@@ -248,7 +248,7 @@ describe('Admin ProductsPage against the API', () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent('"Baratza Encore" removed');
     expect(screen.queryByText('Baratza Encore')).not.toBeInTheDocument();
-    expect(screen.getByText('1 PRODUCT')).toBeInTheDocument();
+    expect(screen.getByText('1 product')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
     const [remove] = callsTo(calls, 'DELETE', '/api/admin/products/7');
@@ -266,7 +266,7 @@ describe('Admin ProductsPage against the API', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Product not found');
     expect(screen.getByText('Baratza Encore')).toBeInTheDocument();
-    expect(screen.getByText('2 PRODUCTS')).toBeInTheDocument();
+    expect(screen.getByText('2 products')).toBeInTheDocument();
   });
 });
 

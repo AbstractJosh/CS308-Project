@@ -42,32 +42,33 @@ export default function HelpPage({ topic }) {
   const canChat = !loading && (!user || user.role === 'CUSTOMER');
 
   return (
-    <section className="container section">
-      <p className="eyebrow">Help</p>
-      <h1>{title}</h1>
-      <nav className="info-chips" aria-label="Help topics">
-        {Object.values(TOPICS).map((item) => (
-          <NavLink key={item.path} to={item.path} end className={({ isActive }) => `chip${isActive ? ' chip-active' : ''}`}>
-            {item.title}
-          </NavLink>
+    <section className="info-page">
+      <div className="container">
+        <h1>{title}</h1>
+        <nav className="info-chips" aria-label="Help topics">
+          {Object.values(TOPICS).map((item) => (
+            <NavLink key={item.path} to={item.path} end className={({ isActive }) => `chip${isActive ? ' chip-active' : ''}`}>
+              {item.title}
+            </NavLink>
+          ))}
+        </nav>
+        {paragraphs.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
         ))}
-      </nav>
-      {paragraphs.map((paragraph) => (
-        <p key={paragraph}>{paragraph}</p>
-      ))}
-      {canChat && (
-        <div className="card info-chat">
-          <h3>Still have a question?</h3>
-          <p className="muted">Write to us and a support agent will reply in the chat.</p>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => window.dispatchEvent(new Event(OPEN_CHAT_EVENT))}
-          >
-            Chat with support
-          </button>
-        </div>
-      )}
+        {canChat && (
+          <div className="card info-chat">
+            <h3>Still have a question?</h3>
+            <p className="muted">Write to us and a support agent will reply in the chat.</p>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => window.dispatchEvent(new Event(OPEN_CHAT_EVENT))}
+            >
+              Chat with support
+            </button>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

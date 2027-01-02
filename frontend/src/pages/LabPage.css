@@ -1,0 +1,642 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Outfit:wght@300&display=swap');
+
+/* The lab page draws its own header and footer, and turns the page porcelain. */
+body.lab-mode {
+  background: #f6f4f1;
+  color: #221b16;
+}
+
+body.lab-mode .site-header,
+body.lab-mode .site-footer {
+  display: none;
+}
+
+body.lab-mode .app-main {
+  padding: 0;
+}
+
+.lab {
+  /* the palette: eight neutral colours, four dark and four light (decided 2026-12-02).
+     No warm accent colour any more: focus rings and the cart badge use the darks. */
+  --black: #14100d; /* darkest: cart badge */
+  --ink: #221b16; /* text */
+  --brown: #3a322c; /* focus rings */
+  --iron: #4a4440; /* buttons, dark UI */
+  --porcelain: #f6f4f1; /* page */
+  --paper: #ffffff; /* cards, photo tiles */
+  --steel-light: #c9ccd0;
+  --steel: #8c9197;
+  --hairline: rgba(34, 27, 22, 0.12); /* ink at 12% */
+  --ink-soft: rgba(34, 27, 22, 0.62); /* ink at 62%: quieter text */
+  /* global.css draws a caramel glow around focused elements with this variable;
+     inside the lab it is a soft brown glow instead */
+  --focus-ring: 0 0 0 3px rgba(58, 50, 44, 0.18);
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-feature-settings: 'tnum' 1;
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+.lab h1,
+.lab h2 {
+  font-family: inherit;
+  color: var(--ink);
+}
+
+.lab a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lab :focus-visible {
+  outline: 2px solid var(--brown);
+  outline-offset: 3px;
+}
+
+/* selected text: global.css uses the old caramel accent for the whole site,
+   so the lab sets its own, steel light with ink text */
+.lab ::selection {
+  background: var(--steel-light);
+  color: var(--ink);
+}
+
+/* ---------- header ---------- */
+
+.lab-header-wrap {
+  position: fixed;
+  inset: 16px 0 auto;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.lab-header {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  /* 1040px so the five sections and an open search field fit side by side */
+  width: min(1040px, 100%);
+  height: 56px;
+  padding: 0 10px 0 24px;
+  border-radius: 999px;
+}
+
+/* frosted glass: a heavy blur and a milky, slightly cool tint, so whatever scrolls under it
+   turns into soft colour. On a plain page there is little to blur, so the edges do the
+   work: a bright top rim, a thin steel outline, shading toward the rim where the glass is
+   thickest, and a soft shadow that lifts it off the page. The glint on the top left
+   is drawn by ::before below. */
+.lab-header.glass {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(243, 245, 247, 0.62) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    /* light catching the bottom edge: a white line with a faint shade just above it,
+       so the white still shows on a nearly white bar */
+    inset 0 -1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -4px 4px -2px rgba(140, 145, 151, 0.2),
+    inset 0 0 0 1px rgba(201, 204, 208, 0.55),
+    inset 0 0 18px rgba(140, 145, 151, 0.14),
+    0 2px 6px -2px rgba(34, 27, 22, 0.08),
+    0 14px 34px -16px rgba(34, 27, 22, 0.3);
+}
+
+/* Frosted glass skips the edge refraction on purpose: on this bar in Chrome, the SVG
+   filter in front of the blur stopped the blur from showing, and text scrolling under
+   the bar stayed readable. */
+.lab-header.glass-refract {
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+
+/* the glint sits on top of the glass, where the light hits the top left edge */
+.lab-header.glass::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(90px 8px at 16% 6px, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(26px 10px at 16% 6px, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.lab-header.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.15) 35%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.75));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* the sliding drop of glass under the chosen item. It lives in the header (not inside the
+   menu) so it can also reach the search and basket icons. Its left edge and width come
+   from JavaScript; on an icon it is 40px wide, the same as its height, so it is a circle. */
+.lab-nav-pill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 999px;
+  /* clear glass: only a light warm tint (iron at 8%), slightly darker than the bar, with no
+     rim, so it reads as a soft dip in the glass. No blur and no refraction: the bar under
+     it is plain, so bending it only drew a grey ring and a cool cast. It sits behind the
+     menu text and the icons. */
+  background: rgba(74, 68, 64, 0.08);
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition:
+    translate 0.5s cubic-bezier(0.34, 1.4, 0.5, 1),
+    width 0.5s cubic-bezier(0.34, 1.4, 0.5, 1),
+    opacity 0.2s;
+}
+
+.lab-nav-pill.is-visible {
+  opacity: 1;
+}
+
+/* not a move between two items (first appearance, window resize): jump into place and
+   only fade in, no slide from the left */
+.lab-nav-pill.is-instant {
+  transition: opacity 0.2s;
+}
+
+/* while it travels the drop stretches along the way it moves, then springs back */
+.lab-nav-pill.is-moving {
+  animation: lab-pill-stretch 0.42s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+@keyframes lab-pill-stretch {
+  0% { scale: 1 1; }
+  35% { scale: 1.18 0.86; }
+  70% { scale: 0.97 1.04; }
+  100% { scale: 1 1; }
+}
+
+.lab-nav a {
+  position: relative;
+  z-index: 1;
+}
+
+.lab-nav a.is-active {
+  color: var(--ink);
+}
+
+.lab-logo {
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.lab-nav {
+  display: flex;
+  gap: 24px;
+  margin-right: auto;
+  font-size: 15px;
+}
+
+.lab-nav a {
+  color: var(--ink-soft);
+  transition: color 0.15s;
+}
+
+/* The menu stays visible while searching. Only on a narrow window, where the search field
+   has to cover the menu (covers-menu), do the menu words fade out underneath it. */
+.lab-nav {
+  transition: opacity 0.2s;
+}
+
+.lab-header.covers-menu .lab-nav {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* the search field inside the stretched pill: no box of its own, the pill is its glass.
+   Its left edge and width come from JavaScript, like the pill's. It fades in once the
+   pill has nearly finished stretching. */
+.lab-search {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  margin-top: -20px;
+  animation: lab-search-in 0.2s 0.25s both;
+}
+
+.lab-search input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* The lab's focus outline (.lab :focus-visible) and the site's focus ring would draw a
+   rectangle around the field inside the round pill. Turn them off for this input only;
+   the pill shows the focus instead (next rule). */
+.lab-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* focus on the search field: a thin brown ring around the stretched pill */
+.lab-header.is-searching .lab-nav-pill {
+  box-shadow: inset 0 0 0 1.5px rgba(58, 50, 44, 0.55);
+}
+
+.lab-search input::placeholder {
+  color: var(--ink-soft);
+}
+
+/* hide Chrome's own little clear (x) button inside search fields */
+.lab-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+@keyframes lab-search-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.lab-nav a:hover {
+  color: var(--ink);
+}
+
+.lab-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.lab-icon {
+  position: relative;
+  z-index: 1; /* above the pill */
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  transition: background 0.15s;
+}
+
+.lab-icon:hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+/* the chosen icon already has the pill under it, so no extra hover circle on top */
+.lab-icon.is-active:hover {
+  background: transparent;
+}
+
+.lab-count {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--black);
+  color: var(--paper);
+  font-size: 11px;
+  line-height: 17px;
+  text-align: center;
+}
+
+/* ---------- glass buttons ---------- */
+
+.lab-button.glass {
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 15px;
+  white-space: nowrap;
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.2s;
+}
+
+.lab-button.glass:hover {
+  transform: translateY(-1px);
+}
+
+.lab-button.glass:active {
+  transform: scale(0.97);
+}
+
+/* dark tinted glass: espresso seen through glass, still lit on the top edge */
+.lab-button-dark.glass {
+  color: var(--porcelain);
+  background: linear-gradient(180deg, rgba(92, 86, 82, 0.88), rgba(58, 52, 48, 0.94));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 8px 20px -10px rgba(34, 27, 22, 0.45);
+}
+
+.lab-button-dark.glass:hover {
+  background: linear-gradient(180deg, rgba(110, 103, 98, 0.9), rgba(66, 59, 54, 0.95));
+}
+
+.lab-button-clear.glass {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.lab-button-clear.glass:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* ---------- 404 draft, and the home page story chapters ----------
+   A chapter is built exactly like the 404, so both use the same rules:
+   lab-chapter = lab-lost, lab-chapter-number = lab-lost-code, and so on. */
+
+.lab-lost,
+.lab-chapter {
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  display: grid;
+  /* one composition: the portafilter leans into the number instead of sitting in its own column */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0;
+  max-width: 1180px;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 112px 32px 64px;
+}
+
+.lab-lost-art {
+  height: min(72svh, 680px);
+  width: 115%; /* reaches a little under the number, so the two read as one piece */
+  transform: translateX(-4%);
+}
+
+.lab-lost-copy,
+.lab-chapter-copy {
+  --code-size: clamp(130px, 16vw, 250px);
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+/* thin and wide, with a brushed-steel gradient taken from the portafilter, so it feels
+   machined rather than printed; light weight is what makes it look expensive */
+.lab .lab-lost-code,
+.lab .lab-chapter-number {
+  margin: 0;
+  /* a round, geometric face only for this number: wide open digits read at a glance */
+  font-family: 'Outfit', 'Instrument Sans', system-ui, sans-serif;
+  font-size: var(--code-size);
+  font-weight: 300;
+  line-height: 0.85;
+  letter-spacing: 0.12em; /* open spacing: each digit gets room to breathe */
+  margin-right: -0.12em; /* the last digit's spacing would push the number off centre */
+  /* dark polished steel: strong enough against the porcelain page, with one light sheen */
+  background: linear-gradient(115deg, #3a3634 0%, #6e7176 28%, #9a9ea3 40%, #55585c 55%, #2f2b28 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* liquid glass: mostly clear, so the number stays visible and bends at the edges;
+   a light rim that is brightest on the top left, where the light comes from */
+.lab-lost-card.glass,
+.lab-chapter-card.glass {
+  position: relative;
+  margin: calc(var(--code-size) * -0.2) auto 0;
+  max-width: 440px;
+  padding: 36px 32px 32px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.34) 70%);
+  -webkit-backdrop-filter: blur(8px) saturate(160%);
+  backdrop-filter: blur(8px) saturate(160%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.35),
+    inset 0 0 24px rgba(255, 255, 255, 0.25),
+    0 24px 48px -28px rgba(34, 27, 22, 0.3);
+}
+
+.lab-lost-card.glass-refract,
+.lab-chapter-card.glass-refract {
+  -webkit-backdrop-filter: var(--glass-filter) blur(5px) saturate(160%);
+  backdrop-filter: var(--glass-filter) blur(5px) saturate(160%);
+}
+
+/* the rim: a 1px border painted with a gradient, bright top-left fading to nothing */
+.lab-lost-card.glass::after,
+.lab-chapter-card.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.1) 40%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.6));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* steel glass button: a small dark pill with a soft metal gradient and a thin light edge */
+.lab-button-steel.glass {
+  height: 44px;
+  padding: 0 22px;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  color: #f6f4f1;
+  background: linear-gradient(180deg, rgba(92, 86, 82, 0.85), rgba(42, 36, 32, 0.92));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 6px 16px -8px rgba(34, 27, 22, 0.45);
+}
+
+.lab-button-steel.glass:hover {
+  background: linear-gradient(180deg, rgba(110, 103, 98, 0.88), rgba(50, 43, 38, 0.94));
+}
+
+.lab-lost-script,
+.lab .lab-chapter-title {
+  margin: 0 0 8px;
+  font-family: var(--mono);
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.lab-lost-note,
+.lab-chapter-text {
+  margin: 0 0 24px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* the chapter title is a real heading (h1 or h2) but looks like the 404's mono line */
+.lab .lab-chapter-title {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* The chapter photo: a rounded frame that hides what is outside it, a thin steel-light
+   edge and a soft shadow. Inside, the photo drifts as the chapter scrolls past (--drift
+   goes from 0 to 1, set by useScrollDrift in LabPage.jsx): it zooms out slowly from 116%
+   to 108% and moves up by 8% of its height. It never gets smaller than 108%, so the
+   4% it moves either way never shows an empty edge. Without JavaScript or with reduced
+   motion --drift stays 0.5: the photo just sits still in the middle. */
+.lab-chapter-art {
+  --drift: 0.5;
+  position: relative;
+  height: min(64svh, 600px);
+  margin: 0 48px 0 0; /* room between the photo and the number */
+  overflow: hidden;
+  border-radius: 32px;
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1px var(--steel-light),
+    0 30px 60px -40px rgba(34, 27, 22, 0.35);
+}
+
+.lab-chapter-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translateY(calc((0.5 - var(--drift)) * 8%)) scale(calc(1.16 - var(--drift) * 0.08));
+  will-change: transform;
+}
+
+/* every other chapter: the photo on the right, the glass box on the left */
+.lab-chapter-flip .lab-chapter-art {
+  order: 2;
+  margin: 0 0 0 48px;
+}
+
+/* A chapter video: the footage is tall and narrow (400 x 720, so 5 : 9), shown at about
+   its real size so it stays sharp. It sits in the middle of its column, on black like
+   the footage, and does not drift (it moves by itself). */
+.lab-chapter-art.lab-chapter-video {
+  aspect-ratio: 5 / 9;
+  height: min(64svh, 600px);
+  margin: 0 auto;
+  background: var(--black);
+}
+
+.lab-chapter-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- spin picker ---------- */
+
+.lab-spins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 32px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 112px 32px 48px;
+}
+
+.lab-spins figure {
+  margin: 0;
+}
+
+.lab-spins .ascii-portafilter {
+  height: 36svh;
+}
+
+.lab-spins figcaption {
+  font-size: 15px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 900px) {
+  .lab-nav {
+    display: none;
+  }
+
+  .lab-header {
+    justify-content: space-between;
+  }
+
+  .lab-lost,
+  .lab-chapter {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .lab-chapter-art,
+  .lab-chapter-flip .lab-chapter-art {
+    order: 0; /* on a phone the photo is always on top */
+    height: 32svh;
+    margin: 0 0 24px;
+  }
+
+  /* a tall video needs more height, or it gets very thin on a phone */
+  .lab-chapter-art.lab-chapter-video {
+    height: 52svh;
+    margin: 0 auto 24px;
+  }
+
+  .lab-lost-art {
+    height: 40svh;
+    width: 100%;
+    margin-bottom: -6svh; /* keep the drawing close to the number on a phone too */
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-nav-pill {
+    transition: opacity 0.2s;
+  }
+
+  .lab-search {
+    animation: none;
+  }
+
+  .lab-nav-pill.is-moving {
+    animation: none;
+  }
+
+  .lab-button.glass:hover {
+    transition: none;
+    transform: none;
+  }
+}

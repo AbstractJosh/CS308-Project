@@ -1,0 +1,191 @@
+/* Home page opening (HomeHero.jsx): full-screen clips under a glass panel. */
+
+.home-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  margin-top: calc(var(--header-height) * -1); /* runs under the floating top bar */
+  padding: 0 max(4vw, 16px) 9vh;
+  overflow: hidden;
+  background: #14100d;
+}
+
+.home-hero-clips {
+  position: absolute;
+  inset: 0;
+  isolation: isolate; /* keeps the shade below on the clips only, not over the panel */
+  pointer-events: none;
+}
+
+/* keeps the panel and the bar readable over bright clips */
+.home-hero-clips::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(180deg, rgba(20, 16, 13, 0.35), rgba(20, 16, 13, 0.12) 40%, rgba(20, 16, 13, 0.38));
+}
+
+.home-hero-clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.home-hero-clip.is-previous {
+  z-index: 1;
+  opacity: 1;
+}
+
+.home-hero-clip.is-current {
+  z-index: 2;
+  opacity: 1;
+  transition: opacity 1.2s ease;
+}
+
+/* Clear liquid glass: hardly any blur, so the video stays recognisable through it. A light
+   smoky tint keeps the white text readable, the rim catches the light like a thick lens. */
+.home-hero-box.glass,
+.home-hero-pause.glass {
+  z-index: 2;
+  color: #fff;
+  corner-shape: round; /* the same corner as the bending edge that GlassBar draws */
+  -webkit-backdrop-filter: blur(5px) saturate(160%) brightness(1.06);
+  backdrop-filter: blur(5px) saturate(160%) brightness(1.06);
+  box-shadow:
+    inset 0 0 22px rgba(255, 255, 255, 0.14),
+    inset 0 14px 26px -18px rgba(255, 255, 255, 0.55),
+    inset 0 -14px 26px -18px rgba(255, 255, 255, 0.32),
+    0 24px 60px -24px rgba(0, 0, 0, 0.55);
+}
+
+.home-hero-box.glass {
+  max-width: 560px;
+  padding: 36px;
+  border-radius: 32px;
+  background:
+    radial-gradient(90% 90% at 0% 0%, rgba(255, 255, 255, 0.2), transparent 45%),
+    radial-gradient(80% 80% at 100% 100%, rgba(255, 255, 255, 0.12), transparent 45%),
+    rgba(20, 16, 13, 0.2);
+}
+
+/* Chrome and Edge: the edge bends the video behind it (GlassBar.jsx) */
+.home-hero-box.glass-refract,
+.home-hero-pause.glass-refract {
+  -webkit-backdrop-filter: blur(1.5px) var(--glass-filter) saturate(160%) brightness(1.06);
+  backdrop-filter: blur(1.5px) var(--glass-filter) saturate(160%) brightness(1.06);
+}
+
+.home-hero-box h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(34px, 4.6vw, 56px);
+  line-height: 1.08;
+  text-shadow: 0 1px 18px rgba(20, 16, 13, 0.35);
+}
+
+.home-hero-box p {
+  max-width: 44ch;
+  margin: 16px 0 28px;
+  text-shadow: 0 1px 10px rgba(20, 16, 13, 0.45);
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* On the dark video a black button disappears, so here the main one is white and the other clear. */
+.home-hero-actions .btn-primary {
+  background: #fff;
+  color: var(--text);
+}
+
+.home-hero-actions .btn-primary:hover {
+  background: var(--surface-2);
+}
+
+.home-hero-actions .btn-secondary {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.home-hero-actions .btn-secondary:hover {
+  border-color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.home-hero-actions .btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* A small round lens, centred above the chat button. */
+.home-hero-pause.glass {
+  position: absolute;
+  right: 30px;
+  bottom: 96px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 16, 13, 0.18);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.home-hero-pause.glass:hover {
+  transform: scale(1.08);
+}
+
+.home-hero-pause.glass:active {
+  transform: scale(0.94);
+}
+
+.home-hero-pause.glass:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+  .home-hero {
+    padding-bottom: 104px; /* the chat button sits below the panel */
+  }
+
+  .home-hero-box.glass {
+    padding: 24px;
+  }
+
+  .home-hero-actions {
+    gap: 8px;
+  }
+
+  .home-hero-actions .btn {
+    padding: 0 20px;
+  }
+
+  .home-hero-pause.glass {
+    right: 24px;
+    top: calc(var(--header-height) + 12px);
+    bottom: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-clip.is-current,
+  .home-hero-pause.glass {
+    transition: none;
+  }
+}

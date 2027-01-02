@@ -1,5 +1,15 @@
+.orders-page {
+  padding: 56px 0 var(--section-gap);
+}
+
 .orders-head {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
+}
+
+.orders-head h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.12;
 }
 
 .orders-head-note {
@@ -38,14 +48,13 @@
   justify-content: space-between;
   gap: 24px;
   padding: 20px 24px;
-  background: var(--surface);
-  border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  transition: border-color 0.15s;
+  color: var(--text);
+  text-decoration: none;
 }
 
-.order-row:hover {
-  border-color: rgba(211, 152, 88, 0.4);
+.order-card:has(.order-row:hover) {
+  box-shadow: var(--shadow-card-hover);
 }
 
 .order-row:focus-visible {
@@ -58,21 +67,26 @@
 }
 
 .order-row-meta {
-  margin: 0 0 6px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--accent);
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.order-row-number {
+  margin-right: 8px;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 500;
 }
 
 .order-row-title {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 400;
   line-height: 1.5;
-  color: var(--text);
+  letter-spacing: 0;
+  color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -86,14 +100,11 @@
 }
 
 .order-row-total {
-  font-weight: 700;
   font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   min-width: 112px;
   text-align: right;
-}
-
-.order-row-arrow {
-  color: var(--champagne);
 }
 
 /* SCRUM-82: cancel controls under a PROCESSING order's row. */
@@ -103,25 +114,43 @@
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 8px 24px 0;
+  padding: 0 24px 20px;
 }
 
 .order-cancel-question {
-  color: var(--champagne);
-  font-size: 13px;
+  color: var(--text);
+  font-size: 14px;
 }
 
 .order-cancel .order-cancel-btn {
-  padding: 0.35rem 0.75rem;
-  font-size: 0.8rem;
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 14px;
 }
 
 @media (max-width: 640px) {
+  .orders-page {
+    padding-top: 32px;
+  }
+
+  .orders-head h1 {
+    font-size: 30px;
+  }
+
   .order-row {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
     padding: 18px;
+  }
+
+  .order-cancel {
+    justify-content: flex-start;
+    padding: 0 18px 18px;
+  }
+
+  .order-cancel-question {
+    flex: 1 1 100%;
   }
 
   .order-row-title {
@@ -135,9 +164,5 @@
 
   .order-row-total {
     min-width: 0;
-  }
-
-  .order-row-arrow {
-    display: none;
   }
 }

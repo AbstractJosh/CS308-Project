@@ -20,8 +20,8 @@ export default function AdminLayout() {
   }
 
   return (
-    <section className="container section admin-layout">
-      <div className="admin-content">{page}</div>
+    <section className="admin-layout">
+      <div className="container admin-content">{page}</div>
     </section>
   );
 }

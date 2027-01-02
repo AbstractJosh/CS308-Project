@@ -71,10 +71,7 @@ export default function ReportsPage() {
 
   return (
     <div className="admin-reports-page">
-      <p className="eyebrow">Sales</p>
-      <h2>
-        Revenue and <em>profit</em>
-      </h2>
+      <h1>Revenue and profit</h1>
 
       <form className="admin-reports-form" onSubmit={showRange} noValidate>
         {[

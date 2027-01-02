@@ -23,7 +23,7 @@ describe('CatalogPage', () => {
 
   it('lists every product and marks All as active on /shop', async () => {
     renderAt('/shop');
-    expect(await screen.findByText('51 PRODUCTS')).toBeInTheDocument();
+    expect(await screen.findByText('51 products')).toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(51);
     const chips = within(screen.getByRole('navigation', { name: 'Categories' }));
     expect(chips.getAllByRole('link')).toHaveLength(11);
@@ -31,18 +31,18 @@ describe('CatalogPage', () => {
   });
 
   it('shows only the products of the chosen category', async () => {
-    renderAt('/shop/coffee?category=coffee');
-    expect(await screen.findByText('6 PRODUCTS')).toBeInTheDocument();
-    expect(screen.getAllByRole('article')).toHaveLength(6);
-    expect(screen.getByRole('heading', { level: 1, name: 'Coffee' })).toBeInTheDocument();
+    renderAt('/shop/machines?category=espresso-machines');
+    expect(await screen.findByText('8 products')).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(8);
+    expect(screen.getByRole('heading', { level: 1, name: 'Coffee Machines' })).toBeInTheDocument();
     const chips = within(screen.getByRole('navigation', { name: 'Categories' }));
-    expect(chips.getByRole('link', { name: 'Coffee' })).toHaveAttribute('aria-current', 'page');
+    expect(chips.getByRole('link', { name: 'Espresso Machines' })).toHaveAttribute('aria-current', 'page');
     expect(chips.getByRole('link', { name: 'All' })).not.toHaveAttribute('aria-current');
   });
 
   it('keeps the heading order from the page title to the product names', async () => {
     renderAt('/shop/coffee');
-    await screen.findByText('6 PRODUCTS');
+    await screen.findByText('6 products');
     const levels = screen.getAllByRole('heading').map((heading) => Number(heading.tagName.slice(1)));
     expect(levels.slice(0, 3)).toEqual([1, 2, 3]);
   });
@@ -50,9 +50,9 @@ describe('CatalogPage', () => {
   it('moves to another category when a chip is clicked', async () => {
     const user = userEvent.setup();
     renderAt('/shop');
-    await screen.findByText('51 PRODUCTS');
+    await screen.findByText('51 products');
     await user.click(screen.getByRole('link', { name: 'Grinders' }));
-    expect(await screen.findByText('4 PRODUCTS')).toBeInTheDocument();
+    expect(await screen.findByText('4 products')).toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(4);
   });
 
@@ -85,6 +85,6 @@ describe('CatalogPage', () => {
     renderAt('/shop');
     expect(await screen.findByText('Cannot reach the server.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('51 PRODUCTS')).toBeInTheDocument();
+    expect(await screen.findByText('51 products')).toBeInTheDocument();
   });
 });
