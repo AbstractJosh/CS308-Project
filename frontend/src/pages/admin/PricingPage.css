@@ -31,8 +31,9 @@
 }
 
 .admin-pricing-set .admin-pricing-small {
-  padding: 10px 18px;
-  font-size: 13px;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
 }
 
 .admin-pricing-help {
@@ -59,12 +60,9 @@
   padding: 12px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 400;
-  letter-spacing: 0.3em;
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -72,15 +70,14 @@
   padding: 14px 12px;
   border-bottom: 1px solid var(--line);
   color: var(--text);
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .admin-pricing-sub {
   display: block;
   margin-top: 4px;
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .admin-pricing-money {

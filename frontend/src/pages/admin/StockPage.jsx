@@ -7,7 +7,7 @@ import './StockPage.css';
 const STOCK_ERROR = 'Stock must be a whole number, 0 or more';
 
 function countText(count) {
-  return `${count} ${count === 1 ? 'PRODUCT' : 'PRODUCTS'}`;
+  return `${count} ${count === 1 ? 'product' : 'products'}`;
 }
 
 function startValues(products) {
@@ -125,10 +125,7 @@ export default function StockPage() {
     <div className="admin-stock-page">
       <div className="admin-stock-header">
         <div>
-          <p className="eyebrow">Inventory</p>
-          <h2>
-            Stock <em>levels</em>
-          </h2>
+          <h1>Stock levels</h1>
         </div>
         {ready && <span className="admin-stock-count">{countText(state.products.length)}</span>}
       </div>

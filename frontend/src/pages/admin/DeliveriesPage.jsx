@@ -82,10 +82,7 @@ export default function DeliveriesPage() {
 
   return (
     <div className="deliveries-page">
-      <p className="eyebrow">Delivery department</p>
-      <h2>
-        Delivery <em>list</em>
-      </h2>
+      <h1>Delivery list</h1>
 
       <div className="deliveries-filters" role="group" aria-label="Show deliveries">
         {FILTERS.map((option) => (

@@ -110,10 +110,7 @@ export default function CommentsPage() {
 
   return (
     <div className="admin-comments-page">
-      <p className="eyebrow">Reviews</p>
-      <h2>
-        Comment <em>approval</em>
-      </h2>
+      <h1>Comment approval</h1>
 
       <div className="admin-comments-filters" role="group" aria-label="Show comments">
         {FILTERS.map((option) => (

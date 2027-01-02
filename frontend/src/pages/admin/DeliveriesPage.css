@@ -1,5 +1,5 @@
 /* Delivery list (SCRUM-57). Admin table style from handbook 9.6; only global.css variables. */
-.deliveries-page h2 {
+.deliveries-page h1 {
   margin-bottom: 24px;
 }
 
@@ -12,10 +12,10 @@
 
 .deliveries-filter {
   padding: 8px 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--steel-light);
   border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--champagne);
+  background: var(--surface);
+  color: var(--text);
   font-family: var(--font-sans);
   font-size: 14px;
   cursor: pointer;
@@ -28,7 +28,7 @@
 .deliveries-filter.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--bg);
+  color: #fff;
 }
 
 .deliveries-message {
@@ -49,12 +49,9 @@
   padding: 12px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 400;
-  letter-spacing: 0.3em;
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -62,13 +59,12 @@
   padding: 14px 12px;
   border-bottom: 1px solid var(--line);
   color: var(--text);
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .deliveries-table .mono,
 .deliveries-sub {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .deliveries-sub {
@@ -79,14 +75,15 @@
 
 .deliveries-address {
   min-width: 200px;
-  color: var(--champagne);
+  color: var(--muted);
 }
 
 /* SCRUM-60: the move button in each row and the message when a move fails */
-.deliveries-action {
+.btn.deliveries-action {
   white-space: nowrap;
-  font-size: 0.8rem;
-  padding: 0.35rem 0.75rem;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
 }
 
 .deliveries-move-error {
@@ -101,9 +98,7 @@
   font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 400;
-  letter-spacing: normal;
   text-align: left;
-  text-transform: none;
   color: var(--text);
   white-space: normal;
 }

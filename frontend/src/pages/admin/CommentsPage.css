@@ -1,4 +1,4 @@
-.admin-comments-page h2 {
+.admin-comments-page h1 {
   margin-bottom: 24px;
 }
 
@@ -11,10 +11,10 @@
 
 .admin-comments-filter {
   padding: 8px 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--steel-light);
   border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--champagne);
+  background: var(--surface);
+  color: var(--text);
   font-family: var(--font-sans);
   font-size: 14px;
   cursor: pointer;
@@ -27,7 +27,7 @@
 .admin-comments-filter.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--bg);
+  color: #fff;
 }
 
 .admin-comments-alert {
@@ -52,12 +52,9 @@
   padding: 12px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 400;
-  letter-spacing: 0.3em;
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -65,13 +62,12 @@
   padding: 14px 12px;
   border-bottom: 1px solid var(--line);
   color: var(--text);
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .admin-comments-mono,
 .admin-comments-sub {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .admin-comments-mono {
@@ -90,7 +86,7 @@
 
 .admin-comments-text {
   min-width: 220px;
-  color: var(--champagne);
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 
@@ -101,7 +97,8 @@
 }
 
 .admin-comments-actions .admin-comments-small {
-  padding: 0.35rem 0.75rem;
-  font-size: 0.8rem;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
   white-space: nowrap;
 }

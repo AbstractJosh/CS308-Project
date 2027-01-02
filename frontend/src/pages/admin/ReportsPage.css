@@ -1,3 +1,8 @@
+/* Profit has its own colour: the text and accent colours are both near black now. */
+.admin-layout {
+  --chart-profit: #a8703a;
+}
+
 .admin-reports-form {
   display: flex;
   flex-wrap: wrap;
@@ -14,7 +19,6 @@
   width: auto;
   min-width: 170px;
   min-height: 44px;
-  color-scheme: dark;
 }
 
 .admin-reports-error {
@@ -54,6 +58,10 @@
 
 .admin-reports-chart {
   margin: 0 0 24px;
+  padding: 24px;
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
 .admin-reports-legend {
@@ -81,7 +89,7 @@
 }
 
 .admin-reports-key-profit::before {
-  background: var(--accent);
+  background: var(--chart-profit);
 }
 
 .admin-reports-plot {
@@ -131,11 +139,11 @@
 }
 
 .admin-reports-line-profit {
-  stroke: var(--accent);
+  stroke: var(--chart-profit);
 }
 
 .admin-reports-dot {
-  stroke: var(--bg);
+  stroke: var(--surface);
   stroke-width: 2;
 }
 
@@ -144,7 +152,7 @@
 }
 
 .admin-reports-dot-profit {
-  fill: var(--accent);
+  fill: var(--chart-profit);
 }
 
 .admin-reports-tip {
@@ -200,11 +208,8 @@
 
 .admin-reports-table th {
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 400;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
 }
 
 .admin-reports-table th:first-child,

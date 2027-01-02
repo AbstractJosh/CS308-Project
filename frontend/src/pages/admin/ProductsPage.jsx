@@ -7,7 +7,7 @@ import { adminProductsApi as productsAdminApi } from '../../api/endpoints.js';
 import './ProductsPage.css';
 
 function countText(count) {
-  return `${count} ${count === 1 ? 'PRODUCT' : 'PRODUCTS'}`;
+  return `${count} ${count === 1 ? 'product' : 'products'}`;
 }
 
 function sortById(products) {
@@ -258,10 +258,7 @@ export default function ProductsPage() {
     <div className="admin-products-page">
       <div className="admin-products-header">
         <div>
-          <p className="eyebrow">Catalog</p>
-          <h2>
-            Manage <em>products</em>
-          </h2>
+          <h1>Manage products</h1>
         </div>
         {hasProducts && (
           <div className="admin-products-header-side">

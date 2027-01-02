@@ -88,10 +88,7 @@ export default function RefundsPage() {
 
   return (
     <div className="admin-refunds-page">
-      <p className="eyebrow">Returns</p>
-      <h2>
-        Refund <em>requests</em>
-      </h2>
+      <h1>Refund requests</h1>
 
       <div className="admin-refunds-filters" role="group" aria-label="Show refund requests">
         {FILTERS.map((option) => (

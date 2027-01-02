@@ -143,12 +143,9 @@ export default function SupportPage() {
   );
 
   return (
-    <section className="section">
+    <section className="support-page">
       <div className="container">
-        <p className="eyebrow">Support</p>
-        <h1>
-          Chat <em>queue</em>
-        </h1>
+        <h1>Chat queue</h1>
         <p className="muted" role="status">
           {statusText}
         </p>

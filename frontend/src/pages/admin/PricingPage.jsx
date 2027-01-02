@@ -215,10 +215,7 @@ export default function PricingPage() {
 
   return (
     <div className="admin-pricing-page">
-      <p className="eyebrow">Sales</p>
-      <h2>
-        Product <em>discounts</em>
-      </h2>
+      <h1>Product discounts</h1>
 
       {state.status === 'loading' && <p className="muted">Loading products…</p>}
 
